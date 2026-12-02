@@ -1,40 +1,97 @@
 # StreamHub
 
-Open-source desktop app to schedule and set up daily live streams on YouTube, Twitch, Kick and X from one form (title, description, thumbnail, category). You stream from OBS; StreamHub handles the scheduling and metadata.
+Desktop app for Windows 11 that sets up and schedules a daily live stream on **YouTube, Twitch, Kick and X** from a single form. Fill in the title, description, thumbnail and category once; StreamHub creates or prepares the event on every platform and shows the stream keys. Streaming itself stays in OBS: the app never touches video.
 
-Status: early build. The Electron + React shell, the Template and Tonight screens and the core scheduling logic work; platform logins, the background scheduler and the other screens' data are not connected yet. UI designs live in `design/` (open `design/tonight.html`).
+> Status: early build. See [Roadmap](#roadmap).
 
-| Platform | Approach                                                      |
-| -------- | ------------------------------------------------------------- |
-| YouTube  | Native scheduled broadcast, reusable stream key, thumbnail    |
-| Twitch   | Weekly schedule segments, title/category applied before start |
-| Kick     | Title/category applied before start (no scheduling API)       |
-| X        | Manual assist now; Livestream API needs an Enterprise plan    |
+## What it does
 
-Developer app IDs go in `.env` (never committed). Login tokens will go in the Windows credential store (`safeStorage`); see `docs/REVIEW.md`.
+- **Daily template.** Title, description, thumbnail and category, with placeholders in the title (`{date}`, `{weekday}`, `{topic}`).
+- **Per-day control.** Override any day's title or topic, or skip a day.
+- **Calendar.** The status of every platform for every day: scheduled, waiting, applied, failed.
+- **Tonight screen.** Countdown to the next stream, a go-live checklist and stream keys ready to copy into OBS.
+- **Activity log.** When something fails it says what happened and how to fix it.
+- **Background prep.** A few minutes before the start time (configurable) the app applies the metadata to each platform.
 
-## For AI agents and contributors
+## Platform support
 
-- [`hey_dude.md`](hey_dude.md): beginner guide, install, VS Code, copy-paste AI commands
-- `install.bat` (Windows) or `install.sh` (Linux): one-click setup
-- [`docs/REVIEW.md`](docs/REVIEW.md): latest project review and open items
-- [`AGENTS.md`](AGENTS.md): quick orientation and rules
-- [`docs/ai/ORCHESTRATION.md`](docs/ai/ORCHESTRATION.md): playbook, role map, VS Code workflow
-- [`docs/STATUS.md`](docs/STATUS.md): current status and next steps
-- [`THIRD_PARTY_SKILLS.md`](THIRD_PARTY_SKILLS.md): imported skills and licenses
+| Platform | What the app does                                              | Limits of the platform API                                 |
+| -------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| YouTube  | Scheduled broadcast, reusable stream key, thumbnail            | Daily API quota                                            |
+| Twitch   | Schedule segment, title and category applied before start      | No thumbnail or description through the API                |
+| Kick     | Title and category applied before start                        | No scheduling API, so the app must be running at prep time |
+| X        | Copy-paste text and key now; API scheduling when access exists | The Livestream API requires an Enterprise plan             |
 
-## Development
+Logins use OAuth 2.0 with PKCE (browser sign-in on a local loopback address). The app never sees a password.
 
-Requires Node 22+.
+## Tech
+
+| Area      | Choice                                                              |
+| --------- | ------------------------------------------------------------------- |
+| Shell     | Electron (reliable background scheduling, Node runtime)             |
+| UI        | React with a custom dark design system (see `design/`)              |
+| Language  | TypeScript, strict mode                                             |
+| Core      | `packages/core`: platform adapters, token refresh, template, runner |
+| Tests     | Vitest and Testing Library; platform APIs are always mocked         |
+| Quality   | ESLint, Prettier, GitHub Actions CI, Dependabot                     |
+| Secrets   | Windows credential store via Electron `safeStorage`; never in git   |
+| Packaging | electron-builder (NSIS installer), code signing planned             |
+
+### Architecture
+
+```
+React UI (renderer, sandboxed)
+   │  window.streamhub  (narrow preload bridge)
+Electron main process: config, tray, scheduler, token storage
+   │
+@streamhub/core: runner → one adapter per platform → official APIs
+```
+
+The renderer has no Node access (context isolation and sandbox on). Everything crossing the bridge is validated in the main process. Each platform adapter implements the same small contract (`schedule`, `apply`), so adding a platform means adding one file and its tests.
+
+## Roadmap
+
+| #   | Milestone                                                                                 | State |
+| --- | ----------------------------------------------------------------------------------------- | ----- |
+| M0  | Core library, Electron shell, Template and Tonight screens                                | done  |
+| M1  | YouTube login (PKCE), secure token storage, background scheduler with sleep/wake handling | next  |
+| M2  | Twitch login and apply at prep time                                                       | todo  |
+| M3  | Kick login and apply at prep time                                                         | todo  |
+| M4  | Calendar, Accounts and Activity screens on real data                                      | todo  |
+| M5  | X: copy-paste polish, API only if access is available                                     | todo  |
+| M6  | Windows installer, signing, auto-update                                                   | todo  |
+
+Not in v1: changing OBS settings, automatic streaming to X without API access.
+
+## Quick start
+
+Windows: double-click `install.bat`. It installs Node.js and Git if needed, installs the dependencies, creates `.env` and runs the checks. Linux: `bash install.sh`.
+
+Manual setup (Node 22+):
 
 | Command             | What it does                                 |
 | ------------------- | -------------------------------------------- |
 | `npm ci`            | Install dependencies                         |
 | `npm run dev`       | Start the Electron app with hot reload       |
-| `npm test`          | Unit tests for `core` and `app` (Vitest)     |
+| `npm test`          | Unit tests for `core` and `app`              |
 | `npm run typecheck` | TypeScript, strict mode                      |
-| `npm run lint`      | ESLint (typescript-eslint, react-hooks)      |
+| `npm run lint`      | ESLint                                       |
 | `npm run format`    | Prettier                                     |
 | `npm run check`     | Lint, format check, typecheck and tests (CI) |
 
-Layout: `packages/core` is the platform logic (no UI, no Electron). `packages/app` is the Electron shell (`src/main`, `src/preload`) and the React UI (`src/renderer`). Tests sit next to the code they cover. The renderer only talks to the main process through the preload bridge, with context isolation on and no Node access.
+Developer app IDs for each platform go in `.env` (copy `.env.example`; never commit it).
+
+## Repository layout
+
+```
+packages/core   Platform logic. No UI, no Electron.
+packages/app    Electron main + preload, React renderer, tests next to the code
+design/         Clickable HTML mockups and the design system (open design/tonight.html)
+docs/           Status, review notes
+```
+
+More: [`hey_dude.md`](hey_dude.md) (setup guide), [`docs/STATUS.md`](docs/STATUS.md), [`docs/REVIEW.md`](docs/REVIEW.md), [`THIRD_PARTY_SKILLS.md`](THIRD_PARTY_SKILLS.md).
+
+## License
+
+MIT. Third-party material is listed in `THIRD_PARTY_SKILLS.md`.

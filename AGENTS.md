@@ -40,4 +40,4 @@ Windows 11 desktop app (Electron + React + TypeScript) that schedules one daily 
 
 ## Known decisions
 
-Electron (not Tauri, because of the background scheduler), Windows 11 only, Twitch account is an affiliate, X access is undecided so X stays copy-paste for now.
+Electron (not Tauri, because of the background scheduler), Windows 11 only, Twitch schedule segments need an Affiliate or Partner channel, X access is undecided so X stays copy-paste for now.

@@ -154,7 +154,7 @@ GitHub is the meeting point. Neither side shares files directly.
 | Platform | What to create                                                        | Notes                                                                            |
 | -------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | YouTube  | Google Cloud project, YouTube Data API v3, OAuth client (Desktop app) | Google may require app verification; start early                                 |
-| Twitch   | App on dev.twitch.tv                                                  | You are an affiliate; no special access needed                                   |
+| Twitch   | App on dev.twitch.tv                                                  | Schedule segments need an Affiliate or Partner channel                           |
 | Kick     | App in your Kick developer settings                                   | Kick has no scheduling API, so the app must be running at prep time              |
 | X        | Undecided                                                             | Needs Enterprise API access; until then the app gives you text to copy and paste |
 

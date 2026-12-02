@@ -22,7 +22,7 @@ Facts come from the project research (Dec 2026). Items marked UNVERIFIED must be
 
 ## Twitch (Helix)
 
-- The account is an affiliate, so one-off schedule segments are allowed: `POST /schedule/segment` (scope `channel:manage:schedule`).
+- One-off schedule segments need an Affiliate or Partner channel: `POST /schedule/segment` (scope `channel:manage:schedule`).
 - `PATCH /channels` sets title, `game_id` and tags (`channel:manage:broadcast`). `GET /streams/key` needs `channel:read:stream_key`.
 - No thumbnail or description API. Updating a recurring segment changes all occurrences.
 - Confidential-client refresh tokens do not expire; public-client ones last 30 days.

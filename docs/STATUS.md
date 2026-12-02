@@ -12,7 +12,7 @@ Update this at the end of every session. Keep it short and factual.
 
 - Electron, not Tauri (background scheduler reliability).
 - Windows 11 only.
-- Twitch account is an affiliate.
+- Twitch schedule segments need an Affiliate or Partner channel.
 - X stays copy-paste until Enterprise API access is confirmed.
 
 ## Milestones
