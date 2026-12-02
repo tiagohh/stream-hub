@@ -4,6 +4,8 @@ Update this at the end of every session. Keep it short and factual.
 
 ## Where we are
 
+- User docs (v0.4.0): [`docs/GUIDE.md`](GUIDE.md) (every screen, real versus sample data, job statuses, unattended checklist) and [`docs/TUTORIAL.md`](TUTORIAL.md) (walkthroughs). Every unverified claim in them is marked.
+
 - Core library: YouTube, Twitch, Kick, X (manual) and Rumble (manual) adapters, token refresh, daily template, runner. Not yet tested against live APIs. Rumble research and open questions: `docs/RUMBLE.md`.
 - Version: 0.4.0 (`packages/*/package.json`). Latest release: https://github.com/tiagohh/stream-hub/releases/latest (v0.3.0 is published with the installer and SHA256SUMS; v0.4.0 is published when its build passes).
 - Desktop app: Electron + React shell. Template and Tonight (config part) use real saved config. **Accounts** is now a real setup screen: encrypted storage of developer app IDs, secrets and stream keys, with guide steps and Coming-next markers (`docs/adr/0001-config-and-secrets.md`). Calendar, Activity and the status parts of Tonight show sample data under a Coming-next banner.

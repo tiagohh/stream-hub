@@ -25,8 +25,8 @@ A planner for one finished video. You pick the file, fill the shared fields once
 | YouTube   | Native (`publishAt`, private until then)                         |
 | Facebook  | Native for Reels                                                 |
 | Instagram | App timer: the app must be running at the due time               |
-| TikTok    | Manual finish: inbox draft, no caption, expires in 24 h          |
-| X         | Manual finish                                                    |
+| TikTok    | App timer (CEO decision 2026-12-02), not built                   |
+| X         | App timer (CEO decision 2026-12-02), not built                   |
 
 Platform limits are reported, not confirmed: where a limit is unverified the screen says so and does not block. Plans live in `uploads.json`, separate from `config.json` (the stream template); see `docs/adr/0003-uploads-config-separation.md`. Spec: `docs/specs/post-videos.md`.
 
@@ -123,7 +123,7 @@ design/         Clickable HTML mockups and the design system (open design/tonigh
 docs/           Status, review notes, specs, ADRs, platform research
 ```
 
-More: [`hey_dude.md`](hey_dude.md) (setup guide), [`docs/STATUS.md`](docs/STATUS.md), [`docs/REVIEW.md`](docs/REVIEW.md), [`THIRD_PARTY_SKILLS.md`](THIRD_PARTY_SKILLS.md).
+More: [`docs/GUIDE.md`](docs/GUIDE.md) (app guide: every screen, what is real and what is sample data), [`docs/TUTORIAL.md`](docs/TUTORIAL.md) (step-by-step walkthroughs), [`hey_dude.md`](hey_dude.md) (setup guide), [`docs/STATUS.md`](docs/STATUS.md), [`docs/REVIEW.md`](docs/REVIEW.md), [`THIRD_PARTY_SKILLS.md`](THIRD_PARTY_SKILLS.md).
 
 ## License
 

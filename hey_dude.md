@@ -2,6 +2,8 @@
 
 Everything you need to run, understand and steer StreamHub, written for a non-developer. Skim the headings, jump to what you need.
 
+**Using the app (v0.4.0):** read the [app guide](docs/GUIDE.md) (every screen, what is real and what is sample data) and the [tutorials](docs/TUTORIAL.md) (install, plan a video, see how a due post behaves while you are away, get developer credentials; nothing is posted yet). This file is about running and steering the project.
+
 Contents
 
 1. [What StreamHub is](#1-what-streamhub-is)
@@ -16,17 +18,17 @@ Contents
 10. [Troubleshooting](#10-troubleshooting)
 11. [Glossary](#11-glossary)
 12. [Safety rules](#12-safety-rules)
-13. [Post videos](#13-post-videos)
+13. [Post videos and unattended scheduling](#13-post-videos-and-unattended-scheduling)
 
 ---
 
 ## 1. What StreamHub is
 
-A Windows 11 desktop app. You fill one form (title, description, category, thumbnail, time) and it sets up your daily live stream on **YouTube, Twitch, Kick, X and Rumble**. You still stream from **OBS**; StreamHub only creates the events and shows the stream keys.
+A Windows 11 desktop app. You fill one form (title, description, category, thumbnail, time) and it is meant to set up your daily live stream on **YouTube, Twitch, Kick, X and Rumble**. You still stream from **OBS**; StreamHub only creates the events and shows the stream keys.
 
-Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Mockups: 7 JPEGs plus 9 `post-videos-*` real-app shots in `design/screenshots/` and `streamhub-mockups.zip`, made for the Windows desktop window (one narrow-window view).
+Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Screenshots: 7 mockup JPEGs, 2 real-app shots (`08`, `09`) and 9 `post-videos-*` real-app shots in `design/screenshots/`, plus `streamhub-mockups.zip`.
 
-Where things stand: the shell and the Template/Tonight screens work with real saved settings, and the new **Post videos** screen plans a video post (section 13). X and Rumble live-stream support is out of scope for now. Platform logins and the real scheduler are the next milestones. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
+Where things stand (v0.4.0): the shell, the **Template** screen, the real parts of **Tonight** (title, date, countdown) and **Accounts** (encrypted storage) work with real saved data. **Post videos** plans one video and now has the **unattended scheduler**: saved plans become jobs that survive restarts, with **start with Windows** (hidden in the tray), a sleep guard, wake after sleep or unlock, Windows notifications and a **Schedule status** list (section 13). **Nothing is uploaded or posted to any platform**: platform login and the uploader do not exist, so a job that comes due becomes **Needs you**. Calendar, Activity and the status parts of Tonight show sample data. X and Rumble live-stream support is out of scope for now. Not tested on a real Windows 11 PC. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
 
 **How it is built (the short version):**
 
@@ -41,17 +43,17 @@ Where things stand: the shell and the Template/Tonight screens work with real sa
 
 ## 2. Install in one click
 
-**Windows:** double-click `install.bat` (in the project folder).
+**Windows (developer setup, from the project folder):** double-click `install.bat` (in the project folder).
 
 It will, in order: check for Node.js 22+ (installs it with winget if missing), check Git (installs it if missing), install the project packages, download the Electron runtime, create your `.env` settings file, run all the checks, and ask if you want to start the app. If Windows asks permission, say Yes.
 
 Afterwards, double-click `start.bat` to open the app any time.
 
-**Just want the app, no code?** Release assets (installer and `SHA256SUMS`): see GitHub Releases once published. The installer is unsigned. Until then, on GitHub open **Actions**, then **Windows build**, then the latest green run, and download the artifact **StreamHub-Setup-unsigned** (a zip that contains `StreamHub Setup <version>.exe`). Run it. Windows may show a blue "protected your PC" warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). To make a fresh build: Actions, Windows build, **Run workflow**.
+**Just want the app, no code?** Download the installer from the latest release: https://github.com/tiagohh/stream-hub/releases/latest (v0.4.0 lists `StreamHub.Setup.0.4.0.exe` and `SHA256SUMS`; checked with `gh release view`). The installer is unsigned. Check the file against `SHA256SUMS` first (steps in [docs/TUTORIAL.md](docs/TUTORIAL.md), part A), then run it. Windows may show a warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). Step by step: [docs/TUTORIAL.md](docs/TUTORIAL.md), part A. A fresh test build: on GitHub open **Actions**, **Windows build**, **Run workflow**, then download the artifact **StreamHub-Setup-unsigned**.
 
 **Linux:** open a terminal in the folder and run `bash install.sh`. (Linux is for development and testing; the final installer is built on Windows.)
 
-If it stops with an error, copy the text and send it to the AI with: `install.bat failed with this error: <paste>`.
+If it stops with an error, copy the error text, check it contains no keys or tokens, and send it to the AI with: `install.bat failed with this error: <paste>`.
 
 You can also install by hand. In a terminal in the project folder:
 
@@ -204,31 +206,41 @@ In the app, open **Accounts**: each platform card has short steps and fields. Pa
 - When unsure, ask the AI to explain before you approve a change.
 - The AI must never guess. If an answer says "unverified", it is asking you for a decision or a source. Do not tell it to "just pick one".
 
-## 13. Post videos
+## 13. Post videos and unattended scheduling
 
-**What it is:** a planner for one finished video. It does not log in to anything and does not upload. Nothing is sent to YouTube, TikTok, Facebook, Instagram or X. The screen marks that as **Coming next**.
+**What it is:** a planner and scheduler for one finished video. It does not log in to anything and **does not upload** (this stays true in v0.4.0). Nothing is sent to YouTube, TikTok, Facebook, Instagram or X. When a saved post comes due, its job becomes **Needs you** with the reason "Platform login and the uploader are not built yet". The screen marks this as **Coming next**.
 
-**How to use it**
+**How to use it** (full walkthrough: [docs/TUTORIAL.md](docs/TUTORIAL.md) part B)
 
 1. Open **Post videos** in the left menu.
-2. Choose your video file. Only its name and size are shown; the file stays on your PC.
+2. Choose your video file. Only its name and size are shown and saved; the file stays on your PC.
 3. Fill in the title, description, tags and time once. For YouTube pick **Video** or **Short**.
-4. Tick the destinations: YouTube, TikTok, Facebook, Instagram, X.
-5. Read each platform row: how it would be scheduled, the text it would get, and what blocks it. A blocked platform does not block the others. You can change the title or caption for one platform.
-6. Save the plan. You can list and delete saved plans later.
+4. Tick the destinations: YouTube, Facebook, Instagram, TikTok, X.
+5. Read each platform card: how it is scheduled, the text it would get, and what blocks it. You can change the title or caption for one platform.
+6. **Save plan**. Saving creates one job per plan and platform (only for a future time). Saved plans can be opened and deleted; **Save plan** always adds a new plan.
+7. Read **Schedule status** at the bottom: each job's status and the "Ready to run unattended" checklist, including the **start with Windows** switch.
 
-**How each platform is scheduled** (from our research in `docs/research/uploads-*.md`)
+**Unattended scheduler (new in 0.4.0, built, not tested on a real Windows 11 PC)**
 
-| Platform  | Mode                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| YouTube   | Native: the platform publishes at the time (private until then)                   |
-| Facebook  | Native for Reels                                                                  |
-| Instagram | Timer in the app: StreamHub must be running at that time                          |
-| TikTok    | Manual finish: a draft with no caption that expires after 24 hours; you finish it |
-| X         | Manual finish                                                                     |
+- Jobs are stored in `jobs.json` and survive restarts. A job that was mid-send when StreamHub stopped becomes **Needs you** instead of being retried, so nothing is posted twice.
+- Start with Windows starts StreamHub hidden in the tray after you sign in. Closing the window keeps it running in the tray.
+- While a job is waiting, StreamHub asks Windows not to sleep. After sleep or unlock it checks again.
+- A Windows notification is shown when a job becomes Needs you, Missed or Failed.
+- Not covered: sleep you start yourself, shutdown, closing the laptop lid, a restart before you sign in.
+- Status words and what to do: [docs/GUIDE.md](docs/GUIDE.md) section 9.
+
+**How each platform is scheduled** (research in `docs/research/uploads-*.md`; schedule modes in `packages/core/src/uploads.ts`)
+
+| Platform  | Mode in the app                                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| YouTube   | Platform schedules it: the platform publishes at the time (private until then)                                                          |
+| Facebook  | Platform schedules it, for Reels                                                                                                        |
+| Instagram | StreamHub timer: StreamHub must be running at that time                                                                                 |
+| TikTok    | StreamHub timer, per the CEO decision of 2026-12-02. **Not built.** Until TikTok's app audit, posts are private or a draft (unverified) |
+| X         | StreamHub timer, per the CEO decision of 2026-12-02. **Not built.** X API access is unverified                                          |
 
 Platform limits (title length, file size and so on) are reported, not confirmed. Where a limit is unverified the screen says so.
 
-**Where plans are saved:** in `uploads.json` in the app's `userData` folder, next to `config.json` and `secrets.json`. It holds no secrets. The exact Windows path of `userData` is not verified in this repo; check it on first run (`docs/adr/0001-config-and-secrets.md`).
+**Where data is saved:** in the app's `userData` folder: `uploads.json` (plans), `jobs.json` (jobs), `config.json` (template), `secrets.json` (encrypted Accounts values). Only `secrets.json` holds secrets. The exact Windows path of `userData` is not verified in this repo; check it on first run (`docs/adr/0001-config-and-secrets.md`).
 
-**Real now:** the screen, copy per platform, checks, saved plans. **Coming next:** platform login (OAuth) and the real upload. Design notes: `docs/specs/post-videos.md`, `docs/adr/0003-uploads-config-separation.md`.
+**Real now:** the screen, copy per platform, checks, saved plans, job list, start with Windows, tray, sleep guard, notifications. **Not built:** platform login (OAuth) and the real upload. **TODO 27:** you run the scraper on your own PC (`scrapper\run.bat`, targets `tiktok-posting`, `x-posting`) and send the reports, because the cloud cannot reach those sites. Design notes: `docs/specs/post-videos.md`, `docs/adr/0003-uploads-config-separation.md`.

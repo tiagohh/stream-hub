@@ -39,3 +39,4 @@ Target: Windows 11 x64 only (user decision; Electron's docs state Windows 10+ as
 3. Tag `vX.Y.Z`; the release workflow builds, signs and publishes.
 4. Install on a clean Windows 11 VM; verify first run, autostart, tray, update path, uninstall.
 5. Record results in `docs/STATUS.md`.
+6. **Docs gate (PM rule, every release, no exceptions):** update ALL docs before you call the release done: `README.md` (version, latest-release link), `docs/STATUS.md`, `TODO.md`, `hey_dude.md`, `docs/GUIDE.md`, `docs/TUTORIAL.md`, `design/README.md` and the screenshots and `streamhub-mockups.zip` if the UI changed, specs and research notes touched by the change, and the skills. Then check that every release link points at the new version.

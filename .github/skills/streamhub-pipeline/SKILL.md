@@ -68,6 +68,7 @@ Roles are played by the skills and agents in `.github/skills` and `.github/agent
 
 - Skills and agents: `se-technical-writer`, `documentation-writer`, `git-workflow-and-versioning`.
 - Update `docs/STATUS.md` (what was done, what is next, open decisions), the README if commands or behaviour changed, and push.
+- **Every release** (PM rule): update ALL docs, including `docs/GUIDE.md`, `docs/TUTORIAL.md`, `hey_dude.md`, mockups and release links. See the docs gate in `streamhub-windows-release`.
 - Gate: someone with no memory of this session could continue from `docs/STATUS.md` alone.
 
 ## Rules that apply at every stage
