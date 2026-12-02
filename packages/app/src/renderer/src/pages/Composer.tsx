@@ -214,6 +214,15 @@ export default function Composer() {
             <div style={{ marginTop: 12, fontWeight: 600 }}>{title}</div>
             <div className="hint">Copied to your clipboard when it's time to post.</div>
           </div>
+          <div className="card">
+            <div className="row">
+              <div className="plat rumble">RU</div>
+              <b className="grow">Rumble</b>
+              <span className="chip warn">Manual</span>
+            </div>
+            <div style={{ marginTop: 12, fontWeight: 600 }}>{title}</div>
+            <div className="hint">Copied to your clipboard when it's time to post.</div>
+          </div>
         </section>
       </div>
     </main>

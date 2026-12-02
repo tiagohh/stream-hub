@@ -4,7 +4,7 @@
 <body data-page="tonight" data-title="Tonight">
 <main class="page">
   <div class="page-h">
-    <div class="grow"><div class="eyebrow">Thursday · 3 Dec 2026</div><h1>Tonight's stream</h1><div class="sub">One plan, four platforms. Prep runs automatically at 19:55.</div></div>
+    <div class="grow"><div class="eyebrow">Thursday · 3 Dec 2026</div><h1>Tonight's stream</h1><div class="sub">One plan, five platforms. Prep runs automatically at 19:55.</div></div>
     <button class="btn ghost" data-toast="Preview opened">Preview</button>
     <button class="btn primary" data-toast="Scheduling on 3 platforms…">Schedule everywhere <kbd>↵</kbd></button>
   </div>
@@ -18,7 +18,7 @@
         <span class="chip accent">20:00 – 22:00</span><span class="chip">Europe/Lisbon</span><span class="chip">Software &amp; Game Development</span><span class="chip">#dev #opensource</span>
       </div>
       <div class="sep"></div>
-      <div class="row"><div class="grow"><div class="row" style="justify-content:space-between"><span class="muted" style="color:var(--muted)">Readiness</span><b>3 of 4 platforms</b></div><div class="progress" style="margin-top:8px"><i style="width:75%"></i></div></div></div>
+      <div class="row"><div class="grow"><div class="row" style="justify-content:space-between"><span class="muted" style="color:var(--muted)">Readiness</span><b>3 of 5 platforms</b></div><div class="progress" style="margin-top:8px"><i style="width:60%"></i></div></div></div>
     </section>
 
     <section class="card c5">
@@ -29,11 +29,12 @@
         <li class="ok"><span class="ic">✓</span><div>Twitch weekly segment exists<small>Title applies at 19:55</small></div></li>
         <li class="wait"><span class="ic">…</span><div>Kick applies at 19:55<small>App must stay open (tray is fine)</small></div></li>
         <li class="need"><span class="ic">!</span><div>X needs you<small>Title copied · <a href="#" style="color:var(--warn);text-decoration:underline" data-toast="Opening X…">Open X</a></small></div></li>
+        <li class="need"><span class="ic">!</span><div>Rumble needs you<small>Title copied · <a href="#" style="color:var(--warn);text-decoration:underline" data-toast="Opening Rumble…">Open Rumble</a></small></div></li>
       </ul>
     </section>
 
     <section class="card pad0 c8">
-      <div class="row" style="padding:16px 18px"><h3 class="grow">Platforms</h3><span class="chip ok"><span class="dot"></span>3 ready</span><span class="chip warn">1 needs you</span></div>
+      <div class="row" style="padding:16px 18px"><h3 class="grow">Platforms</h3><span class="chip ok"><span class="dot"></span>3 ready</span><span class="chip warn">2 need you</span></div>
       <div class="lane"><div class="plat yt">YT</div><div class="grow"><b>YouTube</b> <span class="chip accent">Native schedule</span>
         <div class="chips"><span class="chip ok">Title</span><span class="chip ok">Description</span><span class="chip ok">Thumbnail</span><span class="chip ok">Category</span></div></div>
         <span class="chip ok"><span class="dot"></span>Scheduled</span></div>
@@ -45,6 +46,9 @@
         <span class="chip accent"><span class="dot pulse"></span>Waiting</span></div>
       <div class="lane"><div class="plat x">X</div><div class="grow"><b>X</b> <span class="chip warn">Manual assist</span>
         <div class="chips"><span class="chip">Title ready to paste</span><span class="chip">Key saved</span></div></div>
+        <button class="btn sm" data-toast="Copied title + description">Copy text</button><button class="btn sm primary" data-toast="Marked done">Mark done</button></div>
+      <div class="lane"><div class="plat rumble">RU</div><div class="grow"><b>Rumble</b> <span class="chip warn">Manual assist</span>
+        <div class="chips"><span class="chip">Title ready to paste</span><span class="chip">Key saved</span><span class="chip off" title="No scheduling endpoint found (unverified)">Auto-schedule</span></div></div>
         <button class="btn sm" data-toast="Copied title + description">Copy text</button><button class="btn sm primary" data-toast="Marked done">Mark done</button></div>
     </section>
 
@@ -61,6 +65,8 @@
         <div class="c4 key"><span class="plat yt" style="width:22px;height:22px;font-size:10px">YT</span><span class="grow">rtmp://a.rtmp.youtube.com/live2 · ••••••••</span><button class="btn sm" data-toast="YouTube key copied">Copy</button></div>
         <div class="c4 key"><span class="plat tw" style="width:22px;height:22px;font-size:10px">TW</span><span class="grow">live_••••••••••••</span><button class="btn sm" data-toast="Twitch key copied">Copy</button></div>
         <div class="c4 key"><span class="plat kick" style="width:22px;height:22px;font-size:10px">K</span><span class="grow">sk_••••••••••••</span><button class="btn sm" data-toast="Kick key copied">Copy</button></div>
+        <div class="c4 key"><span class="plat x" style="width:22px;height:22px;font-size:10px">X</span><span class="grow">••••••••••••••••</span><button class="btn sm" data-toast="X key copied">Copy</button></div>
+        <div class="c4 key"><span class="plat rumble" style="width:22px;height:22px;font-size:10px">RU</span><span class="grow">server + key ••••••••</span><button class="btn sm" data-toast="Rumble key copied">Copy</button></div>
       </div>
     </section>
   </div>

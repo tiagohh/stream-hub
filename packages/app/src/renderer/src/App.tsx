@@ -32,6 +32,7 @@ const commands = [
   "Copy YouTube key",
   "Reconnect Kick",
   "Open X to schedule manually",
+  "Open Rumble to schedule manually",
 ];
 
 export default function App() {
@@ -107,7 +108,7 @@ export default function App() {
         <div className="side-foot">
           <div className="obs-pill">
             <span className="dot" style={{ color: "var(--ok)" }} />
-            <span className="t">OBS ready · 4 keys loaded</span>
+            <span className="t">OBS ready · 5 keys loaded</span>
           </div>
           <div className="obs-pill">
             <span className="dot" style={{ color: "var(--faint)" }} />

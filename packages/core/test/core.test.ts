@@ -7,6 +7,7 @@ import {
   KickAdapter,
   TwitchAdapter,
   XManualAdapter,
+  RumbleManualAdapter,
   YouTubeAdapter,
   planForDate,
   refreshingTokens,
@@ -164,6 +165,20 @@ describe("XManualAdapter", () => {
   it("returns clipboard text and the stored key", async () => {
     const res = await new XManualAdapter("xk").apply(plan);
     expect(res).toMatchObject({ status: "manual", streamKey: "xk", clipboard: "Dev Stream\n\ndesc" });
+  });
+});
+
+describe("RumbleManualAdapter", () => {
+  it("returns clipboard text, the stored key and server URL, and never claims native scheduling", async () => {
+    const res = await new RumbleManualAdapter("rk", "rtmp://example.invalid/live").schedule(plan);
+    expect(res).toMatchObject({
+      platform: "rumble",
+      status: "manual",
+      streamKey: "rk",
+      serverUrl: "rtmp://example.invalid/live",
+      clipboard: "Dev Stream\n\ndesc",
+    });
+    expect(Object.values(res.fields).every((f) => f === "manual")).toBe(true);
   });
 });
 

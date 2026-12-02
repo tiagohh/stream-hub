@@ -25,6 +25,7 @@
   --tw: #a78bfa;
   --kick: #53fc18;
   --x: #e7e9ea;
+  --rumble: #38bdf8;
   --r-sm: 8px;
   --r: 14px;
   --r-lg: 20px;
@@ -390,6 +391,9 @@ h3 {
 }
 .plat.x {
   background: var(--x);
+}
+.plat.rumble {
+  background: var(--rumble);
 }
 input,
 textarea,

@@ -13,6 +13,7 @@ export default function Activity() {
         <span className="chip">Twitch</span>
         <span className="chip">Kick</span>
         <span className="chip">X</span>
+        <span className="chip">Rumble</span>
       </div>
       <section className="card pad0">
         <div className="day">Wednesday 2 Dec</div>
@@ -76,12 +77,22 @@ export default function Activity() {
             19:58
           </span>
         </div>
+        <div className="ev">
+          <span className="plat rumble">RU</span>
+          <div className="grow">
+            <b>Rumble: manual assist</b>
+            <div className="hint">You marked it done at 19:59.</div>
+          </div>
+          <span className="mono" style={{ color: "var(--faint)" }}>
+            19:59
+          </span>
+        </div>
         <div className="day">Tuesday 1 Dec</div>
         <div className="ev">
           <span className="plat yt">YT</span>
           <div className="grow">
             <b>All platforms ready before start</b>
-            <div className="hint">4 of 4 · went live at 20:01</div>
+            <div className="hint">5 of 5 · went live at 20:01</div>
           </div>
           <span className="mono" style={{ color: "var(--faint)" }}>
             20:01

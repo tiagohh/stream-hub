@@ -8,7 +8,7 @@ Open `tonight.html` in any browser (no build, no network). Use **Ctrl+K** for th
 | `tonight.html` | Bento dashboard: countdown, go-live checklist, per-platform lanes, thumbnail, OBS keys |
 | `calendar.html` | Platform × day status matrix with a per-day override drawer |
 | `composer.html` | Daily template with a live per-platform preview |
-| `accounts.html` | Connect flow, capability previews, X manual vs API |
+| `accounts.html` | Connect flow, capability previews, X manual vs API, Rumble manual |
 | `activity.html` | Event log with what / why / fix and recovery actions |
 | `screenshots/` | JPEG exports of every screen (desktop, narrow, palette) |
 

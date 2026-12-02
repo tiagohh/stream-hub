@@ -74,6 +74,19 @@ export default function Calendar() {
             <div className="cell need">!</div>
             <div className="cell skip">off</div>
             <div className="cell skip">off</div>
+            <div className="lbl">
+              <span className="plat rumble" style={{ width: "22px", height: "22px", fontSize: "10px" }}>
+                RU
+              </span>
+              <span>Rumble</span>
+            </div>
+            <div className="cell ok">✓</div>
+            <div className="cell ok">✓</div>
+            <div className="cell ok">✓</div>
+            <div className="cell need">!</div>
+            <div className="cell need">!</div>
+            <div className="cell skip">off</div>
+            <div className="cell skip">off</div>
           </div>
           <div className="sep"></div>
           <div className="row" style={{ flexWrap: "wrap" }}>

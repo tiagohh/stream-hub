@@ -19,7 +19,7 @@ describe("Composer", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-03T10:00:00Z") });
     await renderWithConfig(<Composer />);
     const title = "Dev Stream – Thursday · Building a stream scheduler";
-    expect(screen.getAllByText(title)).toHaveLength(4);
+    expect(screen.getAllByText(title)).toHaveLength(5);
     expect(screen.getByText(`Title ${title.length}/100`)).toBeInTheDocument();
   });
 

@@ -4,7 +4,7 @@ Guidance for any AI coding agent (GitHub Copilot in VS Code or CLI, Copilot clou
 
 ## What this is
 
-Windows 11 desktop app (Electron + React + TypeScript) that schedules one daily live stream across YouTube, Twitch, Kick and X from a single form. The user streams from OBS; the app only creates events, sets metadata and exposes stream keys. Product details: `README.md`. UI source of truth: `design/`.
+Windows 11 desktop app (Electron + React + TypeScript) that schedules one daily live stream across YouTube, Twitch, Kick, X and Rumble from a single form. The user streams from OBS; the app only creates events, sets metadata and exposes stream keys. Product details: `README.md`. UI source of truth: `design/`.
 
 ## Start every session like this
 

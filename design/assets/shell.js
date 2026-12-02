@@ -31,7 +31,7 @@
       .map(([id, label, href, k]) => `<a href="${href}" class="${id === page ? "on" : ""}"><svg viewBox="0 0 24 24">${icons[id]}</svg><span class="t">${label}</span><span class="k">${k}</span></a>`)
       .join("")}</nav>
     <div class="side-foot">
-      <div class="obs-pill"><span class="dot" style="color:var(--ok)"></span><span class="t">OBS ready · 4 keys loaded</span></div>
+      <div class="obs-pill"><span class="dot" style="color:var(--ok)"></span><span class="t">OBS ready · 5 keys loaded</span></div>
       <div class="obs-pill"><span class="dot" style="color:var(--faint)"></span><span class="t">Tokens on this device only</span></div>
     </div>`;
   const top = document.createElement("header");
@@ -47,7 +47,7 @@
     <div class="grp"><div class="eyebrow" style="padding:6px 10px">Suggested</div>
       <div class="item sel">Schedule tonight everywhere<kbd style="margin-left:auto">↵</kbd></div>
       <div class="item">Skip tomorrow</div><div class="item">Change tomorrow's title on all platforms</div>
-      <div class="item">Copy YouTube key</div><div class="item">Reconnect Kick</div><div class="item">Open X to schedule manually</div></div></div>`;
+      <div class="item">Copy YouTube key</div><div class="item">Reconnect Kick</div><div class="item">Open X to schedule manually</div><div class="item">Open Rumble to schedule manually</div></div></div>`;
   document.body.append(overlay);
   const toast = document.createElement("div");
   toast.className = "toast";

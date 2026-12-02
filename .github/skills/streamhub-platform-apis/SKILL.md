@@ -1,6 +1,6 @@
 ---
 name: streamhub-platform-apis
-description: Verified facts, limits and open questions about the YouTube, Twitch, Kick and X APIs as used by StreamHub, plus the adapter contract in packages/core. Use when implementing or changing any platform integration, OAuth flow, token refresh, or scheduling behaviour.
+description: Verified facts, limits and open questions about the YouTube, Twitch, Kick, X and Rumble APIs as used by StreamHub, plus the adapter contract in packages/core. Use when implementing or changing any platform integration, OAuth flow, token refresh, or scheduling behaviour.
 ---
 
 # Platform API notes for StreamHub
@@ -42,6 +42,15 @@ Facts come from the project research (Dec 2026). Items marked UNVERIFIED must be
 - Whether the Livestream API needs an Enterprise plan is **unverified**: the X docs repo (`xdevplatform/docs`, `livestream-api/getting-started.mdx`) lists a developer app, OAuth 2.0 PKCE or OAuth 1.0a, permission to go live and an RTMP encoder, and no plan requirement. X access is TBD (user decision), so the default mode is `XManualAdapter` (clipboard text plus a stored key).
 - When access exists: `POST/GET /2/broadcasts/scheduled`, scopes `broadcast.read broadcast.write offline.access`. `source_id` and `scheduled_start_ms` are required; `scheduled_end_ms` is optional. A request with `recurrence` returns 400, so create one broadcast per day (`create-scheduled-broadcast.mdx`). A stream key as `source_id` stops being accepted on 1 Jan 2027; use the 19-digit id from `/2/sources`, and the `/2/users/:user_id/*` routes return 404 after that date (`migration-guide.mdx`).
 - Do not automate the X web UI with a headless browser by default (terms-of-service and account-ban risk). Only consider it as an explicit opt-in if the user accepts that risk.
+
+## Rumble
+
+Full evidence table: `docs/RUMBLE.md`. Official Rumble pages could not be opened; facts come from open-source integrations (`thelabcat/cocorum`, `TechDaddyKB/cuebot`, `rainmanjam/polyemesis`).
+
+- The only API evidence is the read-only Live Stream API: a per-user key URL `https://rumble.com/-livestream-api/get-data?key=...` (key from `rumble.com/account/livestream-api`). Treat the URL as a secret like a token.
+- No create or schedule endpoint was found. The adapter is `RumbleManualAdapter` (`packages/core/src/adapters/rumble-manual.ts`): clipboard text plus the user's pasted server URL and key.
+- Unverified: the ingest protocol (RTMP is assumed by nobody in our sources), how scheduling works in the Rumble UI, thumbnail/description support, terms of service on automation. Ask the user for the Rumble pages before changing any of this.
+- Do not automate the Rumble website; a third party reports the terms prohibit it without written permission (unverified).
 
 ## Testing rules
 

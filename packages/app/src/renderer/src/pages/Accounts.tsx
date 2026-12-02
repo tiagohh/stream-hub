@@ -3,7 +3,7 @@ export default function Accounts() {
     <main className="page">
       <div className="page-h">
         <div className="grow">
-          <div className="eyebrow">Setup · 2 of 4 connected</div>
+          <div className="eyebrow">Setup · 2 of 5 connected</div>
           <h1>Connect your platforms</h1>
           <div className="sub">
             Each shows what you'll get before you connect. Tokens stay in your OS keychain.
@@ -120,12 +120,40 @@ export default function Accounts() {
             <button className="btn sm">Reveal</button>
           </div>
         </section>
+        <section className="card c6">
+          <div className="row">
+            <div className="plat rumble">RU</div>
+            <div className="grow">
+              <b>Rumble</b>
+              <div className="hint">Manual assist only</div>
+            </div>
+            <span className="chip warn">Manual</span>
+          </div>
+          <div className="callout" style={{ marginTop: "12px" }}>
+            <div>
+              <b>Why manual</b>
+              <span className="hint">
+                No Rumble endpoint to create or schedule a stream was found (unverified). We copy the text;
+                you schedule it on Rumble.
+              </span>
+            </div>
+          </div>
+          <label>Rumble server URL</label>
+          <div className="key">
+            <span className="grow">Paste from your Rumble dashboard</span>
+          </div>
+          <label>Rumble stream key</label>
+          <div className="key">
+            <span className="grow">••••••••••••••••</span>
+            <button className="btn sm">Reveal</button>
+          </div>
+        </section>
         <section className="card c12">
           <div className="row">
             <div className="grow">
               <b>Import from .env</b>
               <div className="hint">
-                Reads YT_ / TWITCH_ / KICK_ / X_ variables once and moves them to the keychain.
+                Reads YT_ / TWITCH_ / KICK_ variables once and moves them to the keychain.
               </div>
             </div>
             <button className="btn">Choose file…</button>

@@ -1,6 +1,6 @@
 # StreamHub
 
-Desktop app for Windows 11 that sets up and schedules a daily live stream on **YouTube, Twitch, Kick and X** from a single form. Fill in the title, description, thumbnail and category once; StreamHub creates or prepares the event on every platform and shows the stream keys. Streaming itself stays in OBS: the app never touches video.
+Desktop app for Windows 11 that sets up and schedules a daily live stream on **YouTube, Twitch, Kick, X and Rumble** from a single form. Fill in the title, description, thumbnail and category once; StreamHub creates or prepares the event on every platform and shows the stream keys. Streaming itself stays in OBS: the app never touches video.
 
 > Status: early build. See [Roadmap](#roadmap).
 
@@ -15,12 +15,21 @@ Desktop app for Windows 11 that sets up and schedules a daily live stream on **Y
 
 ## Platform support
 
-| Platform | What the app does                                                | Limits of the platform API                                 |
-| -------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| YouTube  | Scheduled broadcast, reusable stream key, thumbnail              | Daily API quota                                            |
-| Twitch   | Schedule segment, title and category applied before start        | No thumbnail or description through the API                |
-| Kick     | Title and category applied before start                          | No scheduling API, so the app must be running at prep time |
-| X        | Copy-paste text and key now; API scheduling if access is granted | Plan requirement unverified; X access is TBD               |
+| Platform | What the app does                                                | Limits of the platform API                                                           |
+| -------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| YouTube  | Scheduled broadcast, reusable stream key, thumbnail              | Daily API quota                                                                      |
+| Twitch   | Schedule segment, title and category applied before start        | No thumbnail or description through the API                                          |
+| Kick     | Title and category applied before start                          | No scheduling API, so the app must be running at prep time                           |
+| X        | Copy-paste text and key now; API scheduling if access is granted | Plan requirement unverified; X access is TBD                                         |
+| Rumble   | Copy-paste text; saved server URL and key                        | No create/schedule endpoint found (unverified), see [docs/RUMBLE.md](docs/RUMBLE.md) |
+
+## How it fits with OBS
+
+StreamHub prepares the stream; OBS sends the video. The app never touches video, audio or OBS settings.
+
+1. **Before the stream:** StreamHub creates or prepares the event on each platform (YouTube and Twitch scheduled, Kick applied at prep time, X and Rumble copy-paste) and shows each platform's stream key on the Tonight screen.
+2. **In OBS:** paste each platform's server and key into OBS's stream settings. OBS has no Rumble entry in its built-in service list (checked), so use a Custom service there. Sending to several platforms at once from one OBS is an OBS-side setup (for example a multi-output plugin) and is outside this app; which plugin to use is not decided.
+3. **Go live:** start streaming in OBS. Platforms that need a manual step (X, Rumble) show a "Needs you" item on the checklist.
 
 Logins use OAuth 2.0 with PKCE (browser sign-in on a local loopback address). The app never sees a password.
 
@@ -61,7 +70,7 @@ The renderer has no Node access (context isolation and sandbox on). Everything c
 | M5  | X: copy-paste polish, API only if access is available                                     | todo  |
 | M6  | Windows installer, signing, auto-update                                                   | todo  |
 
-Not in v1: changing OBS settings, automatic streaming to X without API access.
+Not in v1: changing OBS settings, automatic streaming to X or Rumble.
 
 ## Quick start
 

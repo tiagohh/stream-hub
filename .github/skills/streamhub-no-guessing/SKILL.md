@@ -17,7 +17,7 @@ This rule overrides speed, convenience and every other skill. It applies to code
 
 ## What counts as a guess
 
-- API behaviour, scopes, quotas, limits, or account requirements of YouTube, Twitch, Kick or X taken from memory.
+- API behaviour, scopes, quotas, limits, or account requirements of YouTube, Twitch, Kick, X or Rumble taken from memory.
 - Versions, flags, command options, file paths or settings you have not opened or run.
 - The result of a test, build or install you did not run, or a Windows behaviour you could not test (this machine may be Linux or a cloud session).
 - A user preference or product decision that was never stated.

@@ -1,4 +1,4 @@
-export type PlatformId = "youtube" | "twitch" | "kick" | "x";
+export type PlatformId = "youtube" | "twitch" | "kick" | "x" | "rumble";
 
 export interface Thumbnail {
   data: Uint8Array;
@@ -28,6 +28,8 @@ export interface AdapterResult {
   fields: Record<string, FieldStatus>;
   ref?: string;
   streamKey?: string;
+  // Ingest server URL when the platform needs one in OBS (only filled for manual platforms).
+  serverUrl?: string;
   message?: string;
   clipboard?: string;
 }

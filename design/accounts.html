@@ -3,7 +3,7 @@
 <title>StreamHub · Accounts</title><link rel="stylesheet" href="assets/app.css"></head>
 <body data-page="accounts" data-title="Accounts">
 <main class="page">
-  <div class="page-h"><div class="grow"><div class="eyebrow">Setup · 2 of 4 connected</div><h1>Connect your platforms</h1><div class="sub">Each shows what you'll get before you connect. Tokens stay in your OS keychain.</div></div></div>
+  <div class="page-h"><div class="grow"><div class="eyebrow">Setup · 2 of 5 connected</div><h1>Connect your platforms</h1><div class="sub">Each shows what you'll get before you connect. Tokens stay in your OS keychain.</div></div></div>
   <div class="steps"><div class="step done"><i>✓</i>Connect</div><div class="step on"><i>2</i>Check keys</div><div class="step"><i>3</i>Daily template</div></div>
   <div class="progress" style="margin-bottom:18px"><i style="width:50%"></i></div>
 
@@ -21,7 +21,11 @@
         <div class="callout"><div><b>API</b><span class="hint">API scheduling: access requirements not confirmed yet.</span></div></div></div>
       <div class="row" style="margin-top:12px"><button class="btn primary" data-toast="Manual assist on">Use manual assist</button><button class="btn ghost">I have API access</button></div>
       <label>Persistent X stream key</label><div class="key"><span class="grow">••••••••••••••••</span><button class="btn sm">Reveal</button></div></section>
-    <section class="card c12"><div class="row"><div class="grow"><b>Import from .env</b><div class="hint">Reads YT_ / TWITCH_ / KICK_ / X_ variables once and moves them to the keychain.</div></div><button class="btn">Choose file…</button></div></section>
+    <section class="card c6"><div class="row"><div class="plat rumble">RU</div><div class="grow"><b>Rumble</b><div class="hint">Manual assist only</div></div><span class="chip warn">Manual</span></div>
+      <div class="callout" style="margin-top:12px"><div><b>Why manual</b><span class="hint">No Rumble endpoint to create or schedule a stream was found (unverified). We copy the text; you schedule it on Rumble.</span></div></div>
+      <label>Rumble server URL</label><div class="key"><span class="grow">Paste from your Rumble dashboard</span></div>
+      <label>Rumble stream key</label><div class="key"><span class="grow">••••••••••••••••</span><button class="btn sm">Reveal</button></div></section>
+    <section class="card c12"><div class="row"><div class="grow"><b>Import from .env</b><div class="hint">Reads YT_ / TWITCH_ / KICK_ variables once and moves them to the keychain.</div></div><button class="btn">Choose file…</button></div></section>
   </div>
 </main>
 <script src="assets/shell.js"></script></body></html>

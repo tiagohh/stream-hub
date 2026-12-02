@@ -34,7 +34,7 @@ export default function Tonight() {
         <div className="grow">
           <div className="eyebrow">{formatDateLine(plan)}</div>
           <h1>{today ? "Tonight's stream" : "Next stream"}</h1>
-          <div className="sub">One plan, four platforms. Prep runs automatically at {prep}.</div>
+          <div className="sub">One plan, five platforms. Prep runs automatically at {prep}.</div>
         </div>
         <button className="btn ghost" data-toast="Preview opened">
           Preview
@@ -71,10 +71,10 @@ export default function Tonight() {
                 <span className="muted" style={{ color: "var(--muted)" }}>
                   Readiness
                 </span>
-                <b>3 of 4 platforms</b>
+                <b>3 of 5 platforms</b>
               </div>
               <div className="progress" style={{ marginTop: "8px" }}>
-                <i style={{ width: "75%" }}></i>
+                <i style={{ width: "60%" }}></i>
               </div>
             </div>
           </div>
@@ -124,6 +124,22 @@ export default function Tonight() {
                 </small>
               </div>
             </li>
+            <li className="need">
+              <span className="ic">!</span>
+              <div>
+                Rumble needs you
+                <small>
+                  Title copied ·{" "}
+                  <a
+                    href="#"
+                    style={{ color: "var(--warn)", textDecoration: "underline" }}
+                    data-toast="Opening Rumble…"
+                  >
+                    Open Rumble
+                  </a>
+                </small>
+              </div>
+            </li>
           </ul>
         </section>
 
@@ -133,7 +149,7 @@ export default function Tonight() {
             <span className="chip ok">
               <span className="dot"></span>3 ready
             </span>
-            <span className="chip warn">1 needs you</span>
+            <span className="chip warn">2 need you</span>
           </div>
           <div className="lane">
             <div className="plat yt">YT</div>
@@ -200,6 +216,25 @@ export default function Tonight() {
               Mark done
             </button>
           </div>
+          <div className="lane">
+            <div className="plat rumble">RU</div>
+            <div className="grow">
+              <b>Rumble</b> <span className="chip warn">Manual assist</span>
+              <div className="chips">
+                <span className="chip">Title ready to paste</span>
+                <span className="chip">Key saved</span>
+                <span className="chip off" title="No scheduling endpoint found (unverified)">
+                  Auto-schedule
+                </span>
+              </div>
+            </div>
+            <button className="btn sm" data-toast="Copied title + description">
+              Copy text
+            </button>
+            <button className="btn sm primary" data-toast="Marked done">
+              Mark done
+            </button>
+          </div>
         </section>
 
         <section className="card c4">
@@ -254,6 +289,24 @@ export default function Tonight() {
               </span>
               <span className="grow">sk_••••••••••••</span>
               <button className="btn sm" data-toast="Kick key copied">
+                Copy
+              </button>
+            </div>
+            <div className="c4 key">
+              <span className="plat x" style={{ width: "22px", height: "22px", fontSize: "10px" }}>
+                X
+              </span>
+              <span className="grow">••••••••••••••••</span>
+              <button className="btn sm" data-toast="X key copied">
+                Copy
+              </button>
+            </div>
+            <div className="c4 key">
+              <span className="plat rumble" style={{ width: "22px", height: "22px", fontSize: "10px" }}>
+                RU
+              </span>
+              <span className="grow">server + key ••••••••</span>
+              <button className="btn sm" data-toast="Rumble key copied">
                 Copy
               </button>
             </div>

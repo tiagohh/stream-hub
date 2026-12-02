@@ -4,7 +4,7 @@ Update this at the end of every session. Keep it short and factual.
 
 ## Where we are
 
-- Core library: YouTube, Twitch, Kick and X (manual) adapters, token refresh, daily template, runner. Not yet tested against live APIs.
+- Core library: YouTube, Twitch, Kick, X (manual) and Rumble (manual) adapters, token refresh, daily template, runner. Not yet tested against live APIs. Rumble research and open questions: `docs/RUMBLE.md`.
 - Desktop app: Electron + React shell. Template and Tonight screens use real saved config. Calendar, Accounts and Activity still show mockup data.
 - Tooling: ESLint, Prettier, Vitest, CI workflow (`.github/workflows/ci.yml`), role skills and agents imported (`THIRD_PARTY_SKILLS.md`).
 
@@ -12,6 +12,7 @@ Update this at the end of every session. Keep it short and factual.
 
 - Electron, not Tauri (background scheduler reliability).
 - Windows 11 only.
+- Rumble is manual assist (like X) because no create/schedule endpoint was found. Added by request; needs your confirmation after you review `docs/RUMBLE.md`.
 - Twitch: your channel is an Affiliate (you stated this). Whether the API requires it is unverified.
 - X access is TBD. The X docs list no plan requirement for the Livestream API, so whether Enterprise is needed is unverified.
 

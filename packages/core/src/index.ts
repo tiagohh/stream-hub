@@ -7,3 +7,4 @@ export * from "./adapters/youtube";
 export * from "./adapters/twitch";
 export * from "./adapters/kick";
 export * from "./adapters/x-manual";
+export * from "./adapters/rumble-manual";

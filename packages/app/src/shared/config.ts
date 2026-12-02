@@ -17,7 +17,7 @@ export const defaultConfig = (timezone: string): AppConfig => ({
     days: [1, 2, 3, 4, 5],
     tags: ["dev", "opensource"],
     categories: {},
-    platforms: ["youtube", "twitch", "kick", "x"],
+    platforms: ["youtube", "twitch", "kick", "x", "rumble"],
   },
   prepLeadMin: 5,
   overrides: {},

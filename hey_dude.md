@@ -21,7 +21,7 @@ Contents
 
 ## 1. What StreamHub is
 
-A Windows 11 desktop app. You fill one form (title, description, category, thumbnail, time) and it sets up your daily live stream on **YouTube, Twitch, Kick and X**. You still stream from **OBS**; StreamHub only creates the events and shows the stream keys.
+A Windows 11 desktop app. You fill one form (title, description, category, thumbnail, time) and it sets up your daily live stream on **YouTube, Twitch, Kick, X and Rumble**. You still stream from **OBS**; StreamHub only creates the events and shows the stream keys.
 
 Where things stand: the shell and the Template/Tonight screens work with real saved settings. Platform logins and the real scheduler are the next milestones. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
 
@@ -153,12 +153,13 @@ GitHub is the meeting point. Neither side shares files directly, and neither sid
 
 ## 9. Accounts and keys you will need
 
-| Platform | What to create                                                        | Notes                                                                                  |
-| -------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| YouTube  | Google Cloud project, YouTube Data API v3, OAuth client (Desktop app) | Google may require app verification; start early                                       |
-| Twitch   | App on dev.twitch.tv                                                  | Your channel is an Affiliate; the API requirement is unverified                        |
-| Kick     | App in your Kick developer settings                                   | Kick has no scheduling API, so the app must be running at prep time                    |
-| X        | TBD                                                                   | Plan requirement unverified (check your X developer portal); until then copy and paste |
+| Platform | What to create                                                            | Notes                                                                                  |
+| -------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| YouTube  | Google Cloud project, YouTube Data API v3, OAuth client (Desktop app)     | Google may require app verification; start early                                       |
+| Twitch   | App on dev.twitch.tv                                                      | Your channel is an Affiliate; the API requirement is unverified                        |
+| Kick     | App in your Kick developer settings                                       | Kick has no scheduling API, so the app must be running at prep time                    |
+| X        | TBD                                                                       | Plan requirement unverified (check your X developer portal); until then copy and paste |
+| Rumble   | Nothing to create. In your Rumble account, find the stream server and key | No create/schedule endpoint found (unverified); copy and paste. See `docs/RUMBLE.md`   |
 
 Put the IDs in `.env` (the installer created it from `.env.example`). Never post `.env` anywhere. Login tokens are not stored yet (login is a future milestone). The plan is to encrypt them with Windows DPAPI through Electron `safeStorage` and keep the encrypted file in the app's data folder.
 
