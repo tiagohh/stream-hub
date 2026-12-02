@@ -1,6 +1,6 @@
 import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SecretStore, type Cipher } from "./secrets";
 import { parseEnv } from "../shared/secrets";
@@ -78,7 +78,7 @@ describe("parseEnv", () => {
     await writeFile(file, "{not json");
     expect(await s.status()).toMatchObject({ KICK_CLIENT_ID: false });
     await s.setMany({ KICK_CLIENT_ID: "abc" });
-    const dir = file.slice(0, file.lastIndexOf("/"));
+    const dir = dirname(file);
     const kept = (await readdir(dir)).filter((f) => f.includes(".corrupt-"));
     expect(kept).toHaveLength(1);
     expect(await readFile(join(dir, kept[0]), "utf8")).toBe("{not json");

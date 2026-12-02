@@ -2,7 +2,7 @@
 
 Desktop app for Windows 11 that sets up and schedules a daily live stream on **YouTube, Twitch, Kick, X and Rumble** from a single form. Fill in the title, description, thumbnail and category once; StreamHub creates or prepares the event on every platform and shows the stream keys. Streaming itself stays in OBS: the app never touches video.
 
-> Status: early build, moving to version 0.3.0. See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; release assets: see GitHub Releases once published.
+> Status: early build, moving to version 0.3.0. See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; **[Download the latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`).
 
 ## What it does
 
@@ -77,17 +77,17 @@ The renderer has no Node access (context isolation and sandbox on, `webviewTag` 
 
 ## Roadmap
 
-| #   | Milestone                                                                                 | State                            |
-| --- | ----------------------------------------------------------------------------------------- | -------------------------------- |
-| M0  | Core library, Electron shell, Template and Tonight screens                                | done                             |
-| M1  | YouTube login (PKCE), secure token storage, background scheduler with sleep/wake handling | next                             |
-| M2  | Twitch login and apply at prep time                                                       | todo                             |
-| M3  | Kick login and apply at prep time                                                         | todo                             |
-| M4  | Calendar and Activity on real data (Accounts is a real setup screen already)              | todo                             |
-| M5  | X: copy-paste polish, API only if access is available                                     | todo                             |
-| M6  | Windows installer, signing, auto-update                                                   | doing                            |
-| P1  | Post videos planner (v0.3.0)                                                              | built; release not yet published |
-| P2  | Post videos: platform login and real upload                                               | next release                     |
+| #   | Milestone                                                                                 | State                                      |
+| --- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
+| M0  | Core library, Electron shell, Template and Tonight screens                                | done                                       |
+| M1  | YouTube login (PKCE), secure token storage, background scheduler with sleep/wake handling | next                                       |
+| M2  | Twitch login and apply at prep time                                                       | todo                                       |
+| M3  | Kick login and apply at prep time                                                         | todo                                       |
+| M4  | Calendar and Activity on real data (Accounts is a real setup screen already)              | todo                                       |
+| M5  | X: copy-paste polish, API only if access is available                                     | todo                                       |
+| M6  | Windows installer, signing, auto-update                                                   | doing                                      |
+| P1  | Post videos planner (v0.3.0)                                                              | built; release v0.3.0 (see Latest release) |
+| P2  | Post videos: platform login and real upload                                               | next release                               |
 
 Not in v1: changing OBS settings, automatic streaming to X or Rumble. X and Rumble live-stream support is out of scope for now. Details: `docs/STATUS.md`.
 
@@ -111,7 +111,7 @@ Installed app: open **Accounts** and fill the developer app IDs and stream keys 
 
 ## Windows installer (first build)
 
-Release assets (installer and `SHA256SUMS`): see GitHub Releases once published. The installer is unsigned. Until then, every run of the **Windows build** workflow (Actions tab, Run workflow) produces `StreamHub Setup <version>.exe` as the downloadable artifact `StreamHub-Setup-unsigned` (kept 14 days). It is **unsigned**, so Windows may warn before running it (SmartScreen behaviour is unverified). The run installs it silently, launches it for 15 seconds and uninstalls it; that proves it starts, not that it works end to end. Locally on Windows: `npm run package` (output in `packages/app/release/`). Building from Linux needs Wine and was not tried.
+**[Latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`). The installer is unsigned. Every run of the **Windows build** workflow (Actions tab, Run workflow) produces `StreamHub Setup <version>.exe` as the downloadable artifact `StreamHub-Setup-unsigned` (kept 14 days). It is **unsigned**, so Windows may warn before running it (SmartScreen behaviour is unverified). The run installs it silently, launches it for 15 seconds and uninstalls it; that proves it starts, not that it works end to end. Locally on Windows: `npm run package` (output in `packages/app/release/`). Building from Linux needs Wine and was not tried.
 
 ## Repository layout
 
