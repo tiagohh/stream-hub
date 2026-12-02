@@ -33,12 +33,19 @@ const ConfigCtx = createContext<Ctx | null>(null);
 export function ConfigProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<AppConfig | null>(null);
 
+  const [loadError, setLoadError] = useState(false);
+
   useEffect(() => {
     (async () => {
-      const stored = (await window.streamhub?.loadConfig()) as Partial<AppConfig> | null;
       const base = defaultConfig(systemTz());
-      // Merge so configs saved by older versions still get new default fields.
-      setConfig(stored ? { ...base, ...stored, template: { ...base.template, ...stored.template } } : base);
+      try {
+        const stored = (await window.streamhub?.loadConfig()) as Partial<AppConfig> | null;
+        // Merge so configs saved by older versions still get new default fields.
+        setConfig(stored ? { ...base, ...stored, template: { ...base.template, ...stored.template } } : base);
+      } catch {
+        setLoadError(true);
+        setConfig(base);
+      }
     })();
   }, []);
 
@@ -47,7 +54,21 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     setConfig(next);
     await window.streamhub?.saveConfig(next);
   };
-  return <ConfigCtx.Provider value={{ config, save }}>{children}</ConfigCtx.Provider>;
+  return (
+    <ConfigCtx.Provider value={{ config, save }}>
+      {children}
+      {loadError && (
+        <div
+          className="callout err"
+          role="alert"
+          style={{ position: "fixed", left: 16, right: 16, bottom: 16, zIndex: 50 }}
+        >
+          <b>Your saved settings could not be read.</b>
+          StreamHub started with default settings. Saving will replace the unreadable file.
+        </div>
+      )}
+    </ConfigCtx.Provider>
+  );
 }
 
 export const useConfig = () => useContext(ConfigCtx)!;

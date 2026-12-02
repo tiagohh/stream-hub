@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "plans": [
+    {
+      "id": "plan-0001",
+      "savedAt": "2026-12-02T09:00:00.000Z",
+      "file": { "name": "episode-12.mp4", "size": 734003200 },
+      "post": {
+        "title": "Episode 12",
+        "description": "Building the scheduler.",
+        "tags": ["dev", "opensource"],
+        "scheduledAt": "2026-12-05T18:00:00.000Z",
+        "youtubeKind": "video",
+        "platforms": ["youtube", "instagram", "tiktok", "x"],
+        "overrides": { "x": { "caption": "Episode 12 is up" } }
+      }
+    }
+  ]
+}

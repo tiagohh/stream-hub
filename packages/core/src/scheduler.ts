@@ -145,18 +145,13 @@ export async function tick(
     }
     const attempts = job.attempts + 1;
     await set(j, { state: job.mode === "native" ? "uploading" : "publishing", attempts });
+    let remoteId: string;
     try {
       const run = job.mode === "native" ? runner.uploadScheduled : runner.publishNow;
-      const { remoteId } = await run.call(
+      ({ remoteId } = await run.call(
         runner,
         cur.find((x) => x.id === j)!,
-      );
-      await set(j, {
-        state: job.mode === "native" ? "on_platform" : "published",
-        remoteId,
-        detail: undefined,
-        nextAttemptAt: undefined,
-      });
+      ));
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Unknown error";
       if (e instanceof NeedsUserError || e instanceof AmbiguousError) {
@@ -170,7 +165,15 @@ export async function tick(
           nextAttemptAt: new Date(now().getTime() + backoffMs(attempts)).toISOString(),
         });
       }
+      continue;
     }
+    // The runner succeeded: a failed save here must never lead to a retry (it would post twice).
+    await set(j, {
+      state: job.mode === "native" ? "on_platform" : "published",
+      remoteId,
+      detail: undefined,
+      nextAttemptAt: undefined,
+    });
   }
   return cur;
 }

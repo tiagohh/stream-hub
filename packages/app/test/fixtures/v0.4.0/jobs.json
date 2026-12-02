@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "id": "plan-0001:youtube",
+      "planId": "plan-0001",
+      "platform": "youtube",
+      "mode": "native",
+      "dueAt": "2026-12-05T18:00:00.000Z",
+      "state": "uploading",
+      "attempts": 1,
+      "updatedAt": "2026-12-05T17:00:00.000Z"
+    },
+    {
+      "id": "plan-0001:instagram",
+      "planId": "plan-0001",
+      "platform": "instagram",
+      "mode": "timer",
+      "dueAt": "2026-12-05T18:00:00.000Z",
+      "state": "scheduled",
+      "attempts": 2,
+      "nextAttemptAt": "2026-12-05T18:02:00.000Z",
+      "detail": "HTTP 503: try later",
+      "updatedAt": "2026-12-05T18:00:30.000Z"
+    },
+    {
+      "id": "plan-0001:tiktok",
+      "planId": "plan-0001",
+      "platform": "tiktok",
+      "mode": "timer",
+      "dueAt": "2026-12-05T18:00:00.000Z",
+      "state": "needs_user",
+      "attempts": 1,
+      "detail": "Platform login and the uploader are not built yet, so StreamHub could not send this post.",
+      "updatedAt": "2026-12-05T18:00:10.000Z"
+    },
+    {
+      "id": "plan-0001:x",
+      "planId": "plan-0001",
+      "platform": "x",
+      "mode": "timer",
+      "dueAt": "2026-12-05T18:00:00.000Z",
+      "state": "published",
+      "attempts": 1,
+      "remoteId": "r-x",
+      "updatedAt": "2026-12-05T18:00:05.000Z"
+    }
+  ]
+}

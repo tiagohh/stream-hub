@@ -12,3 +12,8 @@ target/
 __pycache__/
 .pytest_cache/
 release/
+start-log.txt
+start-preflight.txt
+test-results.txt
+test-step.txt
+release-check-results.txt

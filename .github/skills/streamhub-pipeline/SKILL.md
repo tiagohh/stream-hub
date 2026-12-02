@@ -54,7 +54,7 @@ Roles are played by the skills and agents in `.github/skills` and `.github/agent
 ## 6. Verify (QA)
 
 - Skills and agents: `verification-before-completion`, `playwright-tester`, `playwright-generate-test`, `systematic-debugging` when something fails.
-- Run `npm run check` and `npm run build`. Do not claim "done" from memory; show the command output.
+- Run `npm run check` and `npm run build`. For a release also run `npm run release:check` (gates G1 to G10, `docs/TESTING.md`). Do not claim "done" from memory; show the command output.
 - Run the app on Windows 11 for UI and tray behaviour when the slice touches them.
 - Gate: acceptance criteria from stage 1 are each demonstrated by a passing test or a recorded manual check.
 
@@ -63,12 +63,13 @@ Roles are played by the skills and agents in `.github/skills` and `.github/agent
 - Skills and agents: `github-actions-expert`, `github-actions-hardening`, `ci-cd-and-automation`, `shipping-and-launch`, `github-release`, `electron-builder`, `electron-release`, `streamhub-windows-release`.
 - Open a PR into `main`, wait for CI, merge. Releases are tagged `vX.Y.Z` with a changelog.
 - Gate: CI green on the PR; for a release, the signed installer installs cleanly on a clean Windows 11 machine.
+- **Release gate rule:** never tag with a gate skipped, failing or unverified; report the failing gate by name (`tools/release-check.mjs`, `streamhub-windows-release` step 7).
 
 ## 8. Document and hand off (technical writer)
 
 - Skills and agents: `se-technical-writer`, `documentation-writer`, `git-workflow-and-versioning`.
 - Update `docs/STATUS.md` (what was done, what is next, open decisions), the README if commands or behaviour changed, and push.
-- **Every release** (PM rule): update ALL docs, including `docs/GUIDE.md`, `docs/TUTORIAL.md`, `hey_dude.md`, mockups and release links. See the docs gate in `streamhub-windows-release`.
+- **Every release** (PM rule): update ALL docs, including `docs/CLIENT.md`, `docs/TESTING.md`, `docs/GUIDE.md`, `docs/TUTORIAL.md`, `hey_dude.md`, mockups and release links. See the docs gate in `streamhub-windows-release`.
 - Gate: someone with no memory of this session could continue from `docs/STATUS.md` alone.
 
 ## Rules that apply at every stage

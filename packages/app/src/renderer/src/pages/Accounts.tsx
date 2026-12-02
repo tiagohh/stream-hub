@@ -164,8 +164,14 @@ export default function Accounts() {
   const refresh = useCallback(() => setTick((t) => t + 1), []);
   useEffect(() => {
     let live = true;
-    bridge?.secretsStatus().then((v) => live && setStatus(v));
-    bridge?.storageStatus().then((v) => live && setStorage(v));
+    bridge
+      ?.secretsStatus()
+      .then((v) => live && setStatus(v))
+      .catch((e) => live && setMessage(cleanError(e)));
+    bridge
+      ?.storageStatus()
+      .then((v) => live && setStorage(v))
+      .catch((e) => live && setMessage(cleanError(e)));
     return () => {
       live = false;
     };

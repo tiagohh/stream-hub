@@ -29,4 +29,6 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:upgrade
+      - run: npm run release:docs
       - run: npm run build

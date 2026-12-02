@@ -38,6 +38,19 @@ describe("scheduler", () => {
     expect(due.map((j) => j.state)).toEqual(["on_platform", "published", "published", "published"]);
   });
 
+  it("recovery: never retries after the runner succeeded, even if saving the result fails", async () => {
+    const calls: string[] = [];
+    let saves = 0;
+    const failingSave = async () => {
+      if (++saves === 2) throw new Error("disk full");
+    };
+    await expect(tick(jobs(["instagram"]), at(T0 + 1), okRunner(calls), failingSave)).rejects.toThrow(
+      "disk full",
+    );
+    expect(calls).toEqual(["pub:instagram"]);
+    expect(saves).toBe(2);
+  });
+
   it("never posts twice: finished jobs are skipped on later ticks", async () => {
     const calls: string[] = [];
     const a = await tick(jobs(["instagram"]), at(T0 + 1), okRunner(calls), noSave);
@@ -92,7 +105,7 @@ describe("scheduler", () => {
     expect(b[0]!.state).toBe("needs_user");
   });
 
-  it("saves the intent before the call so a crash leaves a record", async () => {
+  it("recovery: saves the intent before the call so a crash leaves a record", async () => {
     const saved: string[] = [];
     let duringCall = "";
     const runner: Runner = {
@@ -106,7 +119,7 @@ describe("scheduler", () => {
     expect(duringCall).toBe("publishing");
   });
 
-  it("moves jobs interrupted by a crash to needs_user instead of resending", () => {
+  it("recovery: moves jobs interrupted by a crash to needs_user instead of resending", () => {
     const j: Job[] = jobs(["instagram", "x"]).map((x, i) => ({
       ...x,
       state: i ? "scheduled" : "publishing",

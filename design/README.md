@@ -1,5 +1,7 @@
 # StreamHub design package
 
+> **These are mockups; real screens may differ.** The running app (`packages/app`) is the truth; see `docs/GUIDE.md` for what each real screen does.
+
 Open `tonight.html` in any browser (no build, no network). Use **Ctrl+K** for the command palette; resize the window to see the responsive layouts (full → icon rail → single column).
 
 ## Screens

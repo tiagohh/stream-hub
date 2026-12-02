@@ -6,12 +6,16 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "npm run dev -w @streamhub/app",
     "build": "npm run build -w @streamhub/app",
-    "test": "npm test --workspaces --if-present",
+    "test": "npm test --workspaces --if-present && vitest run --root tools",
+    "test:recovery": "npm run test --workspaces --if-present -- -t recovery",
+    "test:upgrade": "npm run test -w @streamhub/app -- test/upgrade.test.ts",
+    "release:check": "node tools/release-check.mjs",
+    "release:docs": "node tools/release-check.mjs --docs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",

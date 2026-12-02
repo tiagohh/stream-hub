@@ -2,7 +2,9 @@
 
 Everything you need to run, understand and steer StreamHub, written for a non-developer. Skim the headings, jump to what you need.
 
-**Using the app (v0.4.0):** read the [app guide](docs/GUIDE.md) (every screen, what is real and what is sample data) and the [tutorials](docs/TUTORIAL.md) (install, plan a video, see how a due post behaves while you are away, get developer credentials; nothing is posted yet). This file is about running and steering the project.
+**Client (installed app, no code):** read [docs/CLIENT.md](docs/CLIENT.md) first. **Tests and release gates:** [docs/TESTING.md](docs/TESTING.md).
+
+**Using the app (v0.4.1):** read the [app guide](docs/GUIDE.md) (every screen, what is real and what is sample data) and the [tutorials](docs/TUTORIAL.md) (install, plan a video, see how a due post behaves while you are away, get developer credentials; nothing is posted yet). This file is about running and steering the project.
 
 Contents
 
@@ -19,6 +21,7 @@ Contents
 11. [Glossary](#11-glossary)
 12. [Safety rules](#12-safety-rules)
 13. [Post videos and unattended scheduling](#13-post-videos-and-unattended-scheduling)
+14. [Where the data folder and log are](#14-where-the-data-folder-and-log-are)
 
 ---
 
@@ -28,7 +31,7 @@ A Windows 11 desktop app. You fill one form (title, description, category, thumb
 
 Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Screenshots: 7 mockup JPEGs, 2 real-app shots (`08`, `09`) and 9 `post-videos-*` real-app shots in `design/screenshots/`, plus `streamhub-mockups.zip`.
 
-Where things stand (v0.4.0): the shell, the **Template** screen, the real parts of **Tonight** (title, date, countdown) and **Accounts** (encrypted storage) work with real saved data. **Post videos** plans one video and now has the **unattended scheduler**: saved plans become jobs that survive restarts, with **start with Windows** (hidden in the tray), a sleep guard, wake after sleep or unlock, Windows notifications and a **Schedule status** list (section 13). **Nothing is uploaded or posted to any platform**: platform login and the uploader do not exist, so a job that comes due becomes **Needs you**. Calendar, Activity and the status parts of Tonight show sample data. X and Rumble live-stream support is out of scope for now. Not tested on a real Windows 11 PC. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
+Where things stand (v0.4.1): the shell, the **Template** screen, the real parts of **Tonight** (title, date, countdown) and **Accounts** (encrypted storage) work with real saved data. **Post videos** plans one video and now has the **unattended scheduler**: saved plans become jobs that survive restarts, with **start with Windows** (hidden in the tray), a sleep guard, wake after sleep or unlock, Windows notifications and a **Schedule status** list (section 13). **Nothing is uploaded or posted to any platform**: platform login and the uploader do not exist, so a job that comes due becomes **Needs you**. Calendar, Activity and the status parts of Tonight show sample data. X and Rumble live-stream support is out of scope for now. Not tested on a real Windows 11 PC. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
 
 **How it is built (the short version):**
 
@@ -47,11 +50,11 @@ Where things stand (v0.4.0): the shell, the **Template** screen, the real parts 
 
 It will, in order: check for Node.js 22+ (installs it with winget if missing), check Git (installs it if missing), install the project packages, download the Electron runtime, create your `.env` settings file, run all the checks, and ask if you want to start the app. If Windows asks permission, say Yes.
 
-Afterwards, double-click `start.bat` to open the app any time.
+Afterwards, double-click `start.bat` to open the app any time. `start.bat` first checks (and says in plain words what to fix): the project folder, Node.js 22.13+, npm, the packages, the Electron runtime, the workspace links, the dev script, the folder path, that the temp folder is writable, and whether StreamHub or an electron.exe is already running. It writes `start-log.txt`, which has no passwords or `.env` contents. To run all the project tests by double-click use `run-tests.bat` (output in `test-results.txt`). `install.bat`, `start.bat` and `run-tests.bat` are developer tools; none has been run on a real Windows 11 PC (unverified).
 
-**Just want the app, no code?** Download the installer from the latest release: https://github.com/tiagohh/stream-hub/releases/latest (v0.4.0 lists `StreamHub.Setup.0.4.0.exe` and `SHA256SUMS`; checked with `gh release view`). The installer is unsigned. Check the file against `SHA256SUMS` first (steps in [docs/TUTORIAL.md](docs/TUTORIAL.md), part A), then run it. Windows may show a warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). Step by step: [docs/TUTORIAL.md](docs/TUTORIAL.md), part A. A fresh test build: on GitHub open **Actions**, **Windows build**, **Run workflow**, then download the artifact **StreamHub-Setup-unsigned**.
+**Just want the app, no code?** Download the installer from the latest release: https://github.com/tiagohh/stream-hub/releases/latest (v0.4.1 lists `StreamHub.Setup.0.4.1.exe` and `SHA256SUMS`; checked with `gh release view`). The installer is unsigned. Check the file against `SHA256SUMS` first (steps in [docs/TUTORIAL.md](docs/TUTORIAL.md), part A), then run it. Windows may show a warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). Step by step: [docs/TUTORIAL.md](docs/TUTORIAL.md), part A. A fresh test build: on GitHub open **Actions**, **Windows build**, **Run workflow**, then download the artifact **StreamHub-Setup-unsigned**.
 
-**Linux:** open a terminal in the folder and run `bash install.sh`. (Linux is for development and testing; the final installer is built on Windows.)
+**Linux:** open a terminal in the folder and run `bash install.sh` (add `--no-start` to skip the launch prompt: `bash install.sh --no-start`). (Linux is for development and testing; the final installer is built on Windows.)
 
 If it stops with an error, copy the error text, check it contains no keys or tokens, and send it to the AI with: `install.bat failed with this error: <paste>`.
 
@@ -92,13 +95,15 @@ Tip: turn on **Settings > Editor: Format On Save** so Prettier cleans files for 
 
 ## 5. Run, test, build
 
-| You want to              | Type             | What happens                          |
-| ------------------------ | ---------------- | ------------------------------------- |
-| Start the app (dev mode) | `npm run dev`    | Opens the window; edits reload live   |
-| Run every check          | `npm run check`  | Must be all green before sharing work |
-| Only the tests           | `npm test`       | All unit tests (core and app)         |
-| Auto-fix formatting      | `npm run format` | Prettier rewrites files               |
-| Production build         | `npm run build`  | Output goes to `packages/app/out`     |
+| You want to              | Type                    | What happens                                            |
+| ------------------------ | ----------------------- | ------------------------------------------------------- |
+| Start the app (dev mode) | `npm run dev`           | Opens the window; edits reload live                     |
+| Run every check          | `npm run check`         | Must be all green before sharing work                   |
+| Only the tests           | `npm test`              | All unit tests (core and app)                           |
+| Auto-fix formatting      | `npm run format`        | Prettier rewrites files                                 |
+| Production build         | `npm run build`         | Output goes to `packages/app/out`                       |
+| Release gates            | `npm run release:check` | Gates G1 to G10; see [docs/TESTING.md](docs/TESTING.md) |
+| All tests on Windows     | `run-tests.bat`         | Double-click; output in `test-results.txt`              |
 
 What "green" means: no red text and the last lines say tests passed. If red, give the AI the error and say `fix it, then run npm run check again`.
 
@@ -132,7 +137,7 @@ Paste these into Copilot Chat (Copilot session, Agent picked). Quotes are the me
 
 **Ship**
 
-- `Prepare release v<x.y.z>: changelog, version, checks, Windows installer steps.`
+- `Prepare release v<x.y.z>: changelog, version, docs for every release, run npm run release:check, and never tag while any gate is skipped, failing or unverified. Name the failing gate.`
 - `Update docs/STATUS.md with what we did and what is next, then commit.`
 
 **Using a specific skill or agent:** type its name, e.g. `Use the pre-mortem skill on the launch plan` or pick `se-security-reviewer` in the agent picker. The full role map is in `docs/ai/ORCHESTRATION.md`.
@@ -208,7 +213,7 @@ In the app, open **Accounts**: each platform card has short steps and fields. Pa
 
 ## 13. Post videos and unattended scheduling
 
-**What it is:** a planner and scheduler for one finished video. It does not log in to anything and **does not upload** (this stays true in v0.4.0). Nothing is sent to YouTube, TikTok, Facebook, Instagram or X. When a saved post comes due, its job becomes **Needs you** with the reason "Platform login and the uploader are not built yet". The screen marks this as **Coming next**.
+**What it is:** a planner and scheduler for one finished video. It does not log in to anything and **does not upload** (this stays true in v0.4.1). Nothing is sent to YouTube, TikTok, Facebook, Instagram or X. When a saved post comes due, its job becomes **Needs you** with the reason "Platform login and the uploader are not built yet". The screen marks this as **Coming next**.
 
 **How to use it** (full walkthrough: [docs/TUTORIAL.md](docs/TUTORIAL.md) part B)
 
@@ -241,6 +246,10 @@ In the app, open **Accounts**: each platform card has short steps and fields. Pa
 
 Platform limits (title length, file size and so on) are reported, not confirmed. Where a limit is unverified the screen says so.
 
-**Where data is saved:** in the app's `userData` folder: `uploads.json` (plans), `jobs.json` (jobs), `config.json` (template), `secrets.json` (encrypted Accounts values). Only `secrets.json` holds secrets. The exact Windows path of `userData` is not verified in this repo; check it on first run (`docs/adr/0001-config-and-secrets.md`).
+**Where data is saved:** in the app's `userData` folder (see also the data-folder section below and [docs/CLIENT.md](docs/CLIENT.md)): `uploads.json` (plans), `jobs.json` (jobs), `config.json` (template), `secrets.json` (encrypted Accounts values). Only `secrets.json` holds secrets. The exact Windows path of `userData` is not verified in this repo; check it on first run (`docs/adr/0001-config-and-secrets.md`).
 
 **Real now:** the screen, copy per platform, checks, saved plans, job list, start with Windows, tray, sleep guard, notifications. **Not built:** platform login (OAuth) and the real upload. **TODO 27:** you run the scraper on your own PC (`scrapper\run.bat`, targets `tiktok-posting`, `x-posting`) and send the reports, because the cloud cannot reach those sites. Design notes: `docs/specs/post-videos.md`, `docs/adr/0003-uploads-config-separation.md`.
+
+## 14. Where the data folder and log are
+
+The installed app keeps its files in Electron's per-user `userData` folder (`packages/app/src/main/index.ts`): `config.json`, `uploads.json`, `jobs.json`, `secrets.json` (encrypted; never send it), `streamhub.log` (small append-only log, rotated to `streamhub.log.old` at about 512 KB, `packages/app/src/main/logger.ts`) and any `StreamHub-selfcheck-*.txt` reports. The expected Windows path is `%APPDATA%\StreamHub`, **unverified on Windows**. Uninstalling keeps this folder (`deleteAppDataOnUninstall: false`); whether an update keeps it is unverified, so back it up first. A client who has a problem runs `StreamHub-SelfCheck.bat` (a report with no keys, tokens, titles or video paths; the `.bat` is unverified on a real PC) and sends the report. Steps: [docs/CLIENT.md](docs/CLIENT.md). If you are the developer, look at the report for `[FAIL]` lines first.

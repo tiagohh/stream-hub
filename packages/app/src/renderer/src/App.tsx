@@ -86,7 +86,10 @@ export default function App() {
 
   // Re-read when the user leaves the Accounts page so the sidebar count stays current.
   useEffect(() => {
-    window.streamhub?.secretsStatus().then((s) => setSavedCount(Object.values(s).filter(Boolean).length));
+    window.streamhub
+      ?.secretsStatus()
+      .then((s) => setSavedCount(Object.values(s).filter(Boolean).length))
+      .catch(() => setSavedCount(0));
   }, [page]);
 
   useEffect(() => {

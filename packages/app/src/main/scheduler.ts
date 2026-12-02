@@ -35,19 +35,25 @@ export class JobScheduler {
     private now: () => Date,
     private onAttention: (job: Job) => void,
     private onPending: (pending: boolean) => void,
+    private onError: (err: unknown) => void = () => {},
   ) {}
 
   list = () => this.jobs;
 
+  // A load or save error must not leave the scheduler dead: report it and keep the timer armed.
   async start() {
-    const f = (await this.store.load()) as JobsFile | null;
-    const loaded = f?.jobs ?? [];
-    this.jobs = recover(loaded, this.now());
-    await this.persist(this.jobs);
-    // Jobs the crash left unfinished need the owner's attention, so tell them.
-    for (const j of this.jobs) {
-      if (j.state === "needs_user" && loaded.find((l) => l.id === j.id)?.state !== "needs_user")
-        this.onAttention(j);
+    try {
+      const f = (await this.store.load()) as JobsFile | null;
+      const loaded = f?.jobs ?? [];
+      this.jobs = recover(loaded, this.now());
+      await this.persist(this.jobs);
+      // Jobs the crash left unfinished need the owner's attention, so tell them.
+      for (const j of this.jobs) {
+        if (j.state === "needs_user" && loaded.find((l) => l.id === j.id)?.state !== "needs_user")
+          this.onAttention(j);
+      }
+    } catch (err) {
+      this.onError(err);
     }
     this.wake(0);
   }
@@ -124,8 +130,9 @@ export class JobScheduler {
           if (was !== j.state && ["needs_user", "missed", "failed"].includes(j.state)) this.onAttention(j);
         }
       });
-    } catch {
+    } catch (err) {
       // A failed save must not stop the loop; the next tick tries again.
+      this.onError(err);
     } finally {
       const ms = nextWakeMs(this.jobs, this.now());
       // Capped so a clock change or sleep is noticed within 30 s.

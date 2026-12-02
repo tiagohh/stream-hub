@@ -21,11 +21,11 @@ pkg_install() {
 
 node_ok() {
   command -v node >/dev/null 2>&1 || return 1
-  [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]
+  node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)'
 }
 
 if ! node_ok; then
-  info "Node.js 22+ not found. Installing it with nvm (no root needed)."
+  info "Node.js 22.13+ not found. Installing it with nvm (no root needed)."
   command -v curl >/dev/null 2>&1 || pkg_install curl
   export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
   if [ ! -s "$NVM_DIR/nvm.sh" ]; then
@@ -37,7 +37,7 @@ if ! node_ok; then
   nvm install 22
   nvm use 22
 fi
-node_ok || die "Node.js 22+ is still not available. Open a new terminal and run this again."
+node_ok || die "Node.js 22.13+ is still not available. Open a new terminal and run this again."
 ok "Node.js $(node -v)"
 
 command -v git >/dev/null 2>&1 || { info "Installing git"; pkg_install git; }

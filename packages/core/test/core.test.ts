@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { authedFetch } from "../src/http";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -280,5 +281,28 @@ describe("planForDate", () => {
     expect(planForDate(t, "2026-12-03")!.title).toBe("Dev Rust");
     expect(planForDate(t, "2026-12-03", { topic: "Go" })!.title).toBe("Dev Go");
     expect(planForDate({ ...template, titlePattern: "Dev {topic}" }, "2026-12-03")!.title).toBe("Dev ");
+  });
+});
+
+describe("authedFetch timeout", () => {
+  const tokens = { get: async () => "t" };
+  const hanging = ((_url: string, init?: RequestInit) =>
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal!.reason));
+    })) as unknown as typeof fetch;
+
+  it("aborts a request that never answers", async () => {
+    await expect(authedFetch(hanging, tokens, "https://x.test", {}, {}, 20)).rejects.toThrow();
+  });
+
+  it("passes a 30 s timeout signal by default", async () => {
+    let signal: AbortSignal | undefined;
+    const fn = (async (_u: string, init?: RequestInit) => {
+      signal = init?.signal ?? undefined;
+      return new Response("{}");
+    }) as unknown as typeof fetch;
+    await authedFetch(fn, tokens, "https://x.test");
+    expect(signal).toBeInstanceOf(AbortSignal);
+    expect(signal!.aborted).toBe(false);
   });
 });

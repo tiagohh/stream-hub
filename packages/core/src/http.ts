@@ -13,18 +13,24 @@ export class ApiError extends Error {
   }
 }
 
+export const DEFAULT_TIMEOUT_MS = 30_000;
+
 // Sends an authenticated request; on 401 refreshes the token once and retries.
+// Each attempt is aborted after timeoutMs so a stalled connection cannot hang the scheduler.
 export async function authedFetch(
   fetchFn: Fetch,
   tokens: TokenProvider,
   url: string,
   init: RequestInit = {},
   extraHeaders: Record<string, string> = {},
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<Response> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const token = await tokens.get(attempt === 1);
+    const timeout = AbortSignal.timeout(timeoutMs);
     const res = await fetchFn(url, {
       ...init,
+      signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
       headers: {
         ...(init.headers as Record<string, string>),
         ...extraHeaders,

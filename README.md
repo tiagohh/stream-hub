@@ -2,7 +2,9 @@
 
 Desktop app for Windows 11 that sets up and schedules a daily live stream on **YouTube, Twitch, Kick, X and Rumble** from a single form. Fill in the title, description, thumbnail and category once; StreamHub creates or prepares the event on every platform and shows the stream keys. Streaming itself stays in OBS: the app never touches video.
 
-> Status: early build, version 0.4.0 (scheduler engine; real uploads are next). See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; **[Download the latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`).
+> Status: early build, version 0.4.1 (scheduler engine; real uploads are next). See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; **[Download the latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`).
+
+**Client? Start with [docs/CLIENT.md](docs/CLIENT.md):** install, SmartScreen, hash check, updating, where data lives, the self-check and how to report a problem safely. You only need the installer from the [latest release](https://github.com/tiagohh/stream-hub/releases/latest); `install.bat` and `start.bat` are for developers.
 
 ## What it does
 
@@ -94,7 +96,9 @@ Not in v1: changing OBS settings, automatic streaming to X or Rumble. X and Rumb
 
 ## Quick start
 
-Windows: double-click `install.bat`. It installs Node.js and Git if needed, installs the dependencies, creates `.env` and runs the checks. Linux: `bash install.sh`.
+**Clients:** download and run the installer from the [latest release](https://github.com/tiagohh/stream-hub/releases/latest); you do not need `install.bat`, `start.bat`, Node.js or Git.
+
+**Developers only:** `install.bat`, `start.bat` and `install.sh` set up and start a source checkout. Windows: double-click `install.bat`. It installs Node.js and Git if needed, installs the dependencies, creates `.env` and runs the checks. Linux: `bash install.sh`.
 
 Manual setup (Node 22+):
 
@@ -108,11 +112,27 @@ Manual setup (Node 22+):
 | `npm run format`    | Prettier                                     |
 | `npm run check`     | Lint, format check, typecheck and tests (CI) |
 
+Testing and release gates: see [Testing](#testing).
+
 Installed app: open **Accounts** and fill the developer app IDs and stream keys once; they are stored encrypted with Windows DPAPI (`docs/adr/0001-config-and-secrets.md`). Development: `.env` (copy `.env.example`; never commit it) can be imported from that screen.
+
+## Testing
+
+Layers, the release gates G1 to G10, how to run them and the manual Windows 11 checklist are in [docs/TESTING.md](docs/TESTING.md). Short version for developers:
+
+| Command                 | What it does                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `run-tests.bat`         | Windows double-click: lint, format check, typecheck, tests, build; output in `test-results.txt`         |
+| `run-release-check.bat` | Windows double-click: the release gates without a clean-tree requirement; G6 is skipped off CI          |
+| `npm run release:check` | The release gates (`tools/release-check.mjs`); a release is never tagged with a gate skipped or failing |
+| `npm run test:recovery` | Recovery tests only                                                                                     |
+| `npm run test:upgrade`  | Reads data files written by 0.4.0                                                                       |
+
+The `.bat` files have not been run on Windows yet (unverified).
 
 ## Windows installer (first build)
 
-**[Latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`). The installer is unsigned. Every run of the **Windows build** workflow (Actions tab, Run workflow) produces `StreamHub Setup <version>.exe` as the downloadable artifact `StreamHub-Setup-unsigned` (kept 14 days). It is **unsigned**, so Windows may warn before running it (SmartScreen behaviour is unverified). The run installs it silently, launches it for 15 seconds and uninstalls it; that proves it starts, not that it works end to end. Locally on Windows: `npm run package` (output in `packages/app/release/`). Building from Linux needs Wine and was not tried.
+**[Latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`). The installer is unsigned. Every run of the **Windows build** workflow (Actions tab, Run workflow) produces `StreamHub Setup <version>.exe` as the downloadable artifact `StreamHub-Setup-unsigned` (kept 14 days). It is **unsigned**, so Windows may warn before running it (SmartScreen behaviour is unverified). The run installs it silently, then runs the release gates including the packaged smoke test and `--selftest` (`tools/smoke-installed.ps1`, unverified until a CI run of it passes) and uninstalls; that proves it starts, not that it works end to end. Locally on Windows: `npm run package` (output in `packages/app/release/`). Building from Linux needs Wine and was not tried.
 
 ## Repository layout
 
@@ -123,7 +143,7 @@ design/         Clickable HTML mockups and the design system (open design/tonigh
 docs/           Status, review notes, specs, ADRs, platform research
 ```
 
-More: [`docs/GUIDE.md`](docs/GUIDE.md) (app guide: every screen, what is real and what is sample data), [`docs/TUTORIAL.md`](docs/TUTORIAL.md) (step-by-step walkthroughs), [`hey_dude.md`](hey_dude.md) (setup guide), [`docs/STATUS.md`](docs/STATUS.md), [`docs/REVIEW.md`](docs/REVIEW.md), [`THIRD_PARTY_SKILLS.md`](THIRD_PARTY_SKILLS.md).
+More: [`docs/CLIENT.md`](docs/CLIENT.md) (for clients), [`docs/TESTING.md`](docs/TESTING.md) (tests and release gates), [`docs/GUIDE.md`](docs/GUIDE.md) (app guide: every screen, what is real and what is sample data), [`docs/TUTORIAL.md`](docs/TUTORIAL.md) (step-by-step walkthroughs), [`hey_dude.md`](hey_dude.md) (setup guide), [`docs/STATUS.md`](docs/STATUS.md), [`docs/REVIEW.md`](docs/REVIEW.md), [`THIRD_PARTY_SKILLS.md`](THIRD_PARTY_SKILLS.md).
 
 ## License
 

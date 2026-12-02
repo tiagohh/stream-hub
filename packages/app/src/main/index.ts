@@ -15,14 +15,23 @@ import {
   shell,
 } from "electron";
 import { basename, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { appendFile, copyFile, mkdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
+import { release, version as osVersion } from "node:os";
 import { SecretStore } from "./secrets";
 import { parseEnv } from "../shared/secrets";
 import { configProblem } from "../shared/config";
 import { uploadsProblem } from "../shared/uploads";
 import { JsonStore } from "./jsonstore";
 import { JobScheduler, notBuiltRunner } from "./scheduler";
+import { createLogger } from "./logger";
+import { APP_ID } from "./appid";
+import { isTrustedUrl } from "./trust";
+import { errorPageUrl, isErrorPage } from "./errorpage";
+import { defaultConfig } from "../shared/config";
+import { writeFileAtomic } from "./atomicfile";
+import { formatReport, reportFileName, runSelfCheck, summaryOf } from "./selfcheck";
 import { jobsProblem } from "../shared/jobs";
 import type { UploadsConfig } from "../shared/uploads";
 
@@ -45,9 +54,31 @@ let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let quitting = false;
 
-const gotLock = app.requestSingleInstanceLock();
+// Must be set before ready so Windows toasts and the taskbar use the installer's identity (matches electron-builder appId).
+app.setAppUserModelId(APP_ID);
+
+const log = createLogger(join(app.getPath("userData"), "streamhub.log"));
+
+// Notification objects are garbage collected (and their click handlers lost) unless something holds them.
+const liveNotes = new Set<Notification>();
+function notify(title: string, body: string, onClick?: () => void) {
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title, body });
+  liveNotes.add(n);
+  const release = () => void liveNotes.delete(n);
+  n.on("click", () => {
+    onClick?.();
+    release();
+  });
+  n.on("close", release);
+  n.show();
+}
+
+const smoke = process.argv.includes("--smoke");
+// The self-check must work while StreamHub is already running, so it never takes the single-instance lock.
+const selftest = process.argv.includes("--selftest");
+const gotLock = selftest || app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
-else app.on("second-instance", () => showWindow());
 
 function showWindow() {
   if (!win) return createWindow();
@@ -58,26 +89,19 @@ function showWindow() {
 
 // Only our own window may call the IPC handlers (the packaged app is file://, dev is the Vite URL).
 function trusted(e: IpcMainInvokeEvent) {
-  const url = e.senderFrame?.url ?? "";
-  if (win && e.sender !== win.webContents) throw new Error("Untrusted sender");
-  const dev = process.env.ELECTRON_RENDERER_URL;
-  try {
-    const u = new URL(url);
-    if (dev ? u.origin === new URL(dev).origin : u.protocol === "file:") return;
-  } catch {
-    // fall through
+  if (!win || e.sender !== win.webContents || !isAppUrl(e.senderFrame?.url ?? "")) {
+    throw new Error("Untrusted sender");
   }
-  throw new Error("Untrusted sender");
 }
 
-function isAppUrl(url: string) {
-  const dev = process.env.ELECTRON_RENDERER_URL;
-  try {
-    return dev ? new URL(url).origin === new URL(dev).origin : new URL(url).protocol === "file:";
-  } catch {
-    return false;
-  }
-}
+const rendererIndex = () => pathToFileURL(join(__dirname, "../renderer/index.html")).href;
+
+const isAppUrl = (url: string) =>
+  isTrustedUrl(url, {
+    packaged: app.isPackaged,
+    devUrl: process.env.ELECTRON_RENDERER_URL,
+    indexFileUrl: rendererIndex(),
+  });
 
 function isHttps(url: string) {
   try {
@@ -131,7 +155,14 @@ function createWindow() {
   session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   session.setPermissionCheckHandler(() => false);
 
-  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
+  // A blank window tells the owner nothing: log it, tell them, and show a plain error page.
+  win.webContents.on("did-fail-load", (_e, code, description, url, isMainFrame) => {
+    if (!isMainFrame || code === -3 || isErrorPage(url)) return; // -3 = aborted by a newer navigation
+    reportProblem("The window failed to load", new Error(`${description} (${code}) ${url}`));
+    void win?.loadURL(errorPageUrl(description));
+  });
+
+  if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else win.loadFile(join(__dirname, "../renderer/index.html"));
 }
 
@@ -176,15 +207,12 @@ const scheduler = new JobScheduler(
   jobsStore,
   notBuiltRunner,
   () => new Date(),
-  (job) => {
-    if (!Notification.isSupported()) return;
-    const n = new Notification({
-      title: "StreamHub needs you",
-      body: `${job.platform}: ${job.detail ?? "Open StreamHub to see what happened."}`,
-    });
-    n.on("click", showWindow);
-    n.show();
-  },
+  (job) =>
+    notify(
+      "StreamHub needs you",
+      `${job.platform}: ${job.detail ?? "Open StreamHub to see what happened."}`,
+      showWindow,
+    ),
   // Keep the PC awake only while a job still needs StreamHub to be running.
   (pending) => {
     if (pending && sleepBlock === null) sleepBlock = powerSaveBlocker.start("prevent-app-suspension");
@@ -193,7 +221,33 @@ const scheduler = new JobScheduler(
       sleepBlock = null;
     }
   },
+  (err) => reportProblem("The scheduler hit an error", err),
 );
+
+// Logged every time; the user is told at most once per 10 minutes so a repeating failure cannot spam.
+let lastWarned = 0;
+function reportProblem(message: string, err: unknown) {
+  void log(message, err);
+  if (Date.now() - lastWarned < 600_000) return;
+  lastWarned = Date.now();
+  notify(
+    "StreamHub had a problem",
+    "Scheduled posts may not go out. Details are in streamhub.log in the StreamHub data folder.",
+    showWindow,
+  );
+}
+
+// Starts the scheduler, then rebuilds jobs from the saved plans so a lost or quarantined jobs.json is restored.
+async function startScheduler() {
+  await scheduler.start();
+  try {
+    const saved = (await uploadsStore.load()) as UploadsConfig | null;
+    if (saved) await scheduler.sync(saved.plans);
+  } catch (err) {
+    reportProblem("Could not rebuild jobs from the saved plans", err);
+    scheduler.wake(0);
+  }
+}
 
 ipcMain.handle("config:load", (e) => (trusted(e), configStore.load()));
 ipcMain.handle("config:save", (e, config: unknown) => (trusted(e), configStore.save(config)));
@@ -216,7 +270,8 @@ const startupState = () => {
 ipcMain.handle("startup:get", (e) => (trusted(e), startupState()));
 ipcMain.handle("startup:set", (e, on: unknown) => {
   trusted(e);
-  app.setLoginItemSettings({ openAtLogin: on === true, args: ["--hidden"] });
+  // Registering the dev Electron binary as a login item would launch a bare Electron at sign-in.
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: on === true, args: ["--hidden"] });
   return startupState();
 });
 
@@ -289,11 +344,130 @@ ipcMain.handle("secrets:import-env", async (e) => {
   return { canceled: false, imported: Object.keys(values) };
 });
 
-if (gotLock) {
+// Packaged smoke test (CI): the window loads, the preload bridge answers, config.json can be written. Exit code is the result.
+async function runSmoke() {
+  const watchdog = setTimeout(() => void finishSmoke("timed out after 60 s"), 60_000);
+  const finishSmoke = async (problem: string | null) => {
+    clearTimeout(watchdog);
+    await log(problem ? `SMOKE FAIL: ${problem}` : "SMOKE OK");
+    app.exit(problem ? 1 : 0);
+  };
+  try {
+    createWindow();
+    const w = win!;
+    await new Promise<void>((resolve, reject) => {
+      w.webContents.once("did-finish-load", () => resolve());
+      w.webContents.once("did-fail-load", (_e, _c, description) => reject(new Error(description)));
+    });
+    const bridge = await w.webContents.executeJavaScript(
+      `(async () => { if (typeof window.streamhub?.loadConfig !== "function") return "missing"; await window.streamhub.loadConfig(); return "ok"; })()`,
+    );
+    if (bridge !== "ok") return await finishSmoke(`preload API is ${bridge}`);
+    // A fresh user-data folder has no config.json until the owner saves once, so the smoke run saves the defaults.
+    if ((await configStore.load()) === null) {
+      await configStore.save(defaultConfig(Intl.DateTimeFormat().resolvedOptions().timeZone));
+    }
+    await stat(configPath());
+    await finishSmoke(null);
+  } catch (err) {
+    await finishSmoke(err instanceof Error ? err.message : String(err));
+  }
+}
+
+// Post-install self-check for the client: no window, no secrets read, writes a plain-text report.
+async function runSelfTest() {
+  const dir = app.getPath("userData");
+  const logFile = join(dir, "streamhub.log");
+  const readTextOrNull = (f: string) =>
+    readFile(join(dir, f), "utf8").catch((e: NodeJS.ErrnoException) => {
+      if (e.code === "ENOENT") return null;
+      throw e;
+    });
+  const results = await runSelfCheck({
+    versions: {
+      app: app.getVersion(),
+      electron: process.versions.electron,
+      chrome: process.versions.chrome,
+      node: process.versions.node,
+      os: `${osVersion()} ${release()}`,
+    },
+    now: () => new Date(),
+    userDataWritable: async () => {
+      const probe = join(dir, `.selftest-${randomUUID()}.tmp`);
+      await mkdir(dir, { recursive: true });
+      await writeFile(probe, "x");
+      await unlink(probe);
+    },
+    atomicWriteRoundTrip: async () => {
+      const target = join(dir, `.selftest-${randomUUID()}.json`);
+      await writeFileAtomic(target, "{}");
+      await unlink(target);
+    },
+    logWritable: () => appendFile(logFile, `${new Date().toISOString()} self-check ran\n`),
+    safeStorageAvailable: () => safeStorage.isAsyncEncryptionAvailable(),
+    notificationSupported: () => Notification.isSupported(),
+    head: async (url, timeoutMs) => {
+      const r = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(timeoutMs) });
+      return { status: r.status, date: r.headers.get("date") ?? undefined };
+    },
+    readJsonText: readTextOrNull,
+    secretsFile: () =>
+      stat(join(dir, "secrets.json")).then(
+        (i) => ({ exists: true, size: i.size }),
+        () => ({ exists: false, size: 0 }),
+      ),
+    loginItemEnabled: () => app.getLoginItemSettings({ args: ["--hidden"] }).openAtLogin,
+    powerBlockRoundTrip: () => {
+      const id = powerSaveBlocker.start("prevent-app-suspension");
+      const started = powerSaveBlocker.isStarted(id);
+      powerSaveBlocker.stop(id);
+      return started;
+    },
+  });
+  const places: Array<[string, string]> = [
+    [dir, "<StreamHub data folder>"],
+    [app.getPath("appData"), "%APPDATA%"],
+    [app.getPath("home"), "%USERPROFILE%"],
+    [app.getPath("temp"), "%TEMP%"],
+  ];
+  const now = new Date();
+  const text = formatReport(
+    results,
+    {
+      versions: {
+        app: app.getVersion(),
+        electron: process.versions.electron,
+        chrome: process.versions.chrome,
+        node: process.versions.node,
+        os: `${osVersion()} ${release()}`,
+      },
+      now: () => now,
+    },
+    places,
+  );
+  const name = reportFileName(now);
+  let problem = summaryOf(results).fail > 0;
+  try {
+    await writeFile(join(dir, name), text);
+    await copyFile(join(dir, name), join(app.getPath("desktop"), name)).catch(() => undefined);
+  } catch {
+    problem = true;
+  }
+  app.exit(problem ? 1 : 0);
+}
+
+if (selftest) {
+  app.whenReady().then(() => void runSelfTest().catch(() => app.exit(1)));
+} else if (gotLock) {
   app.whenReady().then(() => {
+    app.on("second-instance", () => showWindow());
+    if (smoke) {
+      void runSmoke();
+      return;
+    }
     if (!process.argv.includes("--hidden")) createWindow();
     createTray();
-    void scheduler.start();
+    void startScheduler();
     // After sleep or unlock, check at once (a few seconds later so the network is back).
     powerMonitor.on("resume", () => scheduler.wake(5000));
     powerMonitor.on("unlock-screen", () => scheduler.wake(1000));

@@ -1,6 +1,6 @@
 appId: com.tiagohh.streamhub
 productName: StreamHub
-copyright: MIT
+copyright: "Copyright © 2026 StreamHub contributors"
 directories:
   buildResources: build
   output: release

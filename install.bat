@@ -10,17 +10,17 @@ echo === StreamHub setup ===
 echo Folder: %CD%
 echo.
 
-rem ---------- Node.js (needs version 22 or newer) ----------
+rem ---------- Node.js (needs version 22.13 or newer) ----------
 call :check_node
 if "!NODE_OK!"=="1" goto node_ready
 
 where winget >nul 2>&1
 if errorlevel 1 (
-  echo [X] Node.js 22+ is missing and winget is not available.
+  echo [X] Node.js 22.13+ is missing and winget is not available.
   echo     Install the LTS version from https://nodejs.org then run this file again.
   goto fail
 )
-echo [..] Installing Node.js LTS with winget. Accept the Windows prompt if it appears.
+echo [..] Installing Node.js LTS with winget. Windows may show an administrator (UAC) prompt: accept it.
 winget install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements
 set "PATH=%ProgramFiles%\nodejs;%PATH%"
 call :check_node
@@ -77,6 +77,20 @@ if errorlevel 1 (
   echo [OK] All checks passed
 )
 
+rem ---------- Preflight (same checks start.bat runs; output also saved to start-log.txt) ----------
+echo.
+echo [..] Final preflight...
+node tools\preflight.mjs > start-preflight.txt 2>&1
+set "PF=!errorlevel!"
+type start-preflight.txt
+echo === install.bat preflight === > start-log.txt
+type start-preflight.txt >> start-log.txt
+del start-preflight.txt >nul 2>&1
+if not "!PF!"=="0" (
+  echo [X] The preflight found a problem. Read the Why/Fix lines above. A copy is in start-log.txt.
+  goto fail
+)
+
 echo.
 echo === Setup finished ===
 echo To start the app later: double-click start.bat, or run "npm run dev".
@@ -90,9 +104,10 @@ goto end
 set "NODE_OK=0"
 where node >nul 2>&1
 if errorlevel 1 exit /b 0
-for /f "tokens=1 delims=." %%a in ('node -v') do set "NMAJ=%%a"
+for /f "tokens=1,2 delims=." %%a in ('node -v') do (set "NMAJ=%%a" & set "NMIN=%%b")
 set "NMAJ=!NMAJ:v=!"
-if !NMAJ! GEQ 22 set "NODE_OK=1"
+if !NMAJ! GTR 22 set "NODE_OK=1"
+if !NMAJ! EQU 22 if !NMIN! GEQ 13 set "NODE_OK=1"
 exit /b 0
 
 :fail

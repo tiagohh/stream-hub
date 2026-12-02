@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Job } from "@streamhub/core/scheduler";
 import { JobScheduler, notBuiltRunner } from "./scheduler";
 import { defaultUploads, emptyPost, type SavedPlan } from "../shared/uploads";
@@ -61,7 +61,7 @@ describe("JobScheduler", () => {
     s.stop();
   });
 
-  it("recovers an interrupted job on start and tells the user when work cannot be sent", async () => {
+  it("recovery: recovers an interrupted job on start and tells the user when work cannot be sent", async () => {
     const interrupted: Job = {
       id: "p1:x",
       planId: "p1",
@@ -84,6 +84,45 @@ describe("JobScheduler", () => {
     await s.start();
     expect(s.list()[0]!.state).toBe("needs_user");
     expect(seen).toEqual(["p1:x"]);
+    s.stop();
+  });
+
+  it("recovery: survives a load error: reports it, keeps working and still arms the timer", async () => {
+    vi.useFakeTimers();
+    try {
+      const store = { ...memStore(), load: async () => Promise.reject(new Error("EACCES")) };
+      const errors: unknown[] = [];
+      const s = new JobScheduler(
+        store,
+        notBuiltRunner,
+        () => new Date(T0),
+        () => {},
+        () => {},
+        (e) => errors.push(e),
+      );
+      await expect(s.start()).resolves.toBeUndefined();
+      expect(errors).toHaveLength(1);
+      expect(vi.getTimerCount()).toBe(1);
+      await s.sync([plan("p1", ["x"])]);
+      expect(s.list()).toHaveLength(1);
+      s.stop();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("recovery: rebuilds lost jobs from the saved plans with sync after start", async () => {
+    const s = new JobScheduler(
+      memStore(),
+      notBuiltRunner,
+      () => new Date(T0),
+      () => {},
+      () => {},
+    );
+    await s.start();
+    expect(s.list()).toEqual([]);
+    await s.sync([plan("p1", ["x"])]);
+    expect(s.list().map((j) => j.id)).toEqual(["p1:x"]);
     s.stop();
   });
 });

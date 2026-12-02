@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readFile, rename } from "node:fs/promises";
+import { writeFileAtomic } from "./atomicfile";
 
 // One validated JSON file: serialized atomic saves, and an unreadable or invalid file is moved aside
 // (never overwritten) so the app starts from defaults without destroying the owner's data.
@@ -12,7 +12,14 @@ export class JsonStore {
     private maxBytes = 1_000_000,
   ) {}
 
-  async load(): Promise<unknown | null> {
+  // Queued behind pending saves so a load never reads a half-finished write or races the quarantine rename.
+  load(): Promise<unknown | null> {
+    const run = this.queue.then(() => this.read());
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async read(): Promise<unknown | null> {
     let text: string;
     try {
       text = await readFile(this.file, "utf8");
@@ -35,11 +42,7 @@ export class JsonStore {
     if (problem) return Promise.reject(new Error(problem));
     const json = JSON.stringify(value, null, 2);
     if (Buffer.byteLength(json) > this.maxBytes) return Promise.reject(new Error("File too large"));
-    const run = this.queue.then(async () => {
-      const tmp = `${this.file}.${randomUUID()}.tmp`;
-      await writeFile(tmp, json);
-      await rename(tmp, this.file);
-    });
+    const run = this.queue.then(() => writeFileAtomic(this.file, json));
     this.queue = run.catch(() => undefined);
     return run;
   }

@@ -1,0 +1,95 @@
+# StreamHub for clients
+
+For people who just want to use the app. You do not need to install Node.js, Git or any developer tools. Developer scripts (`install.bat`, `start.bat`) are not for you.
+
+Status honesty: nobody has yet used the installer on a real Windows 11 PC. Anything marked **unverified** below has not been confirmed on a real PC.
+
+## 1. Install
+
+1. Open https://github.com/tiagohh/stream-hub/releases/latest.
+2. Under **Assets** download the installer (named `StreamHub.Setup.0.4.1.exe` on GitHub) and `SHA256SUMS`.
+3. Check the download (section 2), then double-click the installer.
+4. The installer is **unsigned**. Windows SmartScreen may warn you. The exact wording is **unverified**. If you checked the hash in section 2, choose **More info**, then **Run anyway**.
+5. The installer lets you choose the folder and installs for your Windows user only (`packages/app/electron-builder.yml`: `oneClick: false`, `perMachine: false`). The exact screens are **unverified**.
+6. Start StreamHub. The window opens on **Tonight**.
+
+## 2. Check the download (hash)
+
+In PowerShell, in the folder that holds the installer:
+
+```powershell
+Get-FileHash .\StreamHub.Setup.0.4.1.exe -Algorithm SHA256
+```
+
+Open `SHA256SUMS` in Notepad and compare the long code. Letter case does not matter, every character must match. The file name written inside `SHA256SUMS` is `StreamHub Setup 0.4.1.exe` (with spaces); compare the code only. If it differs, delete the file and do not run it. This catches a damaged or swapped download; it does not prove who made the file.
+
+## 3. Update to a new release
+
+1. **Back up your data first** (section 4): copy the whole data folder somewhere safe.
+2. Download the new installer and check the hash.
+3. Close StreamHub (right-click the tray icon near the clock, then Quit).
+4. Run the new installer over the old one.
+
+Whether your data is kept on update is **unverified**. Uninstalling does not delete data (`deleteAppDataOnUninstall: false`), and the data folder is separate from the install folder, so it should stay, but there is no upgrade test on a real PC. The repo does test that the current code can read files written by 0.4.1 (`packages/app/test/upgrade.test.ts`). There is no automatic update.
+
+## 4. Where your data and log live
+
+The data folder is Electron's per-user `userData` folder. Expected path: `%APPDATA%\StreamHub` (paste that into the File Explorer address bar). **Unverified on Windows.** The self-check (section 5) prints the location with `%APPDATA%` as a placeholder.
+
+| File                        | Content                                           |
+| --------------------------- | ------------------------------------------------- |
+| `config.json`               | Template, prep lead, per-day titles               |
+| `uploads.json`              | Saved Post videos plans (never the video path)    |
+| `jobs.json`                 | One job per plan and platform                     |
+| `secrets.json`              | Encrypted values from Accounts. **Never send it** |
+| `streamhub.log`             | Problems the app logged (rotates at about 512 KB) |
+| `StreamHub-selfcheck-*.txt` | Self-check reports (section 5)                    |
+
+What the log may contain: the app writes a time, a short message and, for errors, the error text and its stack. This is written by the app code, which does not log tokens or keys on purpose, but nobody has audited every error text, so the claim "contains no secrets" is **unverified**. Error stacks can include file paths with your Windows user name. Read the log before you send it.
+
+## 5. Run the self-check
+
+The self-check tests the install on your PC and writes a plain-text report. It never reads your keys: `secrets.json` is only checked for existence and size, and the other files are only counted (number of keys), never copied.
+
+1. Double-click `StreamHub-SelfCheck.bat`. It is in the project folder; the release page lists only the installer and `SHA256SUMS` (`windows-build.yml`), so ask your developer to send you the file. The `.bat` was never run on a real PC (**unverified**).
+2. It looks for `StreamHub.exe` in `%LOCALAPPDATA%\Programs\StreamHub`. That default is **unverified**. If it cannot find it, drag your `StreamHub.exe` onto the `.bat` file.
+3. Wait up to a minute. It shows the report and where it was saved: the data folder, and also your Desktop if Windows allows it (**unverified**).
+4. Send the file `StreamHub-selfcheck-YYYYMMDD-HHMM.txt`. It states "no secrets included". It has no tokens, titles, video paths or file contents, and your user name is replaced by `%APPDATA%`-style placeholders.
+
+Lines are `[PASS]`, `[WARN]` or `[FAIL]`. A WARN on a network line usually means the site was unreachable from your PC at that moment (firewall, VPN, offline).
+
+## 6. Report a problem safely
+
+Send: what you did, what you expected, what happened, the self-check report, and (after reading it) the last lines of `streamhub.log`.
+
+Never send: `secrets.json`, `.env`, stream keys, passwords, client secrets, tokens, or screenshots of the Accounts screen with values showing.
+
+## 7. What works today
+
+| Works in 0.4.1                                                      | Not built yet                             |
+| ------------------------------------------------------------------- | ----------------------------------------- |
+| Daily template saved on your PC                                     | Platform login (Connect buttons)          |
+| Accounts screen: encrypted storage of IDs, secrets, stream keys     | Real posting or uploading to any platform |
+| Post videos planner and saved plans                                 | Calendar and Activity on real data        |
+| Job list, start with Windows, tray, sleep guard, notifications      | Automatic updates                         |
+| Unattended scheduler: a due job becomes **Needs you** with a reason | Signed installer (SmartScreen will warn)  |
+
+Nothing is ever shown as Posted without a platform answer, and nothing is sent to any platform today. Windows 11 only. None of this has been run on a real Windows 11 PC yet (**unverified**).
+
+## 8. Uninstall and delete your data
+
+1. Windows **Settings > Apps > Installed apps > StreamHub > Uninstall** (exact menu wording unverified).
+2. Uninstalling keeps your data. To delete it by hand, close StreamHub, then delete the data folder from section 4.
+3. Deleting `secrets.json` removes saved keys. You would enter them again.
+
+## 9. FAQ
+
+**Is it safe to enter my keys?** They are encrypted with your Windows account (DPAPI via Electron `safeStorage`). That protects against other Windows users, not against other programs you run.
+
+**Windows says "Windows protected your PC".** The installer is unsigned. Check the hash, then **More info > Run anyway**.
+
+**The window is blank or shows an error page.** Close and reopen StreamHub. If it persists, run the self-check and send the report and the end of `streamhub.log`.
+
+**Will it start with Windows?** There is an opt-in setting for it. It only takes effect in the installed app.
+
+**Where is the full guide?** `docs/GUIDE.md` (every screen) and `docs/TUTORIAL.md` (walkthroughs).

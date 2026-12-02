@@ -1,0 +1,19 @@
+{
+  "template": {
+    "titlePattern": "Dev Stream – {weekday} · {topic}",
+    "topic": "Building a stream scheduler",
+    "description": "Daily dev stream. Questions welcome in chat.",
+    "time": "20:00",
+    "timezone": "Europe/Lisbon",
+    "durationMin": 120,
+    "days": [1, 2, 3, 4, 5],
+    "tags": ["dev", "opensource"],
+    "categories": {},
+    "platforms": ["youtube", "twitch", "kick", "x", "rumble"]
+  },
+  "prepLeadMin": 5,
+  "overrides": {
+    "2026-12-07": { "topic": "Release day" },
+    "2026-12-08": { "skip": true }
+  }
+}

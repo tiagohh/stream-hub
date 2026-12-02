@@ -73,7 +73,7 @@ describe("parseEnv", () => {
     expect(out).toEqual({ KICK_CLIENT_ID: "abc", X_STREAM_KEY: "k=1" });
   });
 
-  it("moves a corrupt file aside instead of wiping it on the next save", async () => {
+  it("recovery: moves a corrupt file aside instead of wiping it on the next save", async () => {
     const { file, s } = await store();
     await writeFile(file, "{not json");
     expect(await s.status()).toMatchObject({ KICK_CLIENT_ID: false });
@@ -85,14 +85,14 @@ describe("parseEnv", () => {
     expect(await s.get("KICK_CLIENT_ID")).toBe("abc");
   });
 
-  it("reports a value that cannot be decrypted as not saved", async () => {
+  it("recovery: reports a value that cannot be decrypted as not saved", async () => {
     const { file, s } = await store();
     await writeFile(file, JSON.stringify({ KICK_CLIENT_ID: Buffer.from("garbage").toString("base64") }));
     expect((await s.status()).KICK_CLIENT_ID).toBe(false);
     expect(await s.get("KICK_CLIENT_ID")).toBeNull();
   });
 
-  it("re-encrypts a value when the OS says the key changed", async () => {
+  it("recovery: re-encrypts a value when the OS says the key changed", async () => {
     const dir = await mkdtemp(join(tmpdir(), "sh-"));
     const file = join(dir, "secrets.json");
     await new SecretStore(file, fake()).setMany({ KICK_CLIENT_ID: "abc" });

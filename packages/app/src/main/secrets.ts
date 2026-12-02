@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readFile, rename } from "node:fs/promises";
+import { writeFileAtomic } from "./atomicfile";
 import { MAX_SECRET_LENGTH, SECRET_NAMES, type SecretStatus } from "../shared/secrets";
 
 export interface Cipher {
@@ -33,14 +33,12 @@ export class SecretStore {
     } catch {
       // falls through to quarantine
     }
-    await rename(this.file, `${this.file}.corrupt-${Date.now()}`);
+    await rename(this.file, `${this.file}.corrupt-${Date.now()}`).catch(() => undefined);
     return {};
   }
 
-  private async write(data: Record<string, string>) {
-    const tmp = `${this.file}.${randomUUID()}.tmp`;
-    await writeFile(tmp, JSON.stringify(data, null, 2));
-    await rename(tmp, this.file);
+  private write(data: Record<string, string>) {
+    return writeFileAtomic(this.file, JSON.stringify(data, null, 2));
   }
 
   // Serialises read-modify-write so two quick saves cannot overwrite each other.
@@ -50,13 +48,18 @@ export class SecretStore {
     return run;
   }
 
+  // Reads outside a locked section wait for pending writes, so they never see a half-finished save.
+  private readQueued() {
+    return this.exclusive(() => this.read());
+  }
+
   private check(name: string) {
     if (!SECRET_NAMES.includes(name)) throw new Error(`Unknown setting: ${name}`);
   }
 
   // "Saved" means saved and readable on this PC; a value that cannot be decrypted counts as not saved.
   async status(): Promise<SecretStatus> {
-    const data = await this.read();
+    const data = await this.readQueued();
     const entries = await Promise.all(
       SECRET_NAMES.map(
         async (n) => [n, typeof data[n] === "string" && (await this.get(n)) !== null] as const,
@@ -92,7 +95,7 @@ export class SecretStore {
 
   async get(name: string): Promise<string | null> {
     this.check(name);
-    const stored = (await this.read())[name];
+    const stored = (await this.readQueued())[name];
     if (typeof stored !== "string") return null;
     try {
       const { value, stale } = await this.cipher.decrypt(Buffer.from(stored, "base64"));

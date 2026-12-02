@@ -23,6 +23,14 @@ describe("JsonStore", () => {
     expect(await s.load()).toEqual({ n: 5 });
   });
 
+  it("a load issued while a save is pending sees the saved value", async () => {
+    const { file, make } = await setup();
+    const s = make(file);
+    const saving = s.save({ n: 7 });
+    expect(await s.load()).toEqual({ n: 7 });
+    await saving;
+  });
+
   it("rejects invalid data without touching the file", async () => {
     const { file, make } = await setup();
     const s = make(file);
@@ -31,7 +39,7 @@ describe("JsonStore", () => {
     expect(JSON.parse(await readFile(file, "utf8"))).toEqual({ n: 1 });
   });
 
-  it("moves a corrupt or invalid file aside and starts empty", async () => {
+  it("recovery: moves a corrupt or invalid file aside and starts empty", async () => {
     const { dir, file, make } = await setup();
     await writeFile(file, "{oops");
     expect(await make(file).load()).toBeNull();
