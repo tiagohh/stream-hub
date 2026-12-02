@@ -24,20 +24,22 @@ Update this at the end of every session. Keep it short and factual.
 - Rumble is manual assist (like X) because no create/schedule endpoint was found. Added by request; needs your confirmation after you review `docs/RUMBLE.md`.
 - Twitch: your channel is an Affiliate (you stated this). Whether the API requires it is unverified.
 - X access is TBD. The X docs list no plan requirement for the Livestream API, so whether Enterprise is needed is unverified.
+- **CEO decision (2026-12-02), uploader build order:** YouTube (code done, unverified against real Google), then Facebook, then Instagram, then X; TikTok after X (assumed last, confirm: the CEO did not state TikTok's position). None of Facebook, Instagram, X or TikTok upload is built.
 
 ## Milestones
 
-| #   | Milestone                                                                                                             | State             |
-| --- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| M1  | YouTube login (loopback + PKCE), token storage with `safeStorage`, background scheduler with wake-from-sleep handling | next              |
-| M2  | Twitch login and apply at prep time                                                                                   | todo              |
-| M3  | Kick login (PKCE) and apply at prep time                                                                              | todo              |
-| M4  | Calendar, Accounts, Activity screens on real data; thumbnails                                                         | todo              |
-| M5  | X: manual assist polish; API only if access is granted                                                                | todo              |
-| M6  | Windows installer (first unsigned build done), signing, auto-update, clean-VM test                                    | doing             |
-| M7  | Beta with the client, fixes, v1.0.0                                                                                   | todo              |
-| P1  | Post videos planner, v0.3.0 (screen, `uploads.json`, per-platform copy and checks)                                    | released (v0.3.0) |
-| P2  | Post videos: platform login (OAuth) and upload engine                                                                 | next release      |
+| #   | Milestone                                                                                                                       | State             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| M1  | YouTube login (loopback + PKCE), token storage with `safeStorage`, background scheduler with wake-from-sleep handling           | next              |
+| M2  | Twitch login and apply at prep time                                                                                             | todo              |
+| M3  | Kick login (PKCE) and apply at prep time                                                                                        | todo              |
+| M4  | Calendar, Accounts, Activity screens on real data; thumbnails                                                                   | todo              |
+| M5  | X: manual assist polish; API only if access is granted                                                                          | todo              |
+| M6  | Windows installer (first unsigned build done), signing, auto-update, clean-VM test                                              | doing             |
+| M7  | Beta with the client, fixes, v1.0.0                                                                                             | todo              |
+| P1  | Post videos planner, v0.3.0 (screen, `uploads.json`, per-platform copy and checks)                                              | released (v0.3.0) |
+| P2  | Post videos: platform login (OAuth) and upload engine                                                                           | next release      |
+| P3  | Uploader build order (CEO, 2026-12-02): YouTube (code done, unverified), Facebook, Instagram, X, TikTok (assumed last, confirm) | planned           |
 
 M4 note: Accounts is already a real setup screen; Calendar, Activity and the status parts of Tonight still show sample data.
 

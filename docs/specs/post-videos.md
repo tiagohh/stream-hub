@@ -78,3 +78,7 @@ The CEO decided StreamHub triggers TikTok and X posts itself at the due time, as
 | B. Drive the logged-in web page               | No audit needed                                                                                                                                                                                              | High fragility (captcha, selector changes), a session cookie is a full-account credential, ban risk documented only by third-party projects |
 
 PM decision: build the engine so each platform plugs in as a separate poster. X goes through route A first. TikTok starts with route A (audit) and the draft as the interim; route B for TikTok only if the audit is refused and the CEO confirms, in an isolated encrypted session, with captcha or login failure always ending in Needs you. TikTok and X are never labelled Posted or Scheduled without a platform answer.
+
+### CEO decision on uploader build order (2026-12-02)
+
+Build order: 1. YouTube (code done, unverified against real Google), 2. Facebook, 3. Instagram, 4. X, 5. TikTok (assumed last, confirm: the CEO did not state TikTok's position, only that it comes after X). Nothing beyond the YouTube code is built. The earlier note "X goes through route A first" concerns the route, not the order across platforms.
