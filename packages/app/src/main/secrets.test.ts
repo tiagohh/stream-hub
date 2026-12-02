@@ -1,4 +1,4 @@
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,10 +6,14 @@ import { SecretStore, type Cipher } from "./secrets";
 import { parseEnv } from "../shared/secrets";
 
 // Reversible stand-in for DPAPI; the real one needs Electron.
-const fake = (available = true): Cipher => ({
+const fake = (available = true, stale = false): Cipher => ({
   available: async () => available,
   encrypt: async (s) => Buffer.from(`enc:${s}`.split("").reverse().join("")),
-  decrypt: async (b) => b.toString().split("").reverse().join("").slice(4),
+  decrypt: async (b) => {
+    const text = b.toString().split("").reverse().join("");
+    if (!text.startsWith("enc:")) throw new Error("cannot decrypt");
+    return { value: text.slice(4), stale };
+  },
 });
 
 async function store(available = true) {
@@ -67,5 +71,36 @@ describe("parseEnv", () => {
       ].join("\r\n"),
     );
     expect(out).toEqual({ KICK_CLIENT_ID: "abc", X_STREAM_KEY: "k=1" });
+  });
+
+  it("moves a corrupt file aside instead of wiping it on the next save", async () => {
+    const { file, s } = await store();
+    await writeFile(file, "{not json");
+    expect(await s.status()).toMatchObject({ KICK_CLIENT_ID: false });
+    await s.setMany({ KICK_CLIENT_ID: "abc" });
+    const dir = file.slice(0, file.lastIndexOf("/"));
+    const kept = (await readdir(dir)).filter((f) => f.includes(".corrupt-"));
+    expect(kept).toHaveLength(1);
+    expect(await readFile(join(dir, kept[0]), "utf8")).toBe("{not json");
+    expect(await s.get("KICK_CLIENT_ID")).toBe("abc");
+  });
+
+  it("reports a value that cannot be decrypted as not saved", async () => {
+    const { file, s } = await store();
+    await writeFile(file, JSON.stringify({ KICK_CLIENT_ID: Buffer.from("garbage").toString("base64") }));
+    expect((await s.status()).KICK_CLIENT_ID).toBe(false);
+    expect(await s.get("KICK_CLIENT_ID")).toBeNull();
+  });
+
+  it("re-encrypts a value when the OS says the key changed", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "sh-"));
+    const file = join(dir, "secrets.json");
+    await new SecretStore(file, fake()).setMany({ KICK_CLIENT_ID: "abc" });
+    const cipher = fake(true, true);
+    let encrypts = 0;
+    const encrypt = cipher.encrypt;
+    cipher.encrypt = async (v) => (encrypts++, encrypt(v));
+    expect(await new SecretStore(file, cipher).get("KICK_CLIENT_ID")).toBe("abc");
+    expect(encrypts).toBe(1);
   });
 });

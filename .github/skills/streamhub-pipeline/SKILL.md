@@ -18,8 +18,9 @@ Roles are played by the skills and agents in `.github/skills` and `.github/agent
 - Run `npm run check`. If it is red, fix that before anything else.
 - Gate: you can state the current milestone and the next slice in one sentence.
 
-## 1. Discover (product manager)
+## 1. Discover (product manager, business manager)
 
+- Business manager: `streamhub-business-manager` checks user value, platform terms and distribution before a slice is accepted, and gates stage 7 publication.
 - Skills: `create-prd`, `user-stories`, `prioritization-frameworks`; agent `se-product-manager-advisor`.
 - Output: a short spec for the slice in `docs/specs/<slice>.md` with user stories and acceptance criteria that can be tested.
 - Gate: acceptance criteria are written, and open questions for the user are listed (ask them with the question tool, one at a time).
