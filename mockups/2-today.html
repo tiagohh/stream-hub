@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Today</title><link rel="stylesheet" href="styles.css"></head><body>
+<nav><h1>📡 StreamHub</h1><a class="on" href="2-today.html">Today</a><a href="3-calendar.html">Calendar</a><a href="4-template.html">Daily template</a><a href="1-accounts.html">Accounts</a><a href="5-log.html">Activity log</a></nav>
+<main>
+<h2>Tonight's stream</h2><div class="sub">Thu 3 Dec · starts 20:00 · prep runs at 19:55</div>
+<div class="grid g4">
+  <div class="card"><div class="mut">Starts in</div><h2>3h 42m</h2></div>
+  <div class="card"><div class="mut">Scheduled</div><h2>2 / 4</h2></div>
+  <div class="card"><div class="mut">Pending at start</div><h2>1</h2></div>
+  <div class="card"><div class="mut">Needs you</div><h2>1</h2></div>
+</div>
+<div class="grid g2">
+<div class="card">
+  <b>Details</b>
+  <label>Title</label><input value="Dev Stream – 3 Dec · Building a stream scheduler">
+  <label>Description (YouTube)</label><textarea>Daily dev stream. Questions welcome in chat.</textarea>
+  <div class="row"><div class="grow"><label>Category</label><select><option>Software & Game Development</option></select></div><div class="grow"><label>Start</label><input value="20:00"></div></div>
+  <label>Thumbnail (YouTube)</label><div class="row"><div class="thumb">1280×720</div><button class="btn ghost">Upload…</button><button class="btn ghost">Use yesterday's</button></div>
+  <br><div class="row"><button class="btn">Schedule everywhere</button><button class="btn ghost">Save draft</button></div>
+</div>
+<div class="card">
+  <b>Platforms</b>
+  <table><tr><th>Platform</th><th>Method</th><th>Status</th></tr>
+  <tr><td><span class="dot yt"></span>YouTube</td><td class="mut">Native event</td><td><span class="badge ok">Scheduled</span></td></tr>
+  <tr><td><span class="dot tw"></span>Twitch</td><td class="mut">Weekly segment + apply 19:55</td><td><span class="badge ok">Scheduled</span></td></tr>
+  <tr><td><span class="dot kick"></span>Kick</td><td class="mut">Apply at 19:55</td><td><span class="badge warn">Pending</span></td></tr>
+  <tr><td><span class="dot x"></span>X</td><td class="mut">Manual</td><td><span class="badge err">Needs you</span></td></tr></table>
+  <div class="note">X: title copied to clipboard. <button class="btn ghost">Open X</button> <button class="btn ghost">Mark done</button></div>
+  <br><b>Stream keys for OBS</b>
+  <div class="row"><span class="grow">YouTube</span><span class="key">live_•••• </span><button class="btn ghost">Copy</button></div><br>
+  <div class="row"><span class="grow">Twitch</span><span class="key">live_•••• </span><button class="btn ghost">Copy</button></div><br>
+  <div class="row"><span class="grow">Kick</span><span class="key">sk_•••• </span><button class="btn ghost">Copy</button></div>
+</div></div>
+</main></body></html>

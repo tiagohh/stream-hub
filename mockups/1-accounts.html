@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Accounts</title><link rel="stylesheet" href="styles.css"></head><body>
+<nav><h1>📡 StreamHub</h1><a href="2-today.html">Today</a><a href="3-calendar.html">Calendar</a><a href="4-template.html">Daily template</a><a class="on" href="1-accounts.html">Accounts</a><a href="5-log.html">Activity log</a></nav>
+<main>
+<h2>Accounts</h2><div class="sub">Connect each platform once. Tokens are stored in your OS keychain (or imported from .env).</div>
+<div class="steps"><span class="on">1 Connect</span><span>2 Stream keys</span><span>3 Daily template</span></div>
+
+<div class="card row"><span class="dot yt"></span><b class="grow">YouTube</b><span class="badge ok">Connected · my-channel</span><span class="mut">Native schedule · thumbnail · description</span><button class="btn ghost">Disconnect</button></div>
+<div class="card row"><span class="dot tw"></span><b class="grow">Twitch</b><span class="badge ok">Connected · mychannel</span><span class="mut">Weekly schedule · title · category</span><button class="btn ghost">Disconnect</button></div>
+<div class="card row"><span class="dot kick"></span><b class="grow">Kick</b><span class="badge warn">Token expiring</span><span class="mut">Applied at start time · title · category</span><button class="btn">Reconnect</button></div>
+<div class="card">
+  <div class="row"><span class="dot x"></span><b class="grow">X</b><span class="badge mut">Manual mode</span><button class="btn">Connect with API</button></div>
+  <div class="note">X Livestream API needs an Enterprise plan. Until then, paste your persistent stream key; the app copies title/description to your clipboard each day.</div>
+  <label>X stream key (stored locally)</label><input value="••••••••••••••••">
+</div>
+<div class="card"><b>Import from .env</b><div class="mut">Reads YT_/TWITCH_/KICK_/X_ variables once and moves them to the keychain.</div><br><button class="btn ghost">Choose .env file…</button></div>
+</main></body></html>
