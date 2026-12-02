@@ -46,6 +46,8 @@ It will, in order: check for Node.js 22+ (installs it with winget if missing), c
 
 Afterwards, double-click `start.bat` to open the app any time.
 
+**Just want the app, no code?** On GitHub open **Actions**, then **Windows build**, then the latest green run, and download the artifact **StreamHub-Setup-unsigned** (a zip that contains `StreamHub Setup 0.1.0.exe`). Run it. Windows may show a blue "protected your PC" warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). To make a fresh build: Actions, Windows build, **Run workflow**.
+
 **Linux:** open a terminal in the folder and run `bash install.sh`. (Linux is for development and testing; the final installer is built on Windows.)
 
 If it stops with an error, copy the text and send it to the AI with: `install.bat failed with this error: <paste>`.
@@ -165,7 +167,7 @@ GitHub is the meeting point. Neither side shares files directly, and neither sid
 | X        | TBD                                                                       | Plan requirement unverified (check your X developer portal); until then copy and paste |
 | Rumble   | Nothing to create. In your Rumble account, find the stream server and key | No create/schedule endpoint found (unverified); copy and paste. See `docs/RUMBLE.md`   |
 
-Put the IDs in `.env` (the installer created it from `.env.example`). Never post `.env` anywhere. Login tokens are not stored yet (login is a future milestone). The plan is to encrypt them with Windows DPAPI through Electron `safeStorage` and keep the encrypted file in the app's data folder.
+In the app, open **Accounts**: each platform card has short steps and fields. Paste a value and press Save; it is encrypted with your Windows account and never shown again (you can Copy or Clear it). **Import from .env** moves an existing `.env` in one go. Fields marked **Coming next** are saved but not used until login is built. Developers can still use `.env` (made by the installer); the installed app does not read it. Never post `.env`, keys or tokens anywhere. Design: `docs/adr/0001-config-and-secrets.md`.
 
 ## 10. Troubleshooting
 

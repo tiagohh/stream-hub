@@ -10,7 +10,7 @@ Open `tonight.html` in any browser (no build, no network). Use **Ctrl+K** for th
 | `composer.html` | Daily template with a live per-platform preview |
 | `accounts.html` | Connect flow, capability previews, X manual vs API, Rumble manual |
 | `activity.html` | Event log with what / why / fix and recovery actions |
-| `screenshots/` | JPEG exports of every screen (desktop, narrow, palette) |
+| `screenshots/` | JPEG exports of every screen (desktop, narrow, palette). `08` and `09` are shots of the real first-build app (Accounts setup with Coming-next markers, Tonight with the preview banner), not mockups |
 
 ## Design decisions (from 2026 research)
 - **Dark-first** with semantic tokens (`assets/app.css` `:root`), elevation via surface steps rather than shadows.

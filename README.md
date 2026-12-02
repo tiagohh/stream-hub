@@ -88,7 +88,11 @@ Manual setup (Node 22+):
 | `npm run format`    | Prettier                                     |
 | `npm run check`     | Lint, format check, typecheck and tests (CI) |
 
-Developer app IDs for each platform go in `.env` (copy `.env.example`; never commit it).
+Installed app: open **Accounts** and fill the developer app IDs and stream keys once; they are stored encrypted with Windows DPAPI (`docs/adr/0001-config-and-secrets.md`). Development: `.env` (copy `.env.example`; never commit it) can be imported from that screen.
+
+## Windows installer (first build)
+
+Every run of the **Windows build** workflow (Actions tab, Run workflow) produces `StreamHub Setup 0.1.0.exe` as the downloadable artifact `StreamHub-Setup-unsigned` (kept 14 days). It is **unsigned**, so Windows may warn before running it (SmartScreen behaviour is unverified). The run installs it silently, launches it for 15 seconds and uninstalls it; that proves it starts, not that it works end to end. Locally on Windows: `npm run package` (output in `packages/app/release/`). Building from Linux needs Wine and was not tried.
 
 ## Repository layout
 

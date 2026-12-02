@@ -15,10 +15,17 @@ Target: Windows 11 x64 only (user decision; Electron's docs state Windows 10+ as
 - Code signing: a certificate is needed (Electron `code-signing.md`). EV keys are hardware-token bound, so CI needs special handling. The sources disagree on SmartScreen: electron-builder docs say EV no longer earns instant reputation, Electron docs say OV certificates are treated as unsigned. **SmartScreen outcome and vetting time are unverified. Ask the user which certificate type to buy before ordering.** Never commit certificates or passwords; use GitHub Actions secrets and a Windows runner.
 - Auto-update with `electron-updater` against GitHub Releases. Test an update from the previous release before each tag.
 
+## First build (verified 2026-12-02)
+
+- Config: `packages/app/electron-builder.yml` (NSIS, x64, per-user, choose install folder, no publish). electron-builder 26.18.0 needs an exact Electron version, so `electron` is pinned to `45.5.0` in `packages/app/package.json`.
+- Build on Linux fails without Wine (`spawn wine ENOENT`, tried). Use the `windows-build.yml` workflow on `windows-latest`: it ran package, silent install (`/S /D=`), launch for 15 s and uninstall successfully (run 46842005875). Signing was skipped (no certificate); the installer is about 116 MB.
+- Not verified: behaviour on a real Windows 11 PC, SmartScreen, the userData folder location, tray icon rendering, auto-update.
+- Icon: `packages/app/build/icon.ico` (copied to `resources/icon.ico` via extraResources; the tray and window read it from there).
+
 ## Runtime behaviour to implement and test
 
 - Autostart through the login-item setting (`app.setLoginItemSettings`), opt-in during first run.
-- Close to tray: the window hides and the scheduler (not built yet) keeps running; implemented in `packages/app/src/main/index.ts`. The tray currently uses an empty image, which Electron's source shows is not a usable icon on Windows (`native_image.cc`, `notify_icon.cc`). It needs a real icon; Electron's `tray.md` recommends ICO on Windows. How a missing icon looks on Windows 11 is unverified.
+- Close to tray: the window hides and the scheduler (not built yet) keeps running; implemented in `packages/app/src/main/index.ts`. The tray now loads `icon.ico` (the empty image was not usable on Windows). How it renders on Windows 11 is unverified.
 - Sleep and wake: when the PC wakes (`powerMonitor` `resume`), recompute what is due. A missed prep window must trigger the prep immediately and tell the user, not fail silently.
 - Single instance lock is already in place; a second launch focuses the existing window.
 - Windows shutdown: `before-quit` is not emitted on Windows shutdown, restart or logout (Electron `app.md`). Handle `session-end` on the BrowserWindow (`browser-window.md`).

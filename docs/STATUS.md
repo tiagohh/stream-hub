@@ -5,7 +5,8 @@ Update this at the end of every session. Keep it short and factual.
 ## Where we are
 
 - Core library: YouTube, Twitch, Kick, X (manual) and Rumble (manual) adapters, token refresh, daily template, runner. Not yet tested against live APIs. Rumble research and open questions: `docs/RUMBLE.md`.
-- Desktop app: Electron + React shell. Template and Tonight screens use real saved config. Calendar, Accounts and Activity still show mockup data.
+- Desktop app: Electron + React shell. Template and Tonight (config part) use real saved config. **Accounts** is now a real setup screen: encrypted storage of developer app IDs, secrets and stream keys, with guide steps and Coming-next markers (`docs/adr/0001-config-and-secrets.md`). Calendar, Activity and the status parts of Tonight show sample data under a Coming-next banner.
+- First build: unsigned NSIS installer built on a GitHub Windows runner (`.github/workflows/windows-build.yml`, run 46842005875: package, silent install, launch for 15 s, uninstall all succeeded). Nobody has used it on a real Windows 11 PC yet.
 - Tooling: ESLint, Prettier, Vitest, CI workflow (`.github/workflows/ci.yml`), role skills and agents imported (`THIRD_PARTY_SKILLS.md`).
 
 ## Decisions made
@@ -25,7 +26,7 @@ Update this at the end of every session. Keep it short and factual.
 | M3  | Kick login (PKCE) and apply at prep time                                                                              | todo  |
 | M4  | Calendar, Accounts, Activity screens on real data; thumbnails                                                         | todo  |
 | M5  | X: manual assist polish; API only if access is granted                                                                | todo  |
-| M6  | Windows installer, signing, auto-update, clean-VM test                                                                | todo  |
+| M6  | Windows installer (first unsigned build done), signing, auto-update, clean-VM test                                    | doing |
 | M7  | Beta with the client, fixes, v1.0.0                                                                                   | todo  |
 
 ## Open questions for the user

@@ -35,6 +35,6 @@ Fixed in this pass: second app instance created a window and registered a handle
 
 ## Docs notes
 
-- Tokens: the plan is Windows DPAPI via `safeStorage` (async API) with the ciphertext in the app data folder, and `.env` only for developer app IDs and development. Not implemented yet.
-- `streamhub-mockups.zip` and `v1-simple.md` at the repo root are hand-off material for the designer and contractor.
+- Secrets: developer app IDs, secrets and stream keys are stored encrypted (DPAPI via `safeStorage`, async API) in `secrets.json` in the app data folder; see `docs/adr/0001-config-and-secrets.md`. Login tokens are not stored yet.
+- `streamhub-mockups.zip` at the repo root is hand-off material for the designer and contractor (`v1-simple.md` was deleted by the owner on GitHub).
 - The reviewer's line numbers were not all reliable; each fixed item was verified in code first.
