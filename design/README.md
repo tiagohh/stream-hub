@@ -28,7 +28,7 @@ Open `tonight.html` in any browser (no build, no network). Use **Ctrl+K** for th
 | Tokens in `app.css` | Tailwind theme / CSS variables |
 | Cards, chips, buttons, drawer, palette | shadcn/ui (Radix) components; `cmdk` for the palette |
 | Fonts | Geist or Inter (both OFL), self-hosted in the app bundle |
-| Shell | Tauri 2 |
+| Shell | Electron (main process runs the scheduler and core) |
 | Data | `@streamhub/core` adapters (`runPlan`, `planForDate`) via TanStack Query |
 
 Interactive behavior here is illustrative only; "Soon" badges mark features not built yet.

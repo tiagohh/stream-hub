@@ -22,7 +22,7 @@ Platform by platform
 • X: needs an Enterprise API plan for scheduling. Until then, the app gives you copy-paste text and your key
 
 Tech
-• Desktop app with Tauri 2 (small, fast, open source)
+• Desktop app with Electron (same tech as VS Code and Discord, open source). Chosen over Tauri because the daily scheduler needs to run reliably in the background
 • Front end: React + Tailwind + shadcn/ui
 • Logic in TypeScript, already built and tested (11 tests passing)
 • Logins (OAuth) stored on your machine, .env import supported
@@ -33,10 +33,12 @@ Status
 • Next: build the real app and connect the logins
 • Not in v1: pushing settings into OBS, auto-streaming to X without Enterprise
 
-Questions for you
-• Are you a Twitch affiliate? (decides how scheduling works)
-• Do you have X Enterprise API access?
-• OK with Tauri, or do you prefer Electron?
+Decided
+• Twitch affiliate: yes, so one-off scheduled streams work
+• Electron for the desktop shell
+
+Still open
+• X Enterprise API access (for now X stays copy-paste)
 
 Mockups: streamhub-mockups.zip
 Repo: github.com/tiagohh/stream-hub
