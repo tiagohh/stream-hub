@@ -23,6 +23,8 @@ Contents
 
 A Windows 11 desktop app. You fill one form (title, description, category, thumbnail, time) and it sets up your daily live stream on **YouTube, Twitch, Kick, X and Rumble**. You still stream from **OBS**; StreamHub only creates the events and shows the stream keys.
 
+Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Mockups: 7 JPEGs in `design/screenshots/` and `streamhub-mockups.zip`, made for the Windows desktop window (one narrow-window view).
+
 Where things stand: the shell and the Template/Tonight screens work with real saved settings. Platform logins and the real scheduler are the next milestones. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
 
 **How it is built (the short version):**
@@ -33,6 +35,8 @@ Where things stand: the shell and the Template/Tonight screens work with real sa
 | App               | The window you see (Electron + React)                              | `packages/app`                     |
 | Design            | Clickable mockups of every screen                                  | `design/`                          |
 | Skills and agents | Instructions that make the AI behave like a team                   | `.github/skills`, `.github/agents` |
+| Scrapper          | Reads public docs pages for research (Rumble, Instagram limit)     | `scrapper/` (`run.bat`, untested)  |
+| To-do list        | Open items, pinned as TBD                                          | `TODO.md`                          |
 
 ## 2. Install in one click
 
