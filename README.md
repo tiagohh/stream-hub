@@ -15,12 +15,12 @@ Desktop app for Windows 11 that sets up and schedules a daily live stream on **Y
 
 ## Platform support
 
-| Platform | What the app does                                              | Limits of the platform API                                 |
-| -------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
-| YouTube  | Scheduled broadcast, reusable stream key, thumbnail            | Daily API quota                                            |
-| Twitch   | Schedule segment, title and category applied before start      | No thumbnail or description through the API                |
-| Kick     | Title and category applied before start                        | No scheduling API, so the app must be running at prep time |
-| X        | Copy-paste text and key now; API scheduling when access exists | The Livestream API requires an Enterprise plan             |
+| Platform | What the app does                                                | Limits of the platform API                                 |
+| -------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| YouTube  | Scheduled broadcast, reusable stream key, thumbnail              | Daily API quota                                            |
+| Twitch   | Schedule segment, title and category applied before start        | No thumbnail or description through the API                |
+| Kick     | Title and category applied before start                          | No scheduling API, so the app must be running at prep time |
+| X        | Copy-paste text and key now; API scheduling if access is granted | Plan requirement unverified; X access is TBD               |
 
 Logins use OAuth 2.0 with PKCE (browser sign-in on a local loopback address). The app never sees a password.
 

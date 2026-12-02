@@ -1,6 +1,6 @@
 import type { AdapterResult, PlatformAdapter, StreamPlan } from "../types";
 
-// X's Livestream API requires an Enterprise plan, so this adapter assists a manual flow:
+// X access is TBD (the plan requirement for the Livestream API is unverified), so this adapter assists a manual flow:
 // the persistent stream key is stored once and the title/description are handed over as clipboard text.
 export class XManualAdapter implements PlatformAdapter {
   id = "x" as const;

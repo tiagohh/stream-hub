@@ -11,7 +11,7 @@ interface Segment {
 
 export interface TwitchOptions {
   clientId: string;
-  // Only affiliates and partners may create one-off segments; others get weekly recurring ones.
+  // Affiliate or Partner requirement for one-off segments is unverified; the user's channel is an Affiliate.
   oneOffSegments?: boolean;
 }
 

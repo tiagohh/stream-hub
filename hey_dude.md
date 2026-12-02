@@ -153,12 +153,12 @@ GitHub is the meeting point. Neither side shares files directly, and neither sid
 
 ## 9. Accounts and keys you will need
 
-| Platform | What to create                                                        | Notes                                                                            |
-| -------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| YouTube  | Google Cloud project, YouTube Data API v3, OAuth client (Desktop app) | Google may require app verification; start early                                 |
-| Twitch   | App on dev.twitch.tv                                                  | Schedule segments need an Affiliate or Partner channel                           |
-| Kick     | App in your Kick developer settings                                   | Kick has no scheduling API, so the app must be running at prep time              |
-| X        | Undecided                                                             | Needs Enterprise API access; until then the app gives you text to copy and paste |
+| Platform | What to create                                                        | Notes                                                                                  |
+| -------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| YouTube  | Google Cloud project, YouTube Data API v3, OAuth client (Desktop app) | Google may require app verification; start early                                       |
+| Twitch   | App on dev.twitch.tv                                                  | Your channel is an Affiliate; the API requirement is unverified                        |
+| Kick     | App in your Kick developer settings                                   | Kick has no scheduling API, so the app must be running at prep time                    |
+| X        | TBD                                                                   | Plan requirement unverified (check your X developer portal); until then copy and paste |
 
 Put the IDs in `.env` (the installer created it from `.env.example`). Never post `.env` anywhere. Login tokens are saved in the Windows credential store, not in files.
 

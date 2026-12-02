@@ -104,7 +104,7 @@ export default function Accounts() {
             <div className="callout">
               <div>
                 <b>API</b>
-                <span className="hint">Needs an Enterprise plan with Livestream API enabled.</span>
+                <span className="hint">API scheduling: access requirements not confirmed yet.</span>
               </div>
             </div>
           </div>

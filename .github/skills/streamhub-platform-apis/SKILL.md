@@ -24,7 +24,7 @@ Facts come from the project research (Dec 2026). Items marked UNVERIFIED must be
 
 ## Twitch (Helix)
 
-- One-off schedule segments need an Affiliate or Partner channel: `POST /schedule/segment` (scope `channel:manage:schedule`).
+- One-off schedule segments: `POST /schedule/segment` (scope `channel:manage:schedule`). The user's channel is an Affiliate (user-stated). Whether the API itself requires Affiliate or Partner is **unverified**: no source read lists that requirement.
 - `PATCH /channels` sets title, `game_id` and tags (`channel:manage:broadcast`). `GET /streams/key` needs `channel:read:stream_key`.
 - No thumbnail or description API. Updating a recurring segment changes all occurrences.
 - Confidential-client refresh tokens do not expire; public-client ones last 30 days.
@@ -39,8 +39,8 @@ Facts come from the project research (Dec 2026). Items marked UNVERIFIED must be
 
 ## X
 
-- The Livestream API needs an Enterprise plan; the user has not confirmed access. Default mode is `XManualAdapter` (clipboard text plus a stored key).
-- When access exists: `/2/broadcasts/scheduled`, scopes `broadcast.read broadcast.write offline.access`, `scheduled_end_ms` is required, and recurrence is reportedly rejected, so create one event per day. `source_id` as a stream key stops being accepted on 1 Jan 2027.
+- Whether the Livestream API needs an Enterprise plan is **unverified**: the X docs repo (`xdevplatform/docs`, `livestream-api/getting-started.mdx`) lists a developer app, OAuth 2.0 PKCE or OAuth 1.0a, permission to go live and an RTMP encoder, and no plan requirement. X access is TBD (user decision), so the default mode is `XManualAdapter` (clipboard text plus a stored key).
+- When access exists: `POST/GET /2/broadcasts/scheduled`, scopes `broadcast.read broadcast.write offline.access`. `source_id` and `scheduled_start_ms` are required; `scheduled_end_ms` is optional. A request with `recurrence` returns 400, so create one broadcast per day (`create-scheduled-broadcast.mdx`). A stream key as `source_id` stops being accepted on 1 Jan 2027; use the 19-digit id from `/2/sources`, and the `/2/users/:user_id/*` routes return 404 after that date (`migration-guide.mdx`).
 - Do not automate the X web UI with a headless browser by default (terms-of-service and account-ban risk). Only consider it as an explicit opt-in if the user accepts that risk.
 
 ## Testing rules

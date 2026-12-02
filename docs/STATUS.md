@@ -12,8 +12,8 @@ Update this at the end of every session. Keep it short and factual.
 
 - Electron, not Tauri (background scheduler reliability).
 - Windows 11 only.
-- Twitch schedule segments need an Affiliate or Partner channel.
-- X stays copy-paste until Enterprise API access is confirmed.
+- Twitch: your channel is an Affiliate (you stated this). Whether the API requires it is unverified.
+- X access is TBD. The X docs list no plan requirement for the Livestream API, so whether Enterprise is needed is unverified.
 
 ## Milestones
 
@@ -29,13 +29,14 @@ Update this at the end of every session. Keep it short and factual.
 
 ## Open questions for the user
 
-- X Enterprise API access: yes, no or later?
+- X API access: check your X developer portal for what the Livestream API needs (the docs list no plan requirement; unverified). Until then X is copy-paste.
 - Google OAuth app verification and a Twitch/Kick developer app: who creates them?
 - EV code-signing certificate: who orders it, and when?
 
 ## Risks
 
-- Google verification and X Enterprise approval take weeks; start early.
+- Google verification and X access approval durations are unverified; start early.
+- Kick's token refresh requires a `client_secret` (KickDevDocs, "Refresh Token Endpoint"), which conflicts with "never ship secrets in the app". Decision needed.
 - Kick has no scheduling API, so the app must be running at prep time.
 - Skill and agent files are third-party starting points and have not been tailored yet.
 
