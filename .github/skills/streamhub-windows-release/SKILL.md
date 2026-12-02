@@ -5,6 +5,8 @@ description: Windows 11 packaging, signing, auto-update and runtime behaviour ch
 
 # Windows 11 release notes for StreamHub
 
+Gold rule: follow `streamhub-no-guessing`. Windows behaviour that was not tested on a real Windows 11 machine is unverified. Say so and ask the user to run the step.
+
 Target: Windows 11 x64 only. Windows 10 is unsupported. Add ARM64 only if the client asks.
 
 ## Packaging

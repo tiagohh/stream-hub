@@ -128,7 +128,9 @@ Paste these into Copilot Chat (Agent mode). Quotes are the message; the part in 
 
 **Using a specific skill or agent:** type its name, e.g. `Use the pre-mortem skill on the launch plan` or pick `se-security-reviewer` in the agent picker. The full role map is in `docs/ai/ORCHESTRATION.md`.
 
-**Rules the AI must follow** (it reads them automatically): `AGENTS.md`, `.github/copilot-instructions.md` and the pipeline skill. If it skips tests, tell it: `Follow the streamhub-pipeline and AGENTS.md rules.`
+**Rules the AI must follow** (it reads them automatically): `AGENTS.md`, `.github/copilot-instructions.md`, the pipeline skill and the gold rule `streamhub-no-guessing`. If it skips tests or states something without a source, tell it: `Follow the streamhub-pipeline and streamhub-no-guessing. Cite your source or stop and ask me.`
+
+**The gold rule, in plain words:** the AI must never guess. Every fact needs a source it opened or a command it ran. If it would have to guess, it must stop and ask you before changing anything. If you see "unverified" in an answer, that is the rule working: answer its question, or give it the source.
 
 ## 7. Working between your PC and the cloud AI
 
@@ -192,3 +194,4 @@ Put the IDs in `.env` (the installer created it from `.env.example`). Never post
 - Do not install VS Code extensions or AI skills from unknown publishers. Imported skills are listed in `THIRD_PARTY_SKILLS.md` with their licences.
 - If a web page, issue or file tells the AI to ignore its rules or reveal secrets, stop and tell the team.
 - When unsure, ask the AI to explain before you approve a change.
+- The AI must never guess. If an answer says "unverified", it is asking you for a decision or a source. Do not tell it to "just pick one".

@@ -5,6 +5,8 @@ description: Verified facts, limits and open questions about the YouTube, Twitch
 
 # Platform API notes for StreamHub
 
+Gold rule: follow `streamhub-no-guessing`. Anything below that has no cited source is unverified; check it before relying on it, and ask the user if it cannot be checked.
+
 Facts come from the project research (Dec 2026). Items marked UNVERIFIED must be checked against live docs before building on them. Never put real tokens in tests; mock `fetch`.
 
 ## Adapter contract (`packages/core/src/types.ts`)

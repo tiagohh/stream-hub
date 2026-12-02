@@ -11,6 +11,8 @@ Roles are played by the skills and agents in `.github/skills` and `.github/agent
 
 ## 0. Intake and sync (always first)
 
+- Load `streamhub-no-guessing`. It is the gold rule for every stage below.
+
 - `git pull --ff-only` (the user also commits from their own PC; never assume the local copy is current).
 - Read `docs/STATUS.md` (current milestone, open decisions, what changed last) and `AGENTS.md`.
 - Run `npm run check`. If it is red, fix that before anything else.
@@ -68,6 +70,7 @@ Roles are played by the skills and agents in `.github/skills` and `.github/agent
 
 ## Rules that apply at every stage
 
+- GOLD RULE, no guessing: follow `streamhub-no-guessing` at every stage. Facts about platform APIs, Electron, Windows, tools and versions must be checked against a primary source or a command run in this session, and cited. If it cannot be checked, stop, perform no action based on it, ask the user, and add it to `docs/STATUS.md` as an open question.
 - Never commit secrets or `.env`. Tokens live in the OS store (`safeStorage`).
 - Do not push to `main` directly once CI exists; use a PR. Never force-push.
 - Ask the user instead of guessing on product decisions, third-party account steps, or anything that costs money.

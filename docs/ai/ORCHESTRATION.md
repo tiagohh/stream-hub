@@ -12,13 +12,13 @@ For the next AI (or human) picking up StreamHub. Goal: take the project from its
 | Pipeline     | The stage order and gates                                           | `.github/skills/streamhub-pipeline/SKILL.md`   |
 | Status       | Where we are, what is next                                          | `docs/STATUS.md`                               |
 
-Imported skills and agents (about 67) came from open-source repos listed in `THIRD_PARTY_SKILLS.md`. They are starting points; edit them freely, and add `streamhub-` skills for anything project specific.
+Imported skills and agents (67: 46 skills and 21 agents) came from open-source repos listed in `THIRD_PARTY_SKILLS.md`. They are starting points; edit them freely, and add `streamhub-` skills for anything project specific.
 
 ## Running it from VS Code
 
 1. Open the repo folder in VS Code with GitHub Copilot and Copilot Chat. Run `npm ci`.
 2. Open Chat in Agent mode. Custom agents appear in the agent picker; skills load automatically when their description matches, or you can ask for one by name. If skills do not load, check the VS Code agent-skills setting (search settings for "agent skills") and restart.
-3. Start with the `gem-orchestrator` agent (or plain Agent mode) and say: "Follow the streamhub-pipeline. Read docs/STATUS.md and continue."
+3. Start with the `gem-orchestrator` agent (or plain Agent mode) and say: "Follow the streamhub-pipeline and streamhub-no-guessing. Read docs/STATUS.md and continue." If the AI cannot verify something it must stop and ask you; it must not act on a guess.
 4. The orchestrator hands work to role agents (planner, researcher, implementer, reviewer, browser tester, devops, documentation writer) per the table below.
 5. Review each pull request yourself; CI must be green before merge.
 
@@ -41,6 +41,7 @@ Imported skills and agents (about 67) came from open-source repos listed in `THI
 | Technical writer      | `documentation-writer`                                                                                                                    | `se-technical-writer`, `gem-documentation-writer`                                 |
 | Git workflow          | `conventional-commit`, `git-workflow-and-versioning`                                                                                      | none                                                                              |
 | Orchestration         | `brainstorming`, `writing-plans`, `subagent-driven-development`, `executing-plans`, `dispatching-parallel-agents`, `systematic-debugging` | `gem-orchestrator`                                                                |
+| Every role, always    | `streamhub-no-guessing` (gold rule: verify, cite, or stop and ask)                                                                        | all agents                                                                        |
 
 Known gaps: no good skill exists for desktop OAuth (loopback + PKCE), the YouTube, Kick or X APIs, or stacked PRs. `streamhub-platform-apis` covers the first set; write more `streamhub-` skills as lessons appear.
 

@@ -31,6 +31,7 @@ Windows 11 desktop app (Electron + React + TypeScript) that schedules one daily 
 
 ## Rules
 
+- **GOLD RULE: no guessing** (full text: `.github/skills/streamhub-no-guessing/SKILL.md`). Every factual claim (API behaviour, limits, versions, commands, file contents, test results) must come from a source you opened or a command you ran this session, and be cited (file:line, URL, commit). If you would have to guess, **stop and ask the user before performing any action**. Do not write "I believe" or "probably"; write the verified fact or "unverified: <what would verify it>". If a source is unreachable, say so.
 - Tests first. Mock `fetch`; never call real platform APIs in tests.
 - Security: context isolation on, no Node in the renderer, no secrets in git, tokens in `safeStorage`. Validate everything crossing IPC.
 - Use Conventional Commits, short-lived branches, pull requests. Never force-push or rewrite history.
