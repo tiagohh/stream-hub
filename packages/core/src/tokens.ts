@@ -34,7 +34,11 @@ export function refreshingTokens(opts: RefreshOptions): TokenProvider {
         body,
       });
       if (!res.ok) throw new ApiError(res.status, await res.text());
-      const data = (await res.json()) as { access_token: string; refresh_token?: string; expires_in?: number };
+      const data = (await res.json()) as {
+        access_token: string;
+        refresh_token?: string;
+        expires_in?: number;
+      };
       if (data.refresh_token && data.refresh_token !== refreshToken) {
         await opts.store.setRefreshToken(data.refresh_token);
       }
@@ -64,7 +68,9 @@ export class EnvFileTokenStore implements TokenStore {
     const text = await this.read();
     const line = `${this.key}=${token}`;
     const re = new RegExp(`^${this.key}=.*$`, "m");
-    const next = re.test(text) ? text.replace(re, () => line) : `${text}${text && !text.endsWith("\n") ? "\n" : ""}${line}\n`;
+    const next = re.test(text)
+      ? text.replace(re, () => line)
+      : `${text}${text && !text.endsWith("\n") ? "\n" : ""}${line}\n`;
     await writeFile(this.path, next);
   }
 }

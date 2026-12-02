@@ -47,7 +47,9 @@ function mockFetch(routes: Record<string, unknown>) {
     const key = Object.keys(routes).find((k) => `${method} ${u}`.includes(k));
     if (!key) return new Response("no route", { status: 500 });
     const value = routes[key];
-    return value === null ? new Response(null, { status: 204 }) : new Response(JSON.stringify(value), { status: 200 });
+    return value === null
+      ? new Response(null, { status: 204 })
+      : new Response(JSON.stringify(value), { status: 200 });
   });
   return { fn: fn as unknown as typeof fetch, calls };
 }
@@ -75,7 +77,11 @@ describe("YouTubeAdapter", () => {
       expect.stringContaining("thumbnails/set?videoId=b1"),
     ]);
     const body = JSON.parse(calls[1].body!);
-    expect(body.snippet).toMatchObject({ title: "Dev Stream", scheduledStartTime: "2026-12-03T20:00:00.000Z", categoryId: "28" });
+    expect(body.snippet).toMatchObject({
+      title: "Dev Stream",
+      scheduledStartTime: "2026-12-03T20:00:00.000Z",
+      categoryId: "28",
+    });
   });
 
   it("keeps the schedule when only the thumbnail fails", async () => {
@@ -84,7 +90,7 @@ describe("YouTubeAdapter", () => {
         items: [{ id: "s1", cdn: { ingestionInfo: { streamName: "k", ingestionAddress: "a" } } }],
       },
       "POST https://www.googleapis.com/youtube/v3/liveBroadcasts?": { id: "b1" },
-      "bind": {},
+      bind: {},
     });
     const res = await new YouTubeAdapter(tokens, fn).schedule({
       ...plan,
@@ -107,7 +113,11 @@ describe("TwitchAdapter", () => {
     const res = await new TwitchAdapter(tokens, opts, fn).schedule(plan);
     expect(res.status).toBe("scheduled");
     const post = calls.find((c) => c.method === "POST")!;
-    expect(JSON.parse(post.body!)).toMatchObject({ is_recurring: true, duration: 120, category_id: "509670" });
+    expect(JSON.parse(post.body!)).toMatchObject({
+      is_recurring: true,
+      duration: 120,
+      category_id: "509670",
+    });
   });
 
   it("skips creation when the weekly slot already exists", async () => {
@@ -142,7 +152,11 @@ describe("KickAdapter", () => {
     expect((await adapter.schedule()).status).toBe("deferred");
     const res = await adapter.apply(plan);
     expect(res).toMatchObject({ status: "applied", streamKey: "sk_1" });
-    expect(JSON.parse(calls[0].body!)).toEqual({ stream_title: "Dev Stream", category_id: 15, custom_tags: ["dev"] });
+    expect(JSON.parse(calls[0].body!)).toEqual({
+      stream_title: "Dev Stream",
+      category_id: 15,
+      custom_tags: ["dev"],
+    });
   });
 });
 
@@ -180,9 +194,19 @@ describe("refreshingTokens", () => {
     await writeFile(envPath, "A=1\nKICK_REFRESH_TOKEN=old\nB=2\n");
     const store = new EnvFileTokenStore(envPath, "KICK_REFRESH_TOKEN");
     const { fn, calls } = mockFetch({
-      "POST https://id.kick.com/oauth/token": { access_token: "new", refresh_token: "rotated", expires_in: 3600 },
+      "POST https://id.kick.com/oauth/token": {
+        access_token: "new",
+        refresh_token: "rotated",
+        expires_in: 3600,
+      },
     });
-    const provider = refreshingTokens({ fetch: fn, tokenUrl: "https://id.kick.com/oauth/token", clientId: "c", clientSecret: "s", store });
+    const provider = refreshingTokens({
+      fetch: fn,
+      tokenUrl: "https://id.kick.com/oauth/token",
+      clientId: "c",
+      clientSecret: "s",
+      store,
+    });
     expect(await provider.get()).toBe("new");
     expect(await provider.get()).toBe("new");
     expect(calls).toHaveLength(1);
@@ -213,6 +237,15 @@ describe("planForDate", () => {
   it("skips non-template days and overridden skips", () => {
     expect(planForDate(template, "2026-12-05")).toBeNull();
     expect(planForDate(template, "2026-12-03", { skip: true })).toBeNull();
-    expect(planForDate(template, "2026-12-03", { title: "Special {date}" })!.title).toBe("Special 2026-12-03");
+    expect(planForDate(template, "2026-12-03", { title: "Special {date}" })!.title).toBe(
+      "Special 2026-12-03",
+    );
+  });
+
+  it("expands {topic}, preferring the day override", () => {
+    const t = { ...template, titlePattern: "Dev {topic}", topic: "Rust" };
+    expect(planForDate(t, "2026-12-03")!.title).toBe("Dev Rust");
+    expect(planForDate(t, "2026-12-03", { topic: "Go" })!.title).toBe("Dev Go");
+    expect(planForDate({ ...template, titlePattern: "Dev {topic}" }, "2026-12-03")!.title).toBe("Dev ");
   });
 });

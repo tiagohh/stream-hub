@@ -1,7 +1,8 @@
 import type { PlatformId, StreamPlan, Thumbnail } from "./types";
 
 export interface DailyTemplate {
-  titlePattern: string; // supports {date} and {weekday}
+  titlePattern: string; // supports {date}, {weekday} and {topic}
+  topic?: string;
   description: string;
   time: string; // HH:MM local time in `timezone`
   timezone: string;
@@ -16,6 +17,7 @@ export interface DailyTemplate {
 
 export interface DayOverride {
   title?: string;
+  topic?: string;
   description?: string;
   thumbnail?: Thumbnail;
   skip?: boolean;
@@ -35,7 +37,14 @@ function tzOffsetMs(utcMs: number, timeZone: string): number {
     second: "numeric",
   }).formatToParts(new Date(utcMs));
   const get = (t: string) => Number(parts.find((p) => p.type === t)!.value);
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  const asUtc = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour"),
+    get("minute"),
+    get("second"),
+  );
   return asUtc - Math.floor(utcMs / 1000) * 1000;
 }
 
@@ -48,12 +57,17 @@ export function zonedToUtc(dateISO: string, time: string, timeZone: string): Dat
   return new Date(guess - tzOffsetMs(first, timeZone));
 }
 
-export function planForDate(template: DailyTemplate, dateISO: string, override: DayOverride = {}): StreamPlan | null {
+export function planForDate(
+  template: DailyTemplate,
+  dateISO: string,
+  override: DayOverride = {},
+): StreamPlan | null {
   const weekday = new Date(`${dateISO}T00:00:00Z`).getUTCDay();
   if (override.skip || !template.days.includes(weekday)) return null;
   const title = (override.title ?? template.titlePattern)
     .replaceAll("{date}", dateISO)
-    .replaceAll("{weekday}", WEEKDAYS[weekday]);
+    .replaceAll("{weekday}", WEEKDAYS[weekday])
+    .replaceAll("{topic}", override.topic ?? template.topic ?? "");
   return {
     id: dateISO,
     title,

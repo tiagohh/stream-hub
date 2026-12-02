@@ -2,13 +2,29 @@
 
 Open-source desktop app to schedule and set up daily live streams on YouTube, Twitch, Kick and X from one form (title, description, thumbnail, category). You stream from OBS; StreamHub handles the scheduling and metadata.
 
-Status: design phase. See `mockups/` for the UI and `mockups/README.md` for the planned stack.
+Status: early build. The Electron + React shell, the Template and Tonight screens and the core scheduling logic work; platform logins, the background scheduler and the other screens' data are not connected yet. UI designs live in `design/` (open `design/tonight.html`).
 
-| Platform | Approach |
-|---|---|
-| YouTube | Native scheduled broadcast, reusable stream key, thumbnail |
-| Twitch | Weekly schedule segments, title/category applied before start |
-| Kick | Title/category applied before start (no scheduling API) |
-| X | Manual assist now; Livestream API needs an Enterprise plan |
+| Platform | Approach                                                      |
+| -------- | ------------------------------------------------------------- |
+| YouTube  | Native scheduled broadcast, reusable stream key, thumbnail    |
+| Twitch   | Weekly schedule segments, title/category applied before start |
+| Kick     | Title/category applied before start (no scheduling API)       |
+| X        | Manual assist now; Livestream API needs an Enterprise plan    |
 
 Secrets go in `.env` (never committed) or the OS keychain.
+
+## Development
+
+Requires Node 22+.
+
+| Command             | What it does                                 |
+| ------------------- | -------------------------------------------- |
+| `npm ci`            | Install dependencies                         |
+| `npm run dev`       | Start the Electron app with hot reload       |
+| `npm test`          | Unit tests for `core` and `app` (Vitest)     |
+| `npm run typecheck` | TypeScript, strict mode                      |
+| `npm run lint`      | ESLint (typescript-eslint, react-hooks)      |
+| `npm run format`    | Prettier                                     |
+| `npm run check`     | Lint, format check, typecheck and tests (CI) |
+
+Layout: `packages/core` is the platform logic (no UI, no Electron). `packages/app` is the Electron shell (`src/main`, `src/preload`) and the React UI (`src/renderer`). Tests sit next to the code they cover. The renderer only talks to the main process through the preload bridge, with context isolation on and no Node access.

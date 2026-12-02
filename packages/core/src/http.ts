@@ -25,7 +25,11 @@ export async function authedFetch(
     const token = await tokens.get(attempt === 1);
     const res = await fetchFn(url, {
       ...init,
-      headers: { ...(init.headers as Record<string, string>), ...extraHeaders, Authorization: `Bearer ${token}` },
+      headers: {
+        ...(init.headers as Record<string, string>),
+        ...extraHeaders,
+        Authorization: `Bearer ${token}`,
+      },
     });
     if (res.status === 401 && attempt === 0) continue;
     if (!res.ok) throw new ApiError(res.status, await res.text());

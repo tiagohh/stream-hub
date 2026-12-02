@@ -1,0 +1,41 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { defaultConfig, type AppConfig } from "../../shared/config";
+
+declare global {
+  interface Window {
+    streamhub?: {
+      loadConfig(): Promise<unknown | null>;
+      saveConfig(config: unknown): Promise<void>;
+    };
+  }
+}
+
+const systemTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+interface Ctx {
+  config: AppConfig;
+  save(next: AppConfig): Promise<void>;
+}
+const ConfigCtx = createContext<Ctx | null>(null);
+
+export function ConfigProvider({ children }: { children: ReactNode }) {
+  const [config, setConfig] = useState<AppConfig | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const stored = (await window.streamhub?.loadConfig()) as Partial<AppConfig> | null;
+      const base = defaultConfig(systemTz());
+      // Merge so configs saved by older versions still get new default fields.
+      setConfig(stored ? { ...base, ...stored, template: { ...base.template, ...stored.template } } : base);
+    })();
+  }, []);
+
+  if (!config) return null;
+  const save = async (next: AppConfig) => {
+    setConfig(next);
+    await window.streamhub?.saveConfig(next);
+  };
+  return <ConfigCtx.Provider value={{ config, save }}>{children}</ConfigCtx.Provider>;
+}
+
+export const useConfig = () => useContext(ConfigCtx)!;

@@ -1,5 +1,8 @@
 import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, safeStorage, shell } from "electron";
 import { join } from "node:path";
+import { readFile, rename, writeFile } from "node:fs/promises";
+
+const configPath = () => join(app.getPath("userData"), "config.json");
 
 let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -60,6 +63,23 @@ function createTray() {
   );
   tray.on("click", showWindow);
 }
+
+ipcMain.handle("config:load", async () => {
+  try {
+    return JSON.parse(await readFile(configPath(), "utf8"));
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle("config:save", async (_e, config: unknown) => {
+  if (typeof config !== "object" || config === null) throw new Error("Invalid config");
+  const json = JSON.stringify(config, null, 2);
+  if (json.length > 1_000_000) throw new Error("Config too large");
+  const tmp = `${configPath()}.tmp`;
+  await writeFile(tmp, json);
+  await rename(tmp, configPath());
+});
 
 ipcMain.handle("storage:status", () => {
   const available = safeStorage.isEncryptionAvailable();

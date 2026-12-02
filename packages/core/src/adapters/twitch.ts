@@ -82,7 +82,9 @@ export class TwitchAdapter implements PlatformAdapter {
       body: JSON.stringify({
         title: plan.title,
         ...(plan.categories.twitch ? { game_id: plan.categories.twitch } : {}),
-        ...(plan.tags.length ? { tags: plan.tags.map((t) => t.replace(/\s+/g, "").slice(0, 25)).slice(0, 10) } : {}),
+        ...(plan.tags.length
+          ? { tags: plan.tags.map((t) => t.replace(/\s+/g, "").slice(0, 25)).slice(0, 10) }
+          : {}),
       }),
     });
     const key = await this.call(`/streams/key?broadcaster_id=${id}`)

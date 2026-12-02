@@ -6,10 +6,12 @@ import Accounts from "./pages/Accounts";
 import Activity from "./pages/Activity";
 
 const icons: Record<string, string> = {
-  tonight: '<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/>',
+  tonight:
+    '<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
   composer: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
-  accounts: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+  accounts:
+    '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
   activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
 };
 
@@ -90,7 +92,12 @@ export default function App() {
         </div>
         <nav className="nav">
           {ids.map((id) => (
-            <a key={id} href={`#${id}`} className={id === page ? "on" : ""} onClick={(e) => (e.preventDefault(), setPage(id))}>
+            <a
+              key={id}
+              href={`#${id}`}
+              className={id === page ? "on" : ""}
+              onClick={(e) => (e.preventDefault(), setPage(id))}
+            >
               <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: icons[id] }} />
               <span className="t">{pages[id].label}</span>
               <span className="k">G {pages[id].key.toUpperCase()}</span>
@@ -98,24 +105,38 @@ export default function App() {
           ))}
         </nav>
         <div className="side-foot">
-          <div className="obs-pill"><span className="dot" style={{ color: "var(--ok)" }} /><span className="t">OBS ready · 4 keys loaded</span></div>
-          <div className="obs-pill"><span className="dot" style={{ color: "var(--faint)" }} /><span className="t">Tokens on this device only</span></div>
+          <div className="obs-pill">
+            <span className="dot" style={{ color: "var(--ok)" }} />
+            <span className="t">OBS ready · 4 keys loaded</span>
+          </div>
+          <div className="obs-pill">
+            <span className="dot" style={{ color: "var(--faint)" }} />
+            <span className="t">Tokens on this device only</span>
+          </div>
         </div>
       </aside>
       <div className="content">
         <header className="topbar">
-          <div className="crumb">StreamHub / <b>{pages[page].label}</b></div>
+          <div className="crumb">
+            StreamHub / <b>{pages[page].label}</b>
+          </div>
           <div className="search" onClick={() => setPalette(true)}>
-            <span>Search or run a command…</span><kbd>Ctrl K</kbd>
+            <span>Search or run a command…</span>
+            <kbd>Ctrl K</kbd>
           </div>
         </header>
         <Page />
       </div>
-      <div className={`overlay${palette ? " open" : ""}`} onClick={(e) => e.target === e.currentTarget && setPalette(false)}>
+      <div
+        className={`overlay${palette ? " open" : ""}`}
+        onClick={(e) => e.target === e.currentTarget && setPalette(false)}
+      >
         <div className="palette">
           <input ref={inputRef} placeholder="Type a command…" />
           <div className="grp">
-            <div className="eyebrow" style={{ padding: "6px 10px" }}>Suggested</div>
+            <div className="eyebrow" style={{ padding: "6px 10px" }}>
+              Suggested
+            </div>
             {commands.map((c, i) => (
               <div key={c} className={`item${i === 0 ? " sel" : ""}`} data-toast={c}>
                 {c}

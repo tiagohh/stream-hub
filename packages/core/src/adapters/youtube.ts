@@ -62,7 +62,9 @@ export class YouTubeAdapter implements PlatformAdapter {
         }),
       }),
     );
-    await this.call(`/liveBroadcasts/bind?part=id&id=${broadcast.id}&streamId=${stream.id}`, { method: "POST" });
+    await this.call(`/liveBroadcasts/bind?part=id&id=${broadcast.id}&streamId=${stream.id}`, {
+      method: "POST",
+    });
 
     const fields: Record<string, FieldStatus> = {
       title: "ok",

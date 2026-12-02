@@ -17,7 +17,12 @@ export class KickAdapter implements PlatformAdapter {
     return {
       platform: "kick",
       status: "deferred",
-      fields: { title: "deferred", category: "deferred", description: "unsupported", thumbnail: "unsupported" },
+      fields: {
+        title: "deferred",
+        category: "deferred",
+        description: "unsupported",
+        thumbnail: "unsupported",
+      },
       streamKey: this.streamKey,
       message: "Applied shortly before start (app must be running)",
     };
