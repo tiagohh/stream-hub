@@ -2,8 +2,8 @@ import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SecretStore, type Cipher } from "./secrets";
-import { parseEnv } from "../shared/secrets";
+import { SecretStore, guardCipher, type Cipher } from "./secrets";
+import { parseEnv, parseSecretValues, secretNameArg } from "../shared/secrets";
 
 // Reversible stand-in for DPAPI; the real one needs Electron.
 const fake = (available = true, stale = false): Cipher => ({
@@ -102,5 +102,69 @@ describe("parseEnv", () => {
     cipher.encrypt = async (v) => (encrypts++, encrypt(v));
     expect(await new SecretStore(file, cipher).get("KICK_CLIENT_ID")).toBe("abc");
     expect(encrypts).toBe(1);
+  });
+});
+
+describe("SecretStore.lookup", () => {
+  it("tells absent, value and unavailable apart", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "sh-"));
+    const file = join(dir, "secrets.json");
+    const up = { on: true };
+    const cipher: Cipher = {
+      ...fake(),
+      available: async () => up.on,
+      decrypt: async (b) => {
+        if (!up.on) throw new Error("locked");
+        return fake().decrypt(b);
+      },
+    };
+    const s = new SecretStore(file, cipher);
+    expect(await s.lookup("KICK_CLIENT_ID")).toEqual({ state: "absent" });
+    await s.setMany({ KICK_CLIENT_ID: "abc" });
+    expect(await s.lookup("KICK_CLIENT_ID")).toEqual({ state: "value", value: "abc" });
+    up.on = false;
+    expect(await s.lookup("KICK_CLIENT_ID")).toEqual({ state: "unavailable" });
+    expect(await s.get("KICK_CLIENT_ID")).toBeNull();
+    // A temporary outage must not be mistaken for "not saved" and must not erase the value.
+    up.on = true;
+    expect(await s.get("KICK_CLIENT_ID")).toBe("abc");
+  });
+
+  it("treats a non-string entry in the file as absent", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "sh-"));
+    const file = join(dir, "secrets.json");
+    await writeFile(file, JSON.stringify({ KICK_CLIENT_ID: { evil: true } }));
+    expect(await new SecretStore(file, fake()).lookup("KICK_CLIENT_ID")).toEqual({ state: "absent" });
+  });
+});
+
+describe("guardCipher", () => {
+  it("blocks every cipher call in self-check mode", async () => {
+    const g = guardCipher(fake(), () => true);
+    expect(await g.available()).toBe(false);
+    await expect(g.encrypt("x")).rejects.toThrow();
+    await expect(g.decrypt(Buffer.from("x"))).rejects.toThrow();
+    expect(await guardCipher(fake(), () => false).available()).toBe(true);
+  });
+});
+
+describe("IPC secret arguments", () => {
+  it("only plain objects of allowlisted names with string values pass", () => {
+    expect(parseSecretValues({ KICK_CLIENT_ID: "a" })).toEqual({ KICK_CLIENT_ID: "a" });
+    for (const bad of [
+      null,
+      [],
+      "x",
+      { KICK_CLIENT_ID: 5 },
+      { KICK_CLIENT_ID: {} },
+      { YOUTUBE_REFRESH_TOKEN: "t" },
+      { PATH: "x" },
+    ])
+      expect(() => parseSecretValues(bad)).toThrow();
+  });
+  it("secrets:copy/clear arguments must be allowlisted string names, so tokens cannot be copied", () => {
+    expect(secretNameArg("X_STREAM_KEY")).toBe("X_STREAM_KEY");
+    for (const bad of ["YOUTUBE_REFRESH_TOKEN", 5, null, ["X_STREAM_KEY"], undefined])
+      expect(() => secretNameArg(bad)).toThrow();
   });
 });

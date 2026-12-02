@@ -56,7 +56,7 @@ Contents
 3. Run the installer. It is **unsigned**, so Windows may warn you. The exact SmartScreen wording is **unverified**; `README.md` and the release notes say a warning may appear.
 4. The installer is not one-click: the build settings let you choose the install folder and install for the current user only (`packages/app/electron-builder.yml`: `oneClick: false`, `perMachine: false`, `allowToChangeInstallationDirectory: true`). The exact screens you will see are **unverified** (nobody has used it on a real Windows 11 PC).
 5. Check the download **before you run it**. In PowerShell run `Get-FileHash .\StreamHub.Setup.0.4.1.exe -Algorithm SHA256` in the folder that holds the file (the same command and algorithm the build uses, `.github/workflows/windows-build.yml:41`). Open `SHA256SUMS` in Notepad and compare the long code. Capital or small letters do not matter, but every character must match. The name written inside `SHA256SUMS` is `StreamHub Setup 0.4.1.exe` (spaces), different from the downloaded name, so compare the code only. If it differs, delete the file and do not run it. This catches a damaged or swapped download; both files come from the same release page, so it is not a proof of who made them.
-6. Uninstalling does not delete your saved data (`deleteAppDataOnUninstall: false`).
+6. Uninstalling does not delete your saved data (`deleteAppDataOnUninstall: false`). The unreleased build adds a prompt (default: keep); see `docs/CLIENT.md` section 8.
 7. **Updating:** close StreamHub (tray icon, **Quit**), back up the data folder (section 12), download the new installer, check its hash the same way and run it over the old one. Whether your data is kept on update is **unverified** (no test on a real PC); there is no automatic update. Client-oriented version: [CLIENT.md](CLIENT.md) section 3.
 
 ## 4. First run
@@ -291,7 +291,7 @@ If the app misbehaves, tell the team the exact text on screen; a bug report addr
 
 ## 14. FAQ
 
-**Does it post my video to YouTube?** No, not in v0.4.1.
+**Does it post my video to YouTube?** No, not in v0.4.1. Uploader code exists unreleased, without a screen and unverified against real Google.
 
 **Will it stream for me?** No. OBS streams; StreamHub never touches video.
 

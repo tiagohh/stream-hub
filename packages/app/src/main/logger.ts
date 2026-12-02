@@ -1,13 +1,16 @@
 import { appendFile, rename, stat } from "node:fs/promises";
+import { redact } from "@streamhub/core/http";
+
+export { redact };
 
 const MAX_BYTES = 512_000;
 
-// Small append-only log in userData. Callers pass only error messages and stacks, never secrets or tokens.
+// Small append-only log in userData. Everything is redacted before it is written.
 export function createLogger(file: string, now: () => Date = () => new Date()) {
   let queue: Promise<unknown> = Promise.resolve();
   return (message: string, err?: unknown) => {
     const detail = err instanceof Error ? (err.stack ?? err.message) : err === undefined ? "" : String(err);
-    const line = `${now().toISOString()} ${message}${detail ? `\n${detail}` : ""}\n`;
+    const line = redact(`${now().toISOString()} ${message}${detail ? `\n${detail}` : ""}\n`);
     queue = queue
       .then(async () => {
         const size = await stat(file)

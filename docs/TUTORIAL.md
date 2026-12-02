@@ -23,7 +23,7 @@ Contents: [A. Install and first launch](#a-install-and-first-launch) · [B. Plan
 8. Open **Template** (left menu). Check **Title pattern**, **Topic**, **Description**, **Start**, **Duration**, **Days**, **Prep lead time**. Press **Save template**. Wait for the green "Template saved".
 9. Go back to **Tonight**. The countdown, title and time now follow your template. Editing the **Stream title** box there changes that one day only.
 10. Close the window with X. StreamHub keeps running in the tray (near the clock). Click the tray icon to reopen it.
-11. To remove the app: uninstall it from Windows. Your saved data stays (`deleteAppDataOnUninstall: false`).
+11. To remove the app: uninstall it from Windows. Your saved data stays (`deleteAppDataOnUninstall: false`). In the unreleased build the uninstaller asks whether to delete it (default No; see `docs/CLIENT.md` section 8).
 12. **To update later:** back up the data folder first (see [CLIENT.md](CLIENT.md) section 4), close StreamHub from the tray (**Quit**), download the new installer from the same releases page, check its hash as in step 3 and run it. Whether your data survives an update is **unverified**; there is no automatic update.
 13. **If something goes wrong:** the app writes problems to `streamhub.log` in its data folder. Double-click `StreamHub-SelfCheck.bat` (ask your developer for it; unverified on a real PC), then send the `StreamHub-selfcheck-*.txt` report. Do not send `secrets.json`, keys or tokens. Details: [CLIENT.md](CLIENT.md).
 

@@ -8,6 +8,17 @@ contextBridge.exposeInMainWorld("streamhub", {
   loadUploads: (): Promise<unknown | null> => ipcRenderer.invoke("uploads:load"),
   saveUploads: (value: unknown): Promise<void> => ipcRenderer.invoke("uploads:save", value),
   listJobs: (): Promise<unknown[]> => ipcRenderer.invoke("jobs:list"),
+  // The renderer supplies nothing: the main process builds the sign-in address and returns status only.
+  youtubeStatus: (): Promise<{ state: "connected" | "not_connected" | "unavailable"; connecting: boolean }> =>
+    ipcRenderer.invoke("youtube:status"),
+  youtubeConnect: (): Promise<{
+    state: "connected" | "not_connected" | "unavailable";
+    connecting: boolean;
+  }> => ipcRenderer.invoke("youtube:connect"),
+  youtubeDisconnect: (): Promise<{
+    state: "connected" | "not_connected" | "unavailable";
+    connecting: boolean;
+  }> => ipcRenderer.invoke("youtube:disconnect"),
   getStartup: (): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }> =>
     ipcRenderer.invoke("startup:get"),
   setStartup: (on: boolean): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }> =>

@@ -9,4 +9,6 @@ export * from "./adapters/kick";
 export * from "./adapters/x-manual";
 export * from "./adapters/rumble-manual";
 export * from "./uploads";
+export * from "./oauth";
+export * from "./youtube-upload";
 export * from "./scheduler";

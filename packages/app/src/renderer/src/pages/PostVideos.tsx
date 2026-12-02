@@ -6,7 +6,6 @@ import {
   checkPlatform,
   suggestCaption,
   type UploadPlatform,
-  type VideoFileInfo,
   type VideoPost,
 } from "@streamhub/core/uploads";
 import {
@@ -14,6 +13,7 @@ import {
   emptyPost,
   uploadsProblem,
   type SavedPlan,
+  type SavedVideo,
   type UploadsConfig,
 } from "../../../shared/uploads";
 import { ComingNext } from "../components";
@@ -37,7 +37,7 @@ const toIso = (local: string) => {
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 
 export default function PostVideos() {
-  const [file, setFile] = useState<VideoFileInfo | null>(null);
+  const [file, setFile] = useState<SavedVideo | null>(null);
   const [post, setPost] = useState<VideoPost>(emptyPost);
   const [when, setWhen] = useState("");
   const [tags, setTags] = useState("");
@@ -85,7 +85,7 @@ export default function PostVideos() {
     setError("");
     try {
       const v = await window.streamhub?.pickVideo();
-      if (v) setFile({ name: v.name, size: v.size });
+      if (v) setFile({ name: v.name, size: v.size, pickId: v.id });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not open that file");
     }

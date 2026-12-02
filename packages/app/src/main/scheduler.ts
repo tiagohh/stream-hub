@@ -8,6 +8,7 @@ import {
   type Job,
   type Runner,
 } from "@streamhub/core/scheduler";
+import type { UploadPlatform } from "@streamhub/core/uploads";
 import type { SavedPlan } from "../shared/uploads";
 import type { JobsFile } from "../shared/jobs";
 
@@ -22,6 +23,15 @@ export const notBuiltRunner: Runner = {
   publishNow: () => Promise.reject(new NeedsUserError(NOT_BUILT)),
 };
 const NOT_BUILT = "Platform login and the uploader are not built yet, so StreamHub could not send this post.";
+
+// Routes each job to its platform's runner; platforms without one keep the honest "not built" answer.
+export function routedRunner(runners: Partial<Record<UploadPlatform, Runner>>): Runner {
+  const pick = (job: Job) => runners[job.platform] ?? notBuiltRunner;
+  return {
+    uploadScheduled: (job) => pick(job).uploadScheduled(job),
+    publishNow: (job) => pick(job).publishNow(job),
+  };
+}
 
 export class JobScheduler {
   private jobs: Job[] = [];

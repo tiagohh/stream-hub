@@ -75,6 +75,16 @@ Run on a real Windows 11 PC before a release that the client will rely on, and w
 | 9   | Upgrade over the previous installed release with real data; uninstall data retention | The upgrade test only reads fixture files; the installer's real behaviour over an existing install needs a real PC |
 | 10  | Unplug the network in the middle of a post                                           | The fetch timeout and retry behaviour need a real network stack. Not built yet (nothing uploads), so planned       |
 
+### Added for the unreleased YouTube uploader and uninstall prompt (not run, unverified)
+
+| #   | Check                                                                                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | Uninstall, answer **No**, reinstall: settings, saved logins, plans and jobs are still there                                                         |
+| 12  | Uninstall, answer **Yes**: `%APPDATA%\StreamHub` is gone                                                                                            |
+| 13  | Silent uninstall with `/S`: data is kept                                                                                                            |
+| 14  | YouTube connect, then a test upload that is **private and scheduled** (`publishAt`); check in YouTube Studio. The connect button does not exist yet |
+| 15  | Point a plan at a video, then move or delete the file: the job becomes **Needs you** (code: `packages/app/src/main/videofile.ts`)                   |
+
 ## Planned, not built
 
 - A schema version in the data files and migrations (see `TODO.md`).

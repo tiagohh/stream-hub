@@ -11,7 +11,12 @@ export function isTrustedUrl(url: string, ctx: TrustContext): boolean {
   try {
     const u = new URL(url);
     const dev = ctx.packaged ? undefined : ctx.devUrl;
-    if (dev) return u.origin === new URL(dev).origin;
+    if (dev) {
+      const d = new URL(dev);
+      // The dev server must be on this PC: a remote origin set through the environment is never trusted.
+      const local = ["localhost", "127.0.0.1", "[::1]"].includes(d.hostname);
+      return d.protocol === "http:" && local && u.origin === d.origin;
+    }
     if (u.protocol !== "file:") return false;
     u.hash = "";
     u.search = "";

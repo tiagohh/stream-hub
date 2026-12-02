@@ -11,13 +11,13 @@ export interface SecretField {
 
 // Names double as the .env variable names (see .env.example); the allowlist is enforced in the main process.
 export const SECRET_FIELDS: readonly SecretField[] = [
-  { name: "GOOGLE_CLIENT_ID", label: "Google client ID", kind: "id", platform: "google", usedNow: false },
+  { name: "GOOGLE_CLIENT_ID", label: "Google client ID", kind: "id", platform: "google", usedNow: true },
   {
     name: "GOOGLE_CLIENT_SECRET",
     label: "Google client secret",
     kind: "secret",
     platform: "google",
-    usedNow: false,
+    usedNow: true,
   },
   { name: "TWITCH_CLIENT_ID", label: "Twitch client ID", kind: "id", platform: "twitch", usedNow: false },
   {
@@ -42,9 +42,32 @@ export const SECRET_FIELDS: readonly SecretField[] = [
 
 export const SECRET_NAMES: readonly string[] = SECRET_FIELDS.map((f) => f.name);
 
+// Separate namespace and file for OAuth tokens. These names are deliberately NOT in SECRET_FIELDS/SECRET_NAMES,
+// so the .env import, secrets:set/clear/copy and the Accounts screen can never read, write or show them.
+export const YOUTUBE_REFRESH_TOKEN = "YOUTUBE_REFRESH_TOKEN";
+export const YOUTUBE_SECRET_NAMES: readonly string[] = [YOUTUBE_REFRESH_TOKEN];
+
 export type SecretStatus = Record<string, boolean>;
 
 export const MAX_SECRET_LENGTH = 4096;
+
+// IPC input is untrusted: only a plain object of allowlisted names with string values gets through.
+export function parseSecretValues(v: unknown): Record<string, string> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) throw new Error("Invalid values");
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(v)) {
+    if (!SECRET_NAMES.includes(name)) throw new Error(`Unknown setting: ${name}`);
+    if (typeof value !== "string" || !value.trim() || value.length > MAX_SECRET_LENGTH)
+      throw new Error(`Invalid value for ${name}`);
+    out[name] = value;
+  }
+  return out;
+}
+
+export function secretNameArg(v: unknown): string {
+  if (typeof v !== "string" || !SECRET_NAMES.includes(v)) throw new Error("Unknown setting");
+  return v;
+}
 
 // Parses KEY=value lines. Only allowlisted names are returned; empty values and comments are skipped.
 export function parseEnv(text: string): Record<string, string> {

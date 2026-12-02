@@ -8,13 +8,27 @@ export interface Cipher {
   decrypt(data: Buffer): Promise<{ value: string; stale: boolean }>;
 }
 
-// Encrypted key/value file. Values leave this class only through get(), which only the main process calls.
+export type Lookup =
+  | { state: "value"; value: string }
+  | { state: "absent" }
+  // The OS key store could not decrypt right now (locked, not ready). The value may still exist: never treat as absent.
+  | { state: "unavailable" };
+
+export class SecretUnavailableError extends Error {
+  constructor() {
+    super("The secret store is temporarily unavailable. StreamHub will try again.");
+  }
+}
+
+// Encrypted key/value file. Values leave this class only through get()/lookup(), which only the main process calls.
+// `names` is the allowlist, so two stores (settings and OAuth tokens) can never read each other's entries.
 export class SecretStore {
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
     private file: string,
     private cipher: Cipher,
+    private names: readonly string[] = SECRET_NAMES,
   ) {}
 
   // A missing file is "no secrets yet". A file that exists but cannot be parsed is moved aside
@@ -54,16 +68,34 @@ export class SecretStore {
   }
 
   private check(name: string) {
-    if (!SECRET_NAMES.includes(name)) throw new Error(`Unknown setting: ${name}`);
+    if (!this.names.includes(name)) throw new Error(`Unknown setting: ${name}`);
+  }
+
+  // The file is JSON anyone could edit, so only strings count as stored values.
+  async lookup(name: string): Promise<Lookup> {
+    this.check(name);
+    const stored = (await this.readQueued())[name];
+    if (typeof stored !== "string") return { state: "absent" };
+    try {
+      if (!(await this.cipher.available())) return { state: "unavailable" };
+      const { value, stale } = await this.cipher.decrypt(Buffer.from(stored, "base64"));
+      if (typeof value !== "string") return { state: "unavailable" };
+      if (stale) {
+        // The OS key changed; store the value again under the new key.
+        const fresh = (await this.cipher.encrypt(value)).toString("base64");
+        await this.exclusive(async () => this.write({ ...(await this.read()), [name]: fresh }));
+      }
+      return { state: "value", value };
+    } catch {
+      return { state: "unavailable" };
+    }
   }
 
   // "Saved" means saved and readable on this PC; a value that cannot be decrypted counts as not saved.
   async status(): Promise<SecretStatus> {
     const data = await this.readQueued();
     const entries = await Promise.all(
-      SECRET_NAMES.map(
-        async (n) => [n, typeof data[n] === "string" && (await this.get(n)) !== null] as const,
-      ),
+      this.names.map(async (n) => [n, typeof data[n] === "string" && (await this.get(n)) !== null] as const),
     );
     return Object.fromEntries(entries);
   }
@@ -93,20 +125,22 @@ export class SecretStore {
     });
   }
 
+  // For callers that only show or copy a value. Callers that act on it must use lookup() to tell
+  // "not saved" from "temporarily unavailable".
   async get(name: string): Promise<string | null> {
-    this.check(name);
-    const stored = (await this.readQueued())[name];
-    if (typeof stored !== "string") return null;
-    try {
-      const { value, stale } = await this.cipher.decrypt(Buffer.from(stored, "base64"));
-      if (stale) {
-        // The OS key changed; store the value again under the new key.
-        const fresh = (await this.cipher.encrypt(value)).toString("base64");
-        await this.exclusive(async () => this.write({ ...(await this.read()), [name]: fresh }));
-      }
-      return value;
-    } catch {
-      return null;
-    }
+    const r = await this.lookup(name);
+    return r.state === "value" ? r.value : null;
   }
+}
+
+// The post-install self-check must never decrypt anything: with blocked=true every cipher call fails.
+export function guardCipher(cipher: Cipher, blocked: () => boolean): Cipher {
+  const stop = () => {
+    throw new Error("Secrets are not available in this mode");
+  };
+  return {
+    available: async () => (blocked() ? false : cipher.available()),
+    encrypt: async (p) => (blocked() ? stop() : cipher.encrypt(p)),
+    decrypt: async (d) => (blocked() ? stop() : cipher.decrypt(d)),
+  };
 }

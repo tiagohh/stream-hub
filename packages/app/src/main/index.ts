@@ -17,14 +17,24 @@ import {
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
-import { appendFile, copyFile, mkdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
+import { appendFile, copyFile, mkdir, readFile, realpath, stat, unlink, writeFile } from "node:fs/promises";
 import { release, version as osVersion } from "node:os";
-import { SecretStore } from "./secrets";
-import { parseEnv } from "../shared/secrets";
+import { SecretStore, guardCipher } from "./secrets";
+import { YOUTUBE_SECRET_NAMES, parseEnv, parseSecretValues, secretNameArg } from "../shared/secrets";
 import { configProblem } from "../shared/config";
-import { uploadsProblem } from "../shared/uploads";
+import {
+  bindProblem,
+  defaultVideoPaths,
+  prunePicks,
+  uploadsProblem,
+  videoPathsProblem,
+  type VideoPaths,
+} from "../shared/uploads";
 import { JsonStore } from "./jsonstore";
-import { JobScheduler, notBuiltRunner } from "./scheduler";
+import { JobScheduler, routedRunner } from "./scheduler";
+import { YouTubeAuth, createYouTubeRunner } from "./youtube";
+import { isAllowedExternal } from "./external";
+import { pathProblem } from "./videofile";
 import { createLogger } from "./logger";
 import { APP_ID } from "./appid";
 import { isTrustedUrl } from "./trust";
@@ -37,14 +47,24 @@ import type { UploadsConfig } from "../shared/uploads";
 
 const configPath = () => join(app.getPath("userData"), "config.json");
 
-const secrets = new SecretStore(join(app.getPath("userData"), "secrets.json"), {
-  available: () => safeStorage.isAsyncEncryptionAvailable(),
-  encrypt: (plain) => safeStorage.encryptStringAsync(plain),
-  decrypt: async (data) => {
-    const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(data);
-    return { value: result, stale: shouldReEncrypt };
+const secretCipher = guardCipher(
+  {
+    available: () => safeStorage.isAsyncEncryptionAvailable(),
+    encrypt: (plain) => safeStorage.encryptStringAsync(plain),
+    decrypt: async (data) => {
+      const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(data);
+      return { value: result, stale: shouldReEncrypt };
+    },
   },
-});
+  () => process.argv.includes("--selftest"),
+);
+const secrets = new SecretStore(join(app.getPath("userData"), "secrets.json"), secretCipher);
+// OAuth tokens live in their own file and namespace: the settings store, .env import and clipboard copy cannot reach them.
+const youtubeTokens = new SecretStore(
+  join(app.getPath("userData"), "youtube-secrets.json"),
+  secretCipher,
+  YOUTUBE_SECRET_NAMES,
+);
 
 // Packaged builds ship the icon next to the app (extraResources); in dev it sits in build/.
 const iconPath = () =>
@@ -89,7 +109,12 @@ function showWindow() {
 
 // Only our own window may call the IPC handlers (the packaged app is file://, dev is the Vite URL).
 function trusted(e: IpcMainInvokeEvent) {
-  if (!win || e.sender !== win.webContents || !isAppUrl(e.senderFrame?.url ?? "")) {
+  if (
+    !win ||
+    e.sender !== win.webContents ||
+    e.senderFrame !== e.sender.mainFrame ||
+    !isAppUrl(e.senderFrame?.url ?? "")
+  ) {
     throw new Error("Untrusted sender");
   }
 }
@@ -102,14 +127,6 @@ const isAppUrl = (url: string) =>
     devUrl: process.env.ELECTRON_RENDERER_URL,
     indexFileUrl: rendererIndex(),
   });
-
-function isHttps(url: string) {
-  try {
-    return new URL(url).protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -139,15 +156,15 @@ function createWindow() {
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isHttps(url)) shell.openExternal(url);
+    if (isAllowedExternal(url)) void shell.openExternal(url);
     return { action: "deny" };
   });
 
-  // The window must never leave the app; external pages open in the browser.
+  // The window must never leave the app; allowlisted pages open in the browser, anything else is dropped.
   const guard = (details: { url: string; preventDefault: () => void }) => {
     if (isAppUrl(details.url)) return;
     details.preventDefault();
-    if (isHttps(details.url)) shell.openExternal(details.url);
+    if (isAllowedExternal(details.url)) void shell.openExternal(details.url);
   };
   win.webContents.on("will-navigate", guard);
   win.webContents.on("will-redirect", guard);
@@ -201,11 +218,33 @@ function createTray() {
 const configStore = new JsonStore(configPath(), configProblem);
 const uploadsStore = new JsonStore(join(app.getPath("userData"), "uploads.json"), uploadsProblem);
 const jobsStore = new JsonStore(join(app.getPath("userData"), "jobs.json"), jobsProblem);
+// Remembered video paths, keyed by opaque pick id. Only the main process reads this file.
+const videoPathsStore = new JsonStore(join(app.getPath("userData"), "video-paths.json"), videoPathsProblem);
+const loadPaths = async () => ((await videoPathsStore.load()) as VideoPaths | null) ?? defaultVideoPaths();
+let pathsLock: Promise<unknown> = Promise.resolve();
+const updatePaths = (fn: (p: VideoPaths) => VideoPaths | Promise<VideoPaths>) => {
+  const run = pathsLock.then(async () => videoPathsStore.save(await fn(await loadPaths())));
+  pathsLock = run.catch(() => undefined);
+  return run;
+};
+const sessionPicks = new Set<string>();
+
+const youtubeDeps = {
+  settings: secrets,
+  tokens: youtubeTokens,
+  fetch: (...a: Parameters<typeof fetch>) => fetch(...a),
+  now: () => Date.now(),
+  loadPlans: async () => ((await uploadsStore.load()) as UploadsConfig | null)?.plans ?? [],
+  loadPaths,
+  // The URL is built in the main process (youtube.ts) and checked against the Google host allowlist there.
+  openExternal: (url: string) => shell.openExternal(url),
+};
+const youtubeAuth = new YouTubeAuth(youtubeDeps);
 
 let sleepBlock: number | null = null;
 const scheduler = new JobScheduler(
   jobsStore,
-  notBuiltRunner,
+  routedRunner({ youtube: createYouTubeRunner(youtubeDeps) }),
   () => new Date(),
   (job) =>
     notify(
@@ -254,10 +293,21 @@ ipcMain.handle("config:save", (e, config: unknown) => (trusted(e), configStore.s
 ipcMain.handle("uploads:load", (e) => (trusted(e), uploadsStore.load()));
 ipcMain.handle("uploads:save", async (e, value: unknown) => {
   trusted(e);
-  await uploadsStore.save(value);
-  await scheduler.sync((value as UploadsConfig).plans);
+  // Validate first, then bind each plan's video to a file this app really picked, then save and sync.
+  const problem = uploadsProblem(value);
+  if (problem) throw new Error(problem);
+  const cfg = value as UploadsConfig;
+  const bind = bindProblem(cfg.plans, await loadPaths());
+  if (bind) throw new Error(bind);
+  await uploadsStore.save(cfg);
+  await updatePaths((p) => prunePicks(p, cfg.plans, sessionPicks));
+  await scheduler.sync(cfg.plans);
 });
 ipcMain.handle("jobs:list", (e) => (trusted(e), scheduler.list()));
+
+ipcMain.handle("youtube:status", (e) => (trusted(e), youtubeAuth.status()));
+ipcMain.handle("youtube:connect", (e) => (trusted(e), youtubeAuth.connect()));
+ipcMain.handle("youtube:disconnect", (e) => (trusted(e), youtubeAuth.disconnect()));
 
 // Start with Windows, hidden in the tray, so scheduled posts survive a reboot once the user signs in.
 const startupState = () => {
@@ -275,8 +325,7 @@ ipcMain.handle("startup:set", (e, on: unknown) => {
   return startupState();
 });
 
-// The video path stays here; the renderer only gets an id, the name and the size.
-const pickedVideos = new Map<string, string>();
+// The video path stays here (video-paths.json); the renderer only gets an opaque id, the name and the size.
 ipcMain.handle("uploads:pick-video", async (e) => {
   trusted(e);
   const pick = await dialog.showOpenDialog(win ?? BrowserWindow.getAllWindows()[0], {
@@ -286,12 +335,19 @@ ipcMain.handle("uploads:pick-video", async (e) => {
   });
   if (pick.canceled || !pick.filePaths[0]) return null;
   const file = pick.filePaths[0];
-  const info = await stat(file);
+  const real = await realpath(file);
+  const bad = pathProblem(real);
+  if (bad) throw new Error(bad);
+  const info = await stat(real);
   if (!info.isFile()) throw new Error("That is not a file");
   const id = randomUUID();
-  pickedVideos.clear();
-  pickedVideos.set(id, file);
-  return { id, name: basename(file), size: info.size };
+  const name = basename(real);
+  sessionPicks.add(id);
+  await updatePaths((p) => ({
+    version: 1,
+    picks: { ...p.picks, [id]: { path: real, name, size: info.size, mtimeMs: info.mtimeMs } },
+  }));
+  return { id, name, size: info.size };
 });
 
 ipcMain.handle("storage:status", async (e) => {
@@ -304,10 +360,9 @@ ipcMain.handle("storage:status", async (e) => {
 ipcMain.handle("secrets:status", (e) => (trusted(e), secrets.status()));
 ipcMain.handle("secrets:set", (e, values: unknown) => {
   trusted(e);
-  if (typeof values !== "object" || values === null) throw new Error("Invalid values");
-  return secrets.setMany(values as Record<string, string>);
+  return secrets.setMany(parseSecretValues(values));
 });
-ipcMain.handle("secrets:clear", (e, name: unknown) => (trusted(e), secrets.clear(String(name))));
+ipcMain.handle("secrets:clear", (e, name: unknown) => (trusted(e), secrets.clear(secretNameArg(name))));
 
 // The renderer never receives a secret; the main process puts it on the clipboard and clears it after 30 s
 // (or when the app quits). Windows clipboard history (Win+V) may still keep a copy; Electron cannot opt out.
@@ -321,7 +376,7 @@ async function clearCopied() {
 }
 ipcMain.handle("secrets:copy", async (e, name: unknown) => {
   trusted(e);
-  const value = await secrets.get(String(name));
+  const value = await secrets.get(secretNameArg(name));
   if (!value) return false;
   await clearCopied();
   await clipboard.writeText(value);

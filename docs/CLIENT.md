@@ -79,8 +79,12 @@ Nothing is ever shown as Posted without a platform answer, and nothing is sent t
 ## 8. Uninstall and delete your data
 
 1. Windows **Settings > Apps > Installed apps > StreamHub > Uninstall** (exact menu wording unverified).
-2. Uninstalling keeps your data. To delete it by hand, close StreamHub, then delete the data folder from section 4.
-3. Deleting `secrets.json` removes saved keys. You would enter them again.
+2. **Unreleased build only** (`packages/app/build/installer.nsh`, not run on Windows): the uninstaller asks "Also delete my StreamHub data?". The default button is **No** (keep). **Yes** deletes the `StreamHub` folder in `%APPDATA%`. A silent uninstall (`/S`) keeps your data unless `--delete-app-data` is passed (electron-builder's own switch, present in the generated script; behaviour unverified). An update does not ask.
+3. Otherwise uninstalling keeps your data. To delete it by hand, close StreamHub, then delete the data folder from section 4.
+4. The start-with-Windows entry may remain after uninstall (**unverified**; the code does not remove it). Self-check reports saved on your Desktop are not removed; delete them yourself.
+5. Deleting `secrets.json` removes saved keys. You would enter them again.
+
+YouTube (unreleased code, no screen yet): the app reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the Accounts screen values. The YouTube login token is stored separately in `youtube-secrets.json`.
 
 ## 9. FAQ
 

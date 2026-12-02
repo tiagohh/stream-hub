@@ -65,3 +65,15 @@ UNVERIFIED: whether App Review (Advanced Access) is required for non-tester user
 | Description       | yes                        | yes                         | caption                        |
 | Tags              | yes                        | no field                    | hashtags in caption            |
 | Thumbnail         | `thumbnails.set`           | UNVERIFIED                  | `cover_url` or `thumb_offset`  |
+
+## Unverified items in the unreleased YouTube uploader (2026-12-02)
+
+Code: `packages/core/src/youtube-upload.ts`. None of this has run against real Google; the tests use a fake `fetch`.
+
+- `snippet.categoryId` is optional and only sent when set. Valid values per region: unverified.
+- `status.publishAt` is sent as `Date.toISOString()` (ISO 8601 UTC) with `privacyStatus: "private"`. Whether Google accepts this format exactly is unverified.
+- Streaming the file with a `Content-Length` header and `X-Upload-Content-Length`: unverified.
+- Shorts together with `publishAt`: unverified.
+- Resume after interruption: not implemented.
+- Whether disconnect needs a token revoke call at Google: unverified; not implemented.
+- Temp file permissions: unverified.

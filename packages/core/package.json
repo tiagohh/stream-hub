@@ -8,6 +8,10 @@
     ".": "./src/index.ts",
     "./template": "./src/template.ts",
     "./types": "./src/types.ts",
+    "./http": "./src/http.ts",
+    "./tokens": "./src/tokens.ts",
+    "./oauth": "./src/oauth.ts",
+    "./youtube-upload": "./src/youtube-upload.ts",
     "./uploads": "./src/uploads.ts",
     "./scheduler": "./src/scheduler.ts"
   },
