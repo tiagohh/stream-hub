@@ -132,3 +132,25 @@ Spec: `xdevplatform/xdk:latest-openapi.json` (version 2.159), plus `xdevplatform
 4. **TikTok redirect specifics** (wildcard port, `localhost` vs `127.0.0.1`) need the Login Kit Desktop page.
 5. **X doc-only facts are UNVERIFIED:** `tweet_video` size and duration caps, the `POST /2/tweets` text limit, tier and pricing, rate limits, and v1.1 status and deprecation. Read `docs.x.com` for the media upload, create-post, pricing and OAuth 2.0 pages.
 6. **X scheduling caveat.** The newer spec revision (2.175) describes `DELETE /2/media/library/{media_key}` as cancelling "Posts scheduled through the API that have not yet been published". That implies a scheduling feature exists in some form, yet I found no scheduling field on `POST /2/tweets`. I did not enumerate every path for non-"schedul"-named equivalents. Before concluding "NO" in production, inspect the full 2.175 spec for the media-library and create-post operations, and read the X docs for scheduled posts.
+
+## Docs check (GitHub-hosted sources only; official web docs unreachable from the cloud)
+
+### X: official spec `xdevplatform/xdk` `specs/openapi.json` (v2.175, commit b9005f2) - verified from the spec
+
+- `POST /2/tweets` needs scopes `tweet.read`, `users.read`, `tweet.write`. Video goes in `media.media_ids`.
+- Media upload v2: `POST /2/media/upload/initialize` (`media_category=tweet_video`, `media_type`, `total_bytes`), `.../{id}/append` (segment up to 8 MB; 4 MB in a JSON body), `.../{id}/finalize`, then `GET /2/media/upload` until `succeeded`. All need `media.write`. `offline.access` gives a refresh token.
+- Text limit: 280 characters unless the account has X Premium.
+- No scheduling field on `POST /2/tweets`, so StreamHub's own timer must call it at the due time.
+- UNVERIFIED: tiers, price, post caps, video size/duration limits, token lifetimes, PKCE requirement.
+
+### TikTok: the official `tiktok` GitHub org has no Content Posting API source
+
+Everything below comes from third-party code (Postiz `tiktok.provider.ts`, AiToEarn) and is UNVERIFIED.
+
+- Direct post `/v2/post/publish/video/init/`; inbox draft `/inbox/video/init/` (must be finished by the user within 24 h); `creator_info/query/`; `status/fetch/`.
+- Unaudited apps get `unaudited_client_can_only_post_to_private_accounts`.
+- `post_info` has no schedule field, so a StreamHub timer is the only supported way to post at a time.
+- NOT FOUND: audit rules (including for own-account tools), size/chunk rules, caption limit, token lifetimes, rate numbers.
+- The 2200 caption limit and 24 h token in earlier notes remain unverified.
+
+Next: run `scrapper/scrape.py tiktok-posting` and `x-posting` on a PC with open internet, then send the reports.

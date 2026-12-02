@@ -11,6 +11,8 @@ What it does not do: log in, use your browser cookies, bypass anything, or read 
 3. Read `out\rumble\report.md` and `out\instagram-dm-limit\report.md`. Raw HTML and text of every page are next to them. `out/` is not committed.
 4. Commit and push nothing from `out/`. Send the report text to the AI and it will update the docs with source URLs.
 
+Targets `tiktok-posting` and `x-posting` read TikTok's Content Posting docs and X's pricing, post and media-upload docs. The URLs are from memory of the docs layout and are unverified; those sites may render with JavaScript, in which case the report shows few or no hits and the AI must be told that, not assume the facts are absent.
+
 One target only: `scrape.py rumble`. List targets: `scrape.py --list`.
 
 ## Reading the report honestly

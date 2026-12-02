@@ -32,6 +32,61 @@
       "follow_hints": ["message", "direct", "dm", "chat"],
       "max_pages": 30,
       "max_depth": 2
+    },
+    {
+      "name": "tiktok-posting",
+      "start_urls": [
+        "https://developers.tiktok.com/doc/content-posting-api-get-started",
+        "https://developers.tiktok.com/doc/content-posting-api-reference-direct-post",
+        "https://developers.tiktok.com/doc/content-sharing-guidelines"
+      ],
+      "keywords": [
+        "audit",
+        "unaudited",
+        "SELF_ONLY",
+        "privacy_level",
+        "video.publish",
+        "video.upload",
+        "creator_info",
+        "rate limit",
+        "draft",
+        "schedule",
+        "caption",
+        "title",
+        "chunk",
+        "expires"
+      ],
+      "follow_hints": ["content-posting", "direct-post", "audit", "guideline", "sharing", "rate", "upload"],
+      "max_pages": 25,
+      "max_depth": 1
+    },
+    {
+      "name": "x-posting",
+      "start_urls": [
+        "https://docs.x.com/x-api/getting-started/pricing",
+        "https://docs.x.com/x-api/posts/creation-of-a-post",
+        "https://docs.x.com/x-api/media/quickstart/media-upload-chunked"
+      ],
+      "keywords": [
+        "pricing",
+        "free",
+        "basic",
+        "pro",
+        "per month",
+        "post cap",
+        "tweet.write",
+        "media.write",
+        "scheduled",
+        "video",
+        "duration",
+        "size",
+        "chunk",
+        "status",
+        "rate limit"
+      ],
+      "follow_hints": ["media", "post", "pricing", "rate", "oauth", "upload"],
+      "max_pages": 25,
+      "max_depth": 1
     }
   ]
 }
