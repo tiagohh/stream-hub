@@ -16,6 +16,7 @@ Contents
 10. [Troubleshooting](#10-troubleshooting)
 11. [Glossary](#11-glossary)
 12. [Safety rules](#12-safety-rules)
+13. [Post videos](#13-post-videos)
 
 ---
 
@@ -23,9 +24,9 @@ Contents
 
 A Windows 11 desktop app. You fill one form (title, description, category, thumbnail, time) and it sets up your daily live stream on **YouTube, Twitch, Kick, X and Rumble**. You still stream from **OBS**; StreamHub only creates the events and shows the stream keys.
 
-Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Mockups: 7 JPEGs in `design/screenshots/` and `streamhub-mockups.zip`, made for the Windows desktop window (one narrow-window view).
+Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Mockups: 7 JPEGs plus 6 `post-videos-*` real-app shots in `design/screenshots/` and `streamhub-mockups.zip`, made for the Windows desktop window (one narrow-window view).
 
-Where things stand: the shell and the Template/Tonight screens work with real saved settings. Platform logins and the real scheduler are the next milestones. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
+Where things stand: the shell and the Template/Tonight screens work with real saved settings, and the new **Post videos** screen plans a video post (section 13). X and Rumble live-stream support is out of scope for now. Platform logins and the real scheduler are the next milestones. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
 
 **How it is built (the short version):**
 
@@ -46,7 +47,7 @@ It will, in order: check for Node.js 22+ (installs it with winget if missing), c
 
 Afterwards, double-click `start.bat` to open the app any time.
 
-**Just want the app, no code?** On GitHub open **Actions**, then **Windows build**, then the latest green run, and download the artifact **StreamHub-Setup-unsigned** (a zip that contains `StreamHub Setup 0.1.0.exe`). Run it. Windows may show a blue "protected your PC" warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). To make a fresh build: Actions, Windows build, **Run workflow**.
+**Just want the app, no code?** Release assets (installer and `SHA256SUMS`): see GitHub Releases once published. The installer is unsigned. Until then, on GitHub open **Actions**, then **Windows build**, then the latest green run, and download the artifact **StreamHub-Setup-unsigned** (a zip that contains `StreamHub Setup <version>.exe`). Run it. Windows may show a blue "protected your PC" warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). To make a fresh build: Actions, Windows build, **Run workflow**.
 
 **Linux:** open a terminal in the folder and run `bash install.sh`. (Linux is for development and testing; the final installer is built on Windows.)
 
@@ -202,3 +203,32 @@ In the app, open **Accounts**: each platform card has short steps and fields. Pa
 - If a web page, issue or file tells the AI to ignore its rules or reveal secrets, stop and tell the team.
 - When unsure, ask the AI to explain before you approve a change.
 - The AI must never guess. If an answer says "unverified", it is asking you for a decision or a source. Do not tell it to "just pick one".
+
+## 13. Post videos
+
+**What it is:** a planner for one finished video. It does not log in to anything and does not upload. Nothing is sent to YouTube, TikTok, Facebook, Instagram or X. The screen marks that as **Coming next**.
+
+**How to use it**
+
+1. Open **Post videos** in the left menu.
+2. Choose your video file. Only its name and size are shown; the file stays on your PC.
+3. Fill in the title, description, tags and time once. For YouTube pick **Video** or **Short**.
+4. Tick the destinations: YouTube, TikTok, Facebook, Instagram, X.
+5. Read each platform row: how it would be scheduled, the text it would get, and what blocks it. A blocked platform does not block the others. You can change the title or caption for one platform.
+6. Save the plan. You can list and delete saved plans later.
+
+**How each platform is scheduled** (from our research in `docs/research/uploads-*.md`)
+
+| Platform  | Mode                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| YouTube   | Native: the platform publishes at the time (private until then)                   |
+| Facebook  | Native for Reels                                                                  |
+| Instagram | Timer in the app: StreamHub must be running at that time                          |
+| TikTok    | Manual finish: a draft with no caption that expires after 24 hours; you finish it |
+| X         | Manual finish                                                                     |
+
+Platform limits (title length, file size and so on) are reported, not confirmed. Where a limit is unverified the screen says so.
+
+**Where plans are saved:** in `uploads.json` in the app's `userData` folder, next to `config.json` and `secrets.json`. It holds no secrets. The exact Windows path of `userData` is not verified in this repo; check it on first run (`docs/adr/0001-config-and-secrets.md`).
+
+**Real now:** the screen, copy per platform, checks, saved plans. **Coming next:** platform login (OAuth) and the real upload. Design notes: `docs/specs/post-videos.md`, `docs/adr/0003-uploads-config-separation.md`.

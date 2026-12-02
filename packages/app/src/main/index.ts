@@ -11,12 +11,14 @@ import {
   safeStorage,
   shell,
 } from "electron";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { readFile, rename, stat, writeFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { SecretStore } from "./secrets";
 import { parseEnv } from "../shared/secrets";
 import { configProblem } from "../shared/config";
+import { uploadsProblem } from "../shared/uploads";
+import { JsonStore } from "./jsonstore";
 
 const configPath = () => join(app.getPath("userData"), "config.json");
 
@@ -140,41 +142,31 @@ function createTray() {
   tray.on("click", showWindow);
 }
 
-const quarantine = (file: string) => rename(file, `${file}.corrupt-${Date.now()}`).catch(() => undefined);
+const configStore = new JsonStore(configPath(), configProblem);
+const uploadsStore = new JsonStore(join(app.getPath("userData"), "uploads.json"), uploadsProblem);
 
-ipcMain.handle("config:load", async (e) => {
-  trusted(e);
-  let text: string;
-  try {
-    text = await readFile(configPath(), "utf8");
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw err;
-  }
-  try {
-    const config = JSON.parse(text);
-    if (!configProblem(config)) return config;
-  } catch {
-    // unreadable: keep a copy, start from defaults
-  }
-  await quarantine(configPath());
-  return null;
-});
+ipcMain.handle("config:load", (e) => (trusted(e), configStore.load()));
+ipcMain.handle("config:save", (e, config: unknown) => (trusted(e), configStore.save(config)));
+ipcMain.handle("uploads:load", (e) => (trusted(e), uploadsStore.load()));
+ipcMain.handle("uploads:save", (e, value: unknown) => (trusted(e), uploadsStore.save(value)));
 
-let saveQueue: Promise<unknown> = Promise.resolve();
-ipcMain.handle("config:save", (e, config: unknown) => {
+// The video path stays here; the renderer only gets an id, the name and the size.
+const pickedVideos = new Map<string, string>();
+ipcMain.handle("uploads:pick-video", async (e) => {
   trusted(e);
-  const problem = configProblem(config);
-  if (problem) throw new Error(problem);
-  const json = JSON.stringify(config, null, 2);
-  if (Buffer.byteLength(json) > 1_000_000) throw new Error("Config too large");
-  const run = saveQueue.then(async () => {
-    const tmp = `${configPath()}.${randomUUID()}.tmp`;
-    await writeFile(tmp, json);
-    await rename(tmp, configPath());
+  const pick = await dialog.showOpenDialog(win ?? BrowserWindow.getAllWindows()[0], {
+    title: "Choose your edited video",
+    properties: ["openFile"],
+    filters: [{ name: "Video", extensions: ["mp4", "mov", "m4v", "webm", "mkv", "avi"] }],
   });
-  saveQueue = run.catch(() => undefined);
-  return run;
+  if (pick.canceled || !pick.filePaths[0]) return null;
+  const file = pick.filePaths[0];
+  const info = await stat(file);
+  if (!info.isFile()) throw new Error("That is not a file");
+  const id = randomUUID();
+  pickedVideos.clear();
+  pickedVideos.set(id, file);
+  return { id, name: basename(file), size: info.size };
 });
 
 ipcMain.handle("storage:status", async (e) => {

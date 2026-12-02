@@ -8,7 +8,7 @@ Fixed in this pass: second app instance created a window and registered a handle
 
 ### High (before the first real login)
 
-1. **Validate config at the IPC boundary.** `config:save` and `config:load` in `packages/app/src/main/index.ts` accept any object. Add a zod schema in `packages/app/src/shared`, use `safeParse` in both handlers, fall back to defaults, and check the sender frame.
+1. **(Done in the 0.3.0 robustness pass: `configProblem` in `packages/app/src/shared/config.ts`, `trusted()` sender check; the original text follows.) Validate config at the IPC boundary.** `config:save` and `config:load` in `packages/app/src/main/index.ts` accept any object. Add a zod schema in `packages/app/src/shared`, use `safeParse` in both handlers, fall back to defaults, and check the sender frame.
 2. **Scheduler and sleep/wake.** Nothing uses `powerMonitor` yet. On `resume`, re-check overdue prep jobs; use `powerSaveBlocker` around the prep window. This is milestone M1.
 3. **Token storage.** `EnvFileTokenStore` writes plaintext and is for development only. Add a `SafeStorageTokenStore` in the main process (encrypt, store in `userData`). Tokens must not live in `.env` in production.
 4. **OAuth loopback + PKCE** (`core/oauth.ts`): S256 challenge, random `state`, one-shot server on `127.0.0.1`, timeout. Never ship client secrets in the app.
@@ -17,7 +17,7 @@ Fixed in this pass: second app instance created a window and registered a handle
 ### Medium
 
 6. Parse API responses with small zod schemas instead of `JSON.parse` casts (`http.ts`, adapters).
-7. Tighten the CSP in `index.html`: add `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`; drop `style-src 'unsafe-inline'` once inline styles are gone.
+7. **(Mostly done: `index.html` now has `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `frame-src 'none'`; `style-src 'unsafe-inline'` remains.)** Tighten the CSP in `index.html`: add `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`; drop `style-src 'unsafe-inline'` once inline styles are gone.
 8. Accessibility: command palette needs `role="dialog"`, focus trap and keyboard-operable rows; labels need `htmlFor`; errors need `aria-invalid` and text; toast needs `aria-live`.
 9. Packaging (M6): electron-builder NSIS config, `.ico`, `appId`, `app.setAppUserModelId`, visible tray icon (the tray image is currently empty), Windows CI build.
 10. Test gaps in core: 401 retry in `authedFetch`, `refreshingTokens` failure paths, adapter error paths, DST edges in `zonedToUtc`, `runPlan` per-adapter timeout.
@@ -26,7 +26,7 @@ Fixed in this pass: second app instance created a window and registered a handle
 ### Low
 
 12. Split the 637 kB renderer bundle with `React.lazy` per page.
-13. Calendar, Accounts and Activity show mockup data. Label or hide them until M4.
+13. Calendar and Activity (and the status parts of Tonight) show sample data under a Coming-next banner; Accounts is now a real screen.
 14. ESLint: add `no-restricted-imports` so the renderer cannot import the `@streamhub/core` root (Node-only code); consider `tseslint.configs.strict`.
 15. Handle Windows shutdown: `before-quit` is not emitted there (Electron `app.md`); use the BrowserWindow `session-end` event (`browser-window.md`).
 16. Tray icon: `nativeImage.createEmpty()` is not usable on Windows (Electron source `native_image.cc`, `notify_icon.cc`). Needs a real icon asset; the format and the on-screen result on Windows 11 are unverified.
@@ -35,6 +35,6 @@ Fixed in this pass: second app instance created a window and registered a handle
 
 ## Docs notes
 
-- Secrets: developer app IDs, secrets and stream keys are stored encrypted (DPAPI via `safeStorage`, async API) in `secrets.json` in the app data folder; see `docs/adr/0001-config-and-secrets.md`. Login tokens are not stored yet.
+- Secrets: developer app IDs, secrets and stream keys are stored encrypted (DPAPI via `safeStorage`, async API) in `secrets.json` in the app data folder; see `docs/adr/0001-config-and-secrets.md`. Login tokens are not stored yet. Video plans go to a separate non-secret `uploads.json` (`docs/adr/0003-uploads-config-separation.md`); the 0.3.0 Post videos screen is a planner only.
 - `streamhub-mockups.zip` at the repo root is hand-off material for the designer and contractor (`v1-simple.md` was deleted by the owner on GitHub).
 - The reviewer's line numbers were not all reliable; each fixed item was verified in code first.

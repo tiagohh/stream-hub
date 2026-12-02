@@ -5,6 +5,10 @@ contextBridge.exposeInMainWorld("streamhub", {
     ipcRenderer.invoke("storage:status"),
   loadConfig: (): Promise<unknown | null> => ipcRenderer.invoke("config:load"),
   saveConfig: (config: unknown): Promise<void> => ipcRenderer.invoke("config:save", config),
+  loadUploads: (): Promise<unknown | null> => ipcRenderer.invoke("uploads:load"),
+  saveUploads: (value: unknown): Promise<void> => ipcRenderer.invoke("uploads:save", value),
+  pickVideo: (): Promise<{ id: string; name: string; size: number } | null> =>
+    ipcRenderer.invoke("uploads:pick-video"),
   secretsStatus: (): Promise<Record<string, boolean>> => ipcRenderer.invoke("secrets:status"),
   secretsSet: (values: Record<string, string>): Promise<void> => ipcRenderer.invoke("secrets:set", values),
   secretsClear: (name: string): Promise<void> => ipcRenderer.invoke("secrets:clear", name),

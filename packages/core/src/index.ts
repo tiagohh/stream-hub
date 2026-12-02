@@ -8,3 +8,4 @@ export * from "./adapters/twitch";
 export * from "./adapters/kick";
 export * from "./adapters/x-manual";
 export * from "./adapters/rumble-manual";
+export * from "./uploads";

@@ -11,6 +11,7 @@ For the next AI (or human) picking up StreamHub. Goal: take the project from its
 | Agents       | Role personas you pick in the chat (a `.agent.md` per role)         | `.github/agents/`                              |
 | Pipeline     | The stage order and gates                                           | `.github/skills/streamhub-pipeline/SKILL.md`   |
 | Status       | Where we are, what is next                                          | `docs/STATUS.md`                               |
+| Evidence     | Specs, decisions and sourced platform research                      | `docs/specs/`, `docs/adr/`, `docs/research/`   |
 
 Imported skills and agents (67: 46 skills and 21 agents) came from open-source repos listed in `THIRD_PARTY_SKILLS.md`. They are starting points, and some parts do not fit this project (pnpm, Zod 3 syntax, missing sibling skills); read `docs/SKILL_NOTES.md` first. Edit them freely, and add `streamhub-` skills for anything project specific.
 
@@ -58,7 +59,7 @@ The user commits from their PC (VS Code); an AI may also work in a cloud or CLI 
 ## First-run checklist for a fresh AI
 
 1. Pull, `npm ci`, `npm run check`. Everything should be green.
-2. Read `docs/STATUS.md`, `README.md`, `design/README.md`.
+2. Read `docs/STATUS.md`, `README.md`, `design/README.md`. For the Post videos screen also read `docs/specs/post-videos.md`, `docs/adr/0003-uploads-config-separation.md` and `docs/research/uploads-*.md` (it plans only; `uploads.json` holds the plans).
 3. Confirm the next milestone with the user, then run the pipeline for it.
 4. Create GitHub issues for the milestone tasks if the user wants tracking there.
 5. Add branch protection and require the CI check on `main` (needs repo admin; ask the user).

@@ -64,3 +64,31 @@ jobs:
           path: packages/app/release/*Setup*.exe
           if-no-files-found: error
           retention-days: 14
+
+  # Only for v* tags: publishes the installer and its SHA-256 as a GitHub Release.
+  release:
+    needs: windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download installer artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ github.run_id }}" --repo "${{ github.repository }}" -n StreamHub-Setup-unsigned
+      - name: Checksums
+        run: |
+          ls -la
+          sha256sum *Setup*.exe | tee SHA256SUMS
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" ./*Setup*.exe SHA256SUMS \
+            --repo "${{ github.repository }}" \
+            --title "StreamHub ${{ github.ref_name }}" \
+            --notes "Unsigned Windows installer. Windows SmartScreen may warn because the installer is not code-signed. Verify the file against SHA256SUMS. See README.md and docs/STATUS.md for what is real and what is marked Coming next." \
+            --prerelease

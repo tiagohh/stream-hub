@@ -7,6 +7,9 @@ declare global {
       loadConfig(): Promise<unknown | null>;
       saveConfig(config: unknown): Promise<void>;
       storageStatus(): Promise<{ available: boolean; weak: boolean; backend: string }>;
+      loadUploads(): Promise<unknown | null>;
+      saveUploads(value: unknown): Promise<void>;
+      pickVideo(): Promise<{ id: string; name: string; size: number } | null>;
       secretsStatus(): Promise<Record<string, boolean>>;
       secretsSet(values: Record<string, string>): Promise<void>;
       secretsClear(name: string): Promise<void>;

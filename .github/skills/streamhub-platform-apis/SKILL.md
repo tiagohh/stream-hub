@@ -35,6 +35,7 @@ Facts come from the project research (Dec 2026). Items marked UNVERIFIED must be
 - No scheduling endpoint, no description or thumbnail writes. The app must be running at prep time, so the scheduler and tray behaviour matter.
 - The `streamkey:read` scope exists but the endpoint is UNVERIFIED; the key is entered by the user for now.
 - Refresh tokens rotate; always persist the new one.
+- OAuth endpoints (stated by the PM for 0.3.0; only the token URL is in this repo, `packages/core/test/core.test.ts`; the rest is unverified here: re-read KickDevDocs): authorize `https://id.kick.com/oauth/authorize`, token `https://id.kick.com/oauth/token`, PKCE S256 required, `state` required, `client_secret` listed as required (see `docs/STATUS.md` risks; `packages/core/src/tokens.ts` sends it when configured).
 - No maintained official SDK; use plain `fetch`.
 
 ## X
@@ -51,6 +52,18 @@ Full evidence table: `docs/RUMBLE.md`. Official Rumble pages could not be opened
 - No create or schedule endpoint was found. The adapter is `RumbleManualAdapter` (`packages/core/src/adapters/rumble-manual.ts`): clipboard text plus the user's pasted server URL and key.
 - Unverified: the ingest protocol (RTMP is assumed by nobody in our sources), how scheduling works in the Rumble UI, thumbnail/description support, terms of service on automation. Ask the user for the Rumble pages before changing any of this.
 - Do not automate the Rumble website; a third party reports the terms prohibit it without written permission (unverified).
+
+## Video upload (Post videos, planner in 0.3.0; no upload code yet)
+
+Source reports: `docs/research/uploads-youtube-facebook-instagram.md`, `docs/research/uploads-tiktok-x.md`. Official Google, Meta, TikTok and X pages were unreachable when researched, so UNVERIFIED items must be read live before building. In code, limits are data with a `verified` flag (`packages/core/src/uploads.ts`, `CAPABILITIES`); unverified limits warn, never block. Decision record: `docs/adr/0003-uploads-config-separation.md`; spec: `docs/specs/post-videos.md`.
+
+| Platform  | Schedule mode                            | Verified (source in the research file)                                                                                                    | UNVERIFIED                                                                                                          |
+| --------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| YouTube   | Native                                   | `videos.insert` resumable; `publishAt` only if private; `thumbnails.set` jpeg/png max 50 MB; no Shorts flag in the API                    | Title 100, description 5000 bytes, tags 500; insert quota; Short rules (3 min); `publishAt` on a Short; private lock |
+| Facebook  | Native for Reels                         | Reels: `video_reels` start, `rupload` upload, finish; `video_state=SCHEDULED` plus `scheduled_publish_time` (sample enforces 600 s ahead) | Limits, Reels specs, App Review, rate limits, regular video `published=false` rules                                 |
+| Instagram | App timer (no native scheduling)         | `/media` (`REELS`, `video_url`) then `/media_publish`; resumable local upload only for Facebook Login for Business apps                   | App Review need; 15 min and 300 MB limits current; daily limit (mirror says 50 and 100): read `content_publishing_limit` |
+| TikTok    | Manual finish (inbox draft, 24 h expiry) | No scheduling field in any payload read; Direct Post needs audit; inbox draft has no caption, 5 pending per 24 h                          | Everything official; wildcard loopback ports; own-account tools rejected by audit (secondary source)               |
+| X         | Manual finish                            | `POST /2/tweets` has no schedule field; v2 media upload `initialize`, `append`, `finalize`; scopes `media.write tweet.write users.read`   | Video size and duration, text limit, tier and pricing, rate limits, media_id expiry                                 |
 
 ## Testing rules
 

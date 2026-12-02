@@ -57,11 +57,11 @@ UNVERIFIED: whether App Review (Advanced Access) is required for non-tester user
 
 ## Summary for design
 
-| | YouTube | Facebook | Instagram |
-| --- | --- | --- | --- |
-| Native scheduling | Yes (`publishAt`, private) | Yes for Reels (`SCHEDULED`) | No (app timer) |
-| Local file upload | Resumable | `rupload` | `rupload`, Facebook Login only |
-| Title | yes | yes | no (caption) |
-| Description | yes | yes | caption |
-| Tags | yes | no field | hashtags in caption |
-| Thumbnail | `thumbnails.set` | UNVERIFIED | `cover_url` or `thumb_offset` |
+|                   | YouTube                    | Facebook                    | Instagram                      |
+| ----------------- | -------------------------- | --------------------------- | ------------------------------ |
+| Native scheduling | Yes (`publishAt`, private) | Yes for Reels (`SCHEDULED`) | No (app timer)                 |
+| Local file upload | Resumable                  | `rupload`                   | `rupload`, Facebook Login only |
+| Title             | yes                        | yes                         | no (caption)                   |
+| Description       | yes                        | yes                         | caption                        |
+| Tags              | yes                        | no field                    | hashtags in caption            |
+| Thumbnail         | `thumbnails.set`           | UNVERIFIED                  | `cover_url` or `thumb_offset`  |

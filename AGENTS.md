@@ -27,6 +27,8 @@ Windows 11 desktop app (Electron + React + TypeScript) that schedules one daily 
 - `packages/core`: platform logic, no UI, no Electron. Subpath exports (`@streamhub/core/template`, `/types`) are safe to import from the renderer; the root export pulls Node-only code.
 - `packages/app/src/main`, `src/preload`: Electron main process and the IPC bridge.
 - `packages/app/src/renderer`: React UI. It talks to the main process only through `window.streamhub`.
+- `packages/app/src/renderer/src/pages/PostVideos.tsx`: the Post videos planner (no login or upload yet). Plans are stored in `uploads.json` in `userData`, separate from `config.json` (`docs/adr/0003-uploads-config-separation.md`); shared mapping and limits live in `packages/core/src/uploads.ts`.
+- `docs/research/`: sourced platform research (upload APIs); `docs/specs/`: slice specs; `docs/adr/`: decisions.
 - `design/`: HTML mockups and design system. `.github/skills`, `.github/agents`: role skills and agents.
 
 ## Rules

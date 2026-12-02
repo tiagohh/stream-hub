@@ -4,6 +4,7 @@ import Calendar from "./pages/Calendar";
 import Composer from "./pages/Composer";
 import Accounts from "./pages/Accounts";
 import Activity from "./pages/Activity";
+import PostVideos from "./pages/PostVideos";
 
 const icons: Record<string, string> = {
   tonight:
@@ -12,6 +13,7 @@ const icons: Record<string, string> = {
   composer: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
   accounts:
     '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+  videos: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',
   activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
 };
 
@@ -19,6 +21,7 @@ const pages = {
   tonight: { label: "Tonight", key: "t", C: Tonight },
   calendar: { label: "Calendar", key: "c", C: Calendar },
   composer: { label: "Template", key: "e", C: Composer },
+  videos: { label: "Post videos", key: "v", C: PostVideos },
   accounts: { label: "Accounts", key: "a", C: Accounts },
   activity: { label: "Activity", key: "l", C: Activity },
 } as const;

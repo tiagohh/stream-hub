@@ -11,6 +11,7 @@ Open `tonight.html` in any browser (no build, no network). Use **Ctrl+K** for th
 | `accounts.html` | Connect flow, capability previews, X manual vs API, Rumble manual |
 | `activity.html` | Event log with what / why / fix and recovery actions |
 | `screenshots/` | JPEG exports of every screen (desktop, narrow, palette). `08` and `09` are shots of the real first-build app (Accounts setup with Coming-next markers, Tonight with the preview banner), not mockups |
+| `screenshots/post-videos-*.jpg` | Six shots of the real 0.3.0 app: Post videos empty, filled, caption override, preflight warnings, saved plan, narrow window. Real-app screenshots, not HTML mockups; the screen plans only and sends nothing |
 
 ## Design decisions (from 2026 research)
 - **Dark-first** with semantic tokens (`assets/app.css` `:root`), elevation via surface steps rather than shadows.
