@@ -4,3 +4,6 @@ node_modules/
 design/
 package-lock.json
 streamhub-mockups.zip
+.github/skills/
+.github/agents/
+third_party/

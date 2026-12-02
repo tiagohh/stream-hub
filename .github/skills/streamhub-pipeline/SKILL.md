@@ -1,0 +1,74 @@
+---
+name: streamhub-pipeline
+description: The mandatory development pipeline for StreamHub, from intake to delivery. Use at the start of any session, when planning or starting a feature, or when unsure what to do next. Defines the stages, which role skills and agents to use at each stage, and the exit gate for each.
+---
+
+# StreamHub development pipeline
+
+Every piece of work goes through these stages in order. Do not skip a gate. Work in small vertical slices (one feature end to end), not by layer.
+
+Roles are played by the skills and agents in `.github/skills` and `.github/agents`. The role map is in `docs/ai/ORCHESTRATION.md`.
+
+## 0. Intake and sync (always first)
+
+- `git pull --ff-only` (the user also commits from their own PC; never assume the local copy is current).
+- Read `docs/STATUS.md` (current milestone, open decisions, what changed last) and `AGENTS.md`.
+- Run `npm run check`. If it is red, fix that before anything else.
+- Gate: you can state the current milestone and the next slice in one sentence.
+
+## 1. Discover (product manager)
+
+- Skills: `create-prd`, `user-stories`, `prioritization-frameworks`; agent `se-product-manager-advisor`.
+- Output: a short spec for the slice in `docs/specs/<slice>.md` with user stories and acceptance criteria that can be tested.
+- Gate: acceptance criteria are written, and open questions for the user are listed (ask them with the question tool, one at a time).
+
+## 2. Plan (project manager)
+
+- Skills: `breakdown-plan`, `writing-plans`, `sprint-plan`, `pre-mortem`, `senior-pm`.
+- Output: a task list with dependencies and a risk list (platform approvals, OAuth verification, signing certificate lead times).
+- Gate: tasks are small (under about half a day each) and each names its test.
+
+## 3. Design (architect, UX, security)
+
+- Skills and agents: `se-system-architecture-reviewer`, `adr-generator` / `create-architectural-decision-record`, `se-ux-ui-designer`, `frontend-design`, `threat-model-analyst`.
+- Record any decision that is hard to reverse as an ADR in `docs/adr/`.
+- Anything that touches tokens, OAuth, IPC or the main process needs a short threat model first.
+- Gate: design and ADRs agreed; UI work matches `design/` or the change to `design/` is made first.
+
+## 4. Build (developers, test first)
+
+- Skills and agents: `test-driven-development`, `tdd-red` / `tdd-green` / `tdd-refactor`, `electron-dev`, `typescript-magician`, `node`, `vercel-react-best-practices`, `frontend-ui-engineering`, `accessibility-engineering`, `streamhub-platform-apis`.
+- Write the failing test first, then the code, then refactor. Use `subagent-driven-development` or `dispatching-parallel-agents` for independent tasks.
+- Branch per slice: `feat/<slice>`. Conventional Commits (`conventional-commit`).
+- Gate: tests for the slice pass and `npm run check` is green.
+
+## 5. Review (reviewer, security, accessibility)
+
+- Skills and agents: `code-review-and-quality`, `requesting-code-review`, `receiving-code-review`, `se-security-reviewer`, `security-review`, `secret-scanning`, `accessibility`, `performance-optimization`.
+- Gate: no unresolved high or medium findings. Record anything deferred in `docs/STATUS.md`.
+
+## 6. Verify (QA)
+
+- Skills and agents: `verification-before-completion`, `playwright-tester`, `playwright-generate-test`, `systematic-debugging` when something fails.
+- Run `npm run check` and `npm run build`. Do not claim "done" from memory; show the command output.
+- Run the app on Windows 11 for UI and tray behaviour when the slice touches them.
+- Gate: acceptance criteria from stage 1 are each demonstrated by a passing test or a recorded manual check.
+
+## 7. Integrate and release (DevOps)
+
+- Skills and agents: `github-actions-expert`, `github-actions-hardening`, `ci-cd-and-automation`, `shipping-and-launch`, `github-release`, `electron-builder`, `electron-release`, `streamhub-windows-release`.
+- Open a PR into `main`, wait for CI, merge. Releases are tagged `vX.Y.Z` with a changelog.
+- Gate: CI green on the PR; for a release, the signed installer installs cleanly on a clean Windows 11 machine.
+
+## 8. Document and hand off (technical writer)
+
+- Skills and agents: `se-technical-writer`, `documentation-writer`, `git-workflow-and-versioning`.
+- Update `docs/STATUS.md` (what was done, what is next, open decisions), the README if commands or behaviour changed, and push.
+- Gate: someone with no memory of this session could continue from `docs/STATUS.md` alone.
+
+## Rules that apply at every stage
+
+- Never commit secrets or `.env`. Tokens live in the OS store (`safeStorage`).
+- Do not push to `main` directly once CI exists; use a PR. Never force-push.
+- Ask the user instead of guessing on product decisions, third-party account steps, or anything that costs money.
+- Third-party skills are starting points. When one does not fit, edit it in place (it is ours now) and keep `THIRD_PARTY_SKILLS.md` accurate.

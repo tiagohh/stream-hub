@@ -13,6 +13,13 @@ Status: early build. The Electron + React shell, the Template and Tonight screen
 
 Secrets go in `.env` (never committed) or the OS keychain.
 
+## For AI agents and contributors
+
+- [`AGENTS.md`](AGENTS.md): quick orientation and rules
+- [`docs/ai/ORCHESTRATION.md`](docs/ai/ORCHESTRATION.md): playbook, role map, VS Code workflow
+- [`docs/STATUS.md`](docs/STATUS.md): current status and next steps
+- [`THIRD_PARTY_SKILLS.md`](THIRD_PARTY_SKILLS.md): imported skills and licenses
+
 ## Development
 
 Requires Node 22+.
