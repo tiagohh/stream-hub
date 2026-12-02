@@ -1,0 +1,37 @@
+{
+  "targets": [
+    {
+      "name": "rumble",
+      "start_urls": [
+        "https://rumble.support/en/help/how-to-use-rumble-s-live-stream-api",
+        "https://rumble.support/",
+        "https://rumble.com/s/terms"
+      ],
+      "keywords": [
+        "schedule",
+        "scheduled",
+        "rtmp",
+        "stream key",
+        "server url",
+        "ingest",
+        "livestream-api",
+        "api key",
+        "thumbnail",
+        "category",
+        "automated",
+        "written permission"
+      ],
+      "follow_hints": ["live", "stream", "api", "schedul", "obs", "encoder", "terms"],
+      "max_pages": 40,
+      "max_depth": 2
+    },
+    {
+      "name": "instagram-dm-limit",
+      "start_urls": ["https://help.instagram.com/"],
+      "keywords": ["character", "characters", "limit"],
+      "follow_hints": ["message", "direct", "dm", "chat"],
+      "max_pages": 30,
+      "max_depth": 2
+    }
+  ]
+}
