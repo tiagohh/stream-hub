@@ -17,6 +17,7 @@ import {
   type UploadsConfig,
 } from "../../../shared/uploads";
 import { ComingNext } from "../components";
+import { useYouTube } from "../lib/youtube";
 import ScheduleStatus from "./ScheduleStatus";
 
 const MODE_LABEL = {
@@ -36,7 +37,7 @@ const toIso = (local: string) => {
 };
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 
-export default function PostVideos() {
+export default function PostVideos({ onOpenAccounts }: { onOpenAccounts?: () => void } = {}) {
   const [file, setFile] = useState<SavedVideo | null>(null);
   const [post, setPost] = useState<VideoPost>(emptyPost);
   const [when, setWhen] = useState("");
@@ -44,6 +45,7 @@ export default function PostVideos() {
   const [plans, setPlans] = useState<SavedPlan[]>([]);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
+  const yt = useYouTube();
 
   useEffect(() => {
     window.streamhub?.loadUploads().then((stored) => {
@@ -146,6 +148,21 @@ export default function PostVideos() {
           until platform login and the uploader are added; at the due time a job tells you it could not send.
         </div>
       </div>
+      {post.platforms.includes("youtube") && yt.view !== "loading" && yt.view !== "connected" && (
+        <div className="callout warn" role="alert" style={{ marginBottom: "18px" }}>
+          <div>
+            <b>{yt.view === "no_client" ? "YouTube needs a Google client ID" : "YouTube is not connected"}</b>
+            {yt.view === "unavailable"
+              ? "StreamHub cannot check YouTube because Windows secure storage is unavailable. "
+              : yt.view === "no_client"
+                ? "Add your Google client ID on the Accounts page, then connect YouTube. "
+                : "A YouTube upload cannot be sent until you connect on the Accounts page. "}
+            <button type="button" className="btn sm" onClick={onOpenAccounts}>
+              Open Accounts
+            </button>
+          </div>
+        </div>
+      )}
       {error && (
         <div className="callout err" role="alert" style={{ marginBottom: "18px" }}>
           <div>{error}</div>

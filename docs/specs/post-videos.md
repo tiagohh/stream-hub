@@ -45,6 +45,8 @@ OAuth login, upload engine, TikTok audit, Instagram Facebook-Login-for-Business 
 2. Append description and hashtags to captions by default? Default: no, owner confirms per platform.
 3. YouTube privacy default? Default: private until the scheduled time (required for `publishAt`).
 
+**Owner decision (CEO, 2026-12-02):** the client creates the Google developer app for YouTube (Google Cloud project and OAuth desktop client) and supplies `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Steps for the client: `docs/CLIENT.md` section 10. Console steps, consent screen, app verification and quotas are unverified. A real test upload follows.
+
 ## Unattended scheduling (CEO requirement, non-negotiable, 2026-12-02)
 
 Status: **engine built in 0.4.0** (it did not exist in 0.3.0). Delivered: `jobs.json` job store with restart recovery, tick loop with backoff, grace window and idempotent state writes, start with Windows (`--hidden`), sleep guard only while a job needs the PC, wake after sleep or unlock, Windows notifications, quit warning, Schedule status view and readiness checklist. **Not delivered yet:** platform login and the uploader, so a due job becomes Needs you; the sign-in and file checks; the `SecretStore` temporarily-unavailable state. Not tested on a real Windows 11 PC.

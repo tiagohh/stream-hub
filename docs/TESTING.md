@@ -77,13 +77,18 @@ Run on a real Windows 11 PC before a release that the client will rely on, and w
 
 ### Added for the unreleased YouTube uploader and uninstall prompt (not run, unverified)
 
-| #   | Check                                                                                                                                               |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 11  | Uninstall, answer **No**, reinstall: settings, saved logins, plans and jobs are still there                                                         |
-| 12  | Uninstall, answer **Yes**: `%APPDATA%\StreamHub` is gone                                                                                            |
-| 13  | Silent uninstall with `/S`: data is kept                                                                                                            |
-| 14  | YouTube connect, then a test upload that is **private and scheduled** (`publishAt`); check in YouTube Studio. The connect button does not exist yet |
-| 15  | Point a plan at a video, then move or delete the file: the job becomes **Needs you** (code: `packages/app/src/main/videofile.ts`)                   |
+| #   | Check                                                                                                                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | Uninstall, answer **No**, reinstall: settings, saved logins, plans and jobs are still there                                                                                                               |
+| 12  | Uninstall, answer **Yes**: `%APPDATA%\StreamHub` is gone                                                                                                                                                  |
+| 13  | Silent uninstall with `/S`: data is kept                                                                                                                                                                  |
+| 14  | YouTube connect, then a test upload that is **private and scheduled** (`publishAt`); check in YouTube Studio. The connect button exists (unreleased); the upload screen does not                          |
+| 16  | Accounts YouTube card, no client ID saved: chip **Client ID missing**, Connect disabled                                                                                                                   |
+| 17  | Save a Google client ID: chip **Not connected**, Connect enabled; Connect opens the browser sign-in and the chip becomes **Connected**                                                                    |
+| 18  | Secret store unavailable: chip **Secret store unavailable**, Connect disabled                                                                                                                             |
+| 19  | Connected, press **Disconnect YouTube**: chip returns to **Not connected**. Then check your Google account permissions: the app is **still listed** (expected, Google revoke not implemented; unverified) |
+| 20  | Post videos with YouTube ticked: warning says "needs a Google client ID" or "is not connected"; **Open Accounts** goes to Accounts by mouse and keyboard; no warning when Connected                       |
+| 15  | Point a plan at a video, then move or delete the file: the job becomes **Needs you** (code: `packages/app/src/main/videofile.ts`)                                                                         |
 
 ## Planned, not built
 

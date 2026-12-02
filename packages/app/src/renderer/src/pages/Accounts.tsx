@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { SECRET_FIELDS, type SecretField } from "../../../shared/secrets";
 import { ComingNext } from "../components";
+import { YOUTUBE_LABEL, cleanError, useYouTube } from "../lib/youtube";
 
 interface Guide {
   id: SecretField["platform"];
@@ -68,8 +69,55 @@ const guides: Guide[] = [
   },
 ];
 
-const cleanError = (e: unknown) =>
-  e instanceof Error ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : "Failed";
+function YouTubeConnect({ tick }: { tick: number }) {
+  const yt = useYouTube(tick);
+  const chip =
+    yt.view === "connected" ? "ok" : yt.view === "not_connected" || yt.view === "loading" ? "off" : "err";
+  return (
+    <>
+      <div className="row" style={{ marginTop: "12px" }}>
+        <span className={`chip ${chip}`} role="status" aria-label="YouTube status">
+          {YOUTUBE_LABEL[yt.view]}
+        </span>
+        <div className="grow" />
+        {yt.view === "connected" ? (
+          <button className="btn sm" disabled={yt.busy} onClick={yt.disconnect}>
+            Disconnect YouTube
+          </button>
+        ) : (
+          <button
+            className="btn sm primary"
+            disabled={yt.busy || yt.view === "unavailable" || yt.view === "no_client"}
+            onClick={yt.connect}
+          >
+            {yt.busy ? "Waiting for sign-in…" : "Connect YouTube"}
+          </button>
+        )}
+      </div>
+      {yt.view === "no_client" && (
+        <div className="hint" style={{ marginTop: "6px" }}>
+          Save your Google client ID below first, then connect.
+        </div>
+      )}
+      {yt.view === "unavailable" && (
+        <div className="hint" style={{ marginTop: "6px" }}>
+          Windows secure storage is not available, so YouTube cannot be connected or checked right now.
+        </div>
+      )}
+      {yt.view === "connected" && (
+        <div className="hint" style={{ marginTop: "6px" }}>
+          Disconnect removes StreamHub's saved sign-in on this PC only. It is not revoked at Google (not
+          implemented; unverified), so you can also remove access in your Google account.
+        </div>
+      )}
+      {yt.error && (
+        <div className="callout err" role="alert" style={{ marginTop: "10px" }}>
+          <div>{yt.error}</div>
+        </div>
+      )}
+    </>
+  );
+}
 
 function Field({
   field,
@@ -246,11 +294,16 @@ export default function Accounts() {
               <div className="grow">
                 <b>{g.name}</b>
               </div>
-              <button className="btn sm" disabled title="Coming next">
-                Connect
-              </button>
-              <ComingNext />
+              {g.id !== "google" && (
+                <>
+                  <button className="btn sm" disabled title="Coming next">
+                    Connect
+                  </button>
+                  <ComingNext />
+                </>
+              )}
             </div>
+            {g.id === "google" && <YouTubeConnect tick={tick} />}
             <ol className="hint" style={{ margin: "10px 0 0 18px", padding: 0 }}>
               {g.steps.map((s) => (
                 <li key={s}>{s}</li>

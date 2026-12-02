@@ -84,7 +84,7 @@ Nothing is ever shown as Posted without a platform answer, and nothing is sent t
 4. The start-with-Windows entry may remain after uninstall (**unverified**; the code does not remove it). Self-check reports saved on your Desktop are not removed; delete them yourself.
 5. Deleting `secrets.json` removes saved keys. You would enter them again.
 
-YouTube (unreleased code, no screen yet): the app reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the Accounts screen values. The YouTube login token is stored separately in `youtube-secrets.json`.
+YouTube (unreleased): the Accounts screen has Connect YouTube / Disconnect YouTube (status: Not connected, Connected, Secret store unavailable, Client ID missing). Disconnect is local only and does not revoke access at Google (not implemented; unverified), so also remove access in your Google account. The app reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the Accounts screen values. The YouTube login token is stored separately in `youtube-secrets.json`.
 
 ## 9. FAQ
 
@@ -97,3 +97,24 @@ YouTube (unreleased code, no screen yet): the app reads `GOOGLE_CLIENT_ID` and `
 **Will it start with Windows?** There is an opt-in setting for it. It only takes effect in the installed app.
 
 **Where is the full guide?** `docs/GUIDE.md` (every screen) and `docs/TUTORIAL.md` (walkthroughs).
+
+## 10. Create your Google app (YouTube)
+
+Decision (2026-12-02): you create the Google developer app for your own YouTube channel. StreamHub does not ship one. The YouTube Connect button is **unreleased**, there is no upload screen yet, and nothing has been tested against real Google (**unverified**).
+
+What the code requires (read from the source):
+
+- An OAuth client for a **desktop** application (installed-app flow with PKCE).
+- Scope: `https://www.googleapis.com/auth/youtube.upload`.
+- Redirect: loopback `http://127.0.0.1:<random port>/oauth/callback`, opened by StreamHub itself.
+- Two values: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+Steps (every Google Cloud Console detail below is **unverified - check against Google's current docs**; this environment could not open Google's pages):
+
+1. Create a Google Cloud project. Unverified - check against Google's current docs: https://developers.google.com/youtube/registering_an_application (link itself unverified).
+2. Enable the YouTube Data API v3 for that project. Unverified - same docs.
+3. Configure the OAuth consent screen, add the `youtube.upload` scope and add your own Google account as a test user if the console asks. Whether this is required, and whether Google app verification or review applies, is unverified - check https://developers.google.com/youtube/v3/guides/authentication (unverified link).
+4. Create an OAuth client ID of type **Desktop app**. Exact page and type names are unverified.
+5. Copy the client ID and secret into StreamHub: on the Accounts screen as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Developers running from a checkout use `.env` instead; `.env` is never committed. Never paste these values into chats, issues or screenshots.
+6. Quotas and upload limits: unverified - check https://developers.google.com/youtube/v3/determine_quota_cost (unverified link).
+7. After the YouTube screen ships, we run one real test upload together.

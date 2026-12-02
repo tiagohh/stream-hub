@@ -1,6 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { defaultConfig, type AppConfig } from "../../shared/config";
 
+interface YouTubeBridgeStatus {
+  state: "connected" | "not_connected" | "unavailable";
+  connecting: boolean;
+}
+
 declare global {
   interface Window {
     streamhub?: {
@@ -10,6 +15,9 @@ declare global {
       loadUploads(): Promise<unknown | null>;
       saveUploads(value: unknown): Promise<void>;
       listJobs(): Promise<unknown[]>;
+      youtubeStatus(): Promise<YouTubeBridgeStatus>;
+      youtubeConnect(): Promise<YouTubeBridgeStatus>;
+      youtubeDisconnect(): Promise<YouTubeBridgeStatus>;
       getStartup(): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }>;
       setStartup(on: boolean): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }>;
       pickVideo(): Promise<{ id: string; name: string; size: number } | null>;

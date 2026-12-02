@@ -1,4 +1,4 @@
-# Security notes: 13 findings fixed (unreleased, 2026-12-02)
+# Security notes: 13 findings, 12 fixed or partly fixed, 1 not fixed (unreleased, 2026-12-02)
 
 Source: the uncommitted working tree. None of this is verified on a real Windows 11 PC or against real Google.
 
@@ -14,6 +14,6 @@ Source: the uncommitted working tree. None of this is verified on a real Windows
 10. The self-test cipher is guarded.
 11. CSP partly tightened; `style-src 'unsafe-inline'` remains (`renderer/index.html`).
 12. Separate token store for the YouTube refresh token (ADR 0004).
-13. Temp-file permissions: handling is **unverified**.
+13. Temp-file permissions: **not fixed**, handling is **unverified** (see `TODO.md`).
 
 Items 12 and 13 are my reading of the brief's list; the exact numbering of the original findings is not in the code.

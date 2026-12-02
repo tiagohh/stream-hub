@@ -78,7 +78,7 @@ Next morning:
 
 ## D. Get platform developer credentials
 
-Only what the repo already documents is given. Menu names are **not** invented: use what each website shows. You can skip this part for now: StreamHub does not use any of these values to log in yet (Accounts marks them "Used when login arrives"). Fields exist only for Google, Twitch, Kick, X key and Rumble; **there are no fields for TikTok, Facebook or Instagram**.
+Only what the repo already documents is given. Menu names are **not** invented: use what each website shows. You can skip this part for now: StreamHub does not use any of these values to log in yet (Accounts marks them "Used when login arrives"; the unreleased YouTube Connect button on Accounts is the first to use the Google ones). To create the Google app, see [CLIENT.md section 10, Create your Google app](CLIENT.md#10-create-your-google-app-youtube). Fields exist only for Google, Twitch, Kick, X key and Rumble; **there are no fields for TikTok, Facebook or Instagram**.
 
 ### Where to paste values
 

@@ -140,7 +140,7 @@ export default function App() {
             <kbd>Ctrl K</kbd>
           </div>
         </header>
-        <Page />
+        {page === "videos" ? <PostVideos onOpenAccounts={() => setPage("accounts")} /> : <Page />}
       </div>
       <div
         className={`overlay${palette ? " open" : ""}`}
