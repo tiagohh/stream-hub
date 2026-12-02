@@ -1,0 +1,6 @@
+{
+  "name": "streamhub",
+  "private": true,
+  "license": "MIT",
+  "workspaces": ["packages/*"]
+}
