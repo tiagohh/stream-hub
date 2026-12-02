@@ -2,7 +2,7 @@
 
 Desktop app for Windows 11 that sets up and schedules a daily live stream on **YouTube, Twitch, Kick, X and Rumble** from a single form. Fill in the title, description, thumbnail and category once; StreamHub creates or prepares the event on every platform and shows the stream keys. Streaming itself stays in OBS: the app never touches video.
 
-> Status: early build, version 0.4.1 (scheduler engine; real uploads are next). See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; **[Download the latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`).
+> Status: early build, version 0.5.0 (scheduler engine; YouTube and Facebook uploader code added, not verified against real platforms, no UI test on Windows yet). See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; **[Download the latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`).
 
 **Client? Start with [docs/CLIENT.md](docs/CLIENT.md):** install, SmartScreen, hash check, updating, where data lives, the self-check and how to report a problem safely. You only need the installer from the [latest release](https://github.com/tiagohh/stream-hub/releases/latest); `install.bat` and `start.bat` are for developers.
 

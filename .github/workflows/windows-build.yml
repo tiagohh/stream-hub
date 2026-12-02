@@ -66,6 +66,12 @@ jobs:
       contents: write
       actions: read
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            StreamHub-SelfCheck.bat
+          sparse-checkout-cone-mode: false
       - name: Download installer artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,7 +84,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" ./*Setup*.exe SHA256SUMS \
+          gh release create "${{ github.ref_name }}" ./*Setup*.exe SHA256SUMS StreamHub-SelfCheck.bat \
             --repo "${{ github.repository }}" \
             --title "StreamHub ${{ github.ref_name }}" \
             --notes "Unsigned Windows installer. Windows SmartScreen may warn because the installer is not code-signed. Verify the file against SHA256SUMS. See README.md and docs/STATUS.md for what is real and what is marked Coming next."

@@ -7,7 +7,7 @@ Status honesty: nobody has yet used the installer on a real Windows 11 PC. Anyth
 ## 1. Install
 
 1. Open https://github.com/tiagohh/stream-hub/releases/latest.
-2. Under **Assets** download the installer (named `StreamHub.Setup.0.4.1.exe` on GitHub) and `SHA256SUMS`.
+2. Under **Assets** download the installer (named `StreamHub.Setup.0.5.0.exe` on GitHub) and `SHA256SUMS`.
 3. Check the download (section 2), then double-click the installer.
 4. The installer is **unsigned**. Windows SmartScreen may warn you. The exact wording is **unverified**. If you checked the hash in section 2, choose **More info**, then **Run anyway**.
 5. The installer lets you choose the folder and installs for your Windows user only (`packages/app/electron-builder.yml`: `oneClick: false`, `perMachine: false`). The exact screens are **unverified**.
@@ -18,10 +18,10 @@ Status honesty: nobody has yet used the installer on a real Windows 11 PC. Anyth
 In PowerShell, in the folder that holds the installer:
 
 ```powershell
-Get-FileHash .\StreamHub.Setup.0.4.1.exe -Algorithm SHA256
+Get-FileHash .\StreamHub.Setup.0.5.0.exe -Algorithm SHA256
 ```
 
-Open `SHA256SUMS` in Notepad and compare the long code. Letter case does not matter, every character must match. The file name written inside `SHA256SUMS` is `StreamHub Setup 0.4.1.exe` (with spaces); compare the code only. If it differs, delete the file and do not run it. This catches a damaged or swapped download; it does not prove who made the file.
+Open `SHA256SUMS` in Notepad and compare the long code. Letter case does not matter, every character must match. The file name written inside `SHA256SUMS` is `StreamHub Setup 0.5.0.exe` (with spaces); compare the code only. If it differs, delete the file and do not run it. This catches a damaged or swapped download; it does not prove who made the file.
 
 ## 3. Update to a new release
 
@@ -30,7 +30,7 @@ Open `SHA256SUMS` in Notepad and compare the long code. Letter case does not mat
 3. Close StreamHub (right-click the tray icon near the clock, then Quit).
 4. Run the new installer over the old one.
 
-Whether your data is kept on update is **unverified**. Uninstalling does not delete data (`deleteAppDataOnUninstall: false`), and the data folder is separate from the install folder, so it should stay, but there is no upgrade test on a real PC. The repo does test that the current code can read files written by 0.4.1 (`packages/app/test/upgrade.test.ts`). There is no automatic update.
+Whether your data is kept on update is **unverified**. Uninstalling does not delete data (`deleteAppDataOnUninstall: false`), and the data folder is separate from the install folder, so it should stay, but there is no upgrade test on a real PC. The repo does test that the current code can read files written by 0.4.0 (`packages/app/test/upgrade.test.ts`). There is no automatic update.
 
 ## 4. Where your data and log live
 
@@ -51,7 +51,7 @@ What the log may contain: the app writes a time, a short message and, for errors
 
 The self-check tests the install on your PC and writes a plain-text report. It never reads your keys: `secrets.json` is only checked for existence and size, and the other files are only counted (number of keys), never copied.
 
-1. Double-click `StreamHub-SelfCheck.bat`. It is in the project folder; the release page lists only the installer and `SHA256SUMS` (`windows-build.yml`), so ask your developer to send you the file. The `.bat` was never run on a real PC (**unverified**).
+1. Under **Assets** on the release page, download `StreamHub-SelfCheck.bat` (`windows-build.yml`) next to the installer, then double-click it. The `.bat` was never run on a real PC (**unverified**).
 2. It looks for `StreamHub.exe` in `%LOCALAPPDATA%\Programs\StreamHub`. That default is **unverified**. If it cannot find it, drag your `StreamHub.exe` onto the `.bat` file.
 3. Wait up to a minute. It shows the report and where it was saved: the data folder, and also your Desktop if Windows allows it (**unverified**).
 4. Send the file `StreamHub-selfcheck-YYYYMMDD-HHMM.txt`. It states "no secrets included". It has no tokens, titles, video paths or file contents, and your user name is replaced by `%APPDATA%`-style placeholders.
@@ -66,7 +66,7 @@ Never send: `secrets.json`, `.env`, stream keys, passwords, client secrets, toke
 
 ## 7. What works today
 
-| Works in 0.4.1                                                      | Not built yet                             |
+| Works in 0.5.0                                                      | Not built yet                             |
 | ------------------------------------------------------------------- | ----------------------------------------- |
 | Daily template saved on your PC                                     | Platform login (Connect buttons)          |
 | Accounts screen: encrypted storage of IDs, secrets, stream keys     | Real posting or uploading to any platform |
@@ -74,7 +74,7 @@ Never send: `secrets.json`, `.env`, stream keys, passwords, client secrets, toke
 | Job list, start with Windows, tray, sleep guard, notifications      | Automatic updates                         |
 | Unattended scheduler: a due job becomes **Needs you** with a reason | Signed installer (SmartScreen will warn)  |
 
-Nothing is ever shown as Posted without a platform answer. In the released version nothing is sent to any platform; the unreleased YouTube and Facebook uploaders have not been tried against the real services. Windows 11 only. None of this has been run on a real Windows 11 PC yet (**unverified**).
+Nothing is ever shown as Posted without a platform answer. In the released version nothing is sent to any platform; the v0.5.0 YouTube and Facebook uploaders have not been tried against the real services. Windows 11 only. None of this has been run on a real Windows 11 PC yet (**unverified**).
 
 ## 8. Uninstall and delete your data
 
@@ -84,9 +84,9 @@ Nothing is ever shown as Posted without a platform answer. In the released versi
 4. The start-with-Windows entry may remain after uninstall (**unverified**; the code does not remove it). Self-check reports saved on your Desktop are not removed; delete them yourself.
 5. Deleting `secrets.json` removes saved keys. You would enter them again.
 
-YouTube (unreleased): the Accounts screen has Connect YouTube / Disconnect YouTube (status: Not connected, Connected, Secret store unavailable, Client ID missing). Disconnect is local only and does not revoke access at Google (not implemented; unverified), so also remove access in your Google account. The app reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the Accounts screen values. The YouTube login token is stored separately in `youtube-secrets.json`.
+YouTube (v0.5.0, unverified): the Accounts screen has Connect YouTube / Disconnect YouTube (status: Not connected, Connected, Secret store unavailable, Client ID missing). Disconnect is local only and does not revoke access at Google (not implemented; unverified), so also remove access in your Google account. The app reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the Accounts screen values. The YouTube login token is stored separately in `youtube-secrets.json`.
 
-Facebook (unreleased, unverified): the Accounts screen has Connect Facebook / Disconnect Facebook. Status: Not connected, Connected, Secret store unavailable, App ID missing, Page not chosen, Could not check (with Retry check). Connect is disabled while the App ID is missing, the Page is not chosen, or secure storage is unavailable. You choose the Page by typing its Page ID in the box; there is no list. Disconnect removes StreamHub's saved Page login and Page ID on this PC only. It is not revoked at Meta (not implemented; unverified), so also remove access in your Facebook settings. The login is stored separately in `facebook-secrets.json`.
+Facebook (v0.5.0, unverified): the Accounts screen has Connect Facebook / Disconnect Facebook. Status: Not connected, Connected, Secret store unavailable, App ID missing, Page not chosen, Could not check (with Retry check). Connect is disabled while the App ID is missing, the Page is not chosen, or secure storage is unavailable. You choose the Page by typing its Page ID in the box; there is no list. Disconnect removes StreamHub's saved Page login and Page ID on this PC only. It is not revoked at Meta (not implemented; unverified), so also remove access in your Facebook settings. The login is stored separately in `facebook-secrets.json`.
 
 ## 9. FAQ
 
@@ -102,7 +102,7 @@ Facebook (unreleased, unverified): the Accounts screen has Connect Facebook / Di
 
 ## 10. Create your Google app (YouTube)
 
-Decision (2026-12-02): you create the Google developer app for your own YouTube channel. StreamHub does not ship one. The YouTube Connect button is **unreleased**, there is no upload screen yet, and nothing has been tested against real Google (**unverified**).
+Decision (2026-12-02): you create the Google developer app for your own YouTube channel. StreamHub does not ship one. The YouTube Connect button shipped in **v0.5.0**, there is no upload screen yet, and nothing has been tested against real Google (**unverified**).
 
 What the code requires (read from the source):
 
@@ -123,7 +123,7 @@ Steps (every Google Cloud Console detail below is **unverified - check against G
 
 ## 11. Create your Meta app (Facebook)
 
-Decision (2026-12-02): you create the Meta developer app and the Facebook Page. The Page is used for Facebook, and later for Instagram. Facebook posting is **unreleased**: the Accounts screen has a Connect Facebook button, but nothing has been tested against real Meta (**unverified**; the tests use a mocked network).
+Decision (2026-12-02): you create the Meta developer app and the Facebook Page. The Page is used for Facebook, and later for Instagram. Facebook posting shipped in **v0.5.0**: the Accounts screen has a Connect Facebook button, but nothing has been tested against real Meta (**unverified**; the tests use a mocked network).
 
 What you provide: an **app ID**, an **app secret** (it may be optional; unverified) and the **Page ID**, entered on StreamHub's Accounts screen as `META_APP_ID`, `META_APP_SECRET` and `META_PAGE_ID` (developer checkouts use `.env`). You choose the Page by **typing its Page ID**; there is no list of your Pages. Never paste these values into chats, issues or screenshots.
 

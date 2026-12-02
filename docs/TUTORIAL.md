@@ -1,8 +1,8 @@
-# StreamHub tutorials (v0.4.1)
+# StreamHub tutorials (v0.5.0)
 
 Client install guide: [CLIENT.md](CLIENT.md). Four short walkthroughs. Background and every screen: [GUIDE.md](GUIDE.md). Rule of this file: only what the code or a repo document states. Anything else says **unverified**.
 
-**Read this first:** in v0.4.1 StreamHub does **not** upload or post anything to any platform. There is no platform login and no uploader. Walkthroughs B and C therefore show you how to plan and how a due job behaves today; they do not publish your video.
+**Read this first:** in v0.5.0 StreamHub does **not** upload or post anything to any platform. There is no platform login and no uploader. Walkthroughs B and C therefore show you how to plan and how a due job behaves today; they do not publish your video.
 
 Contents: [A. Install and first launch](#a-install-and-first-launch) · [B. Plan one video for several platforms](#b-plan-one-video-for-several-platforms) · [C. Leave the PC unattended and check next morning](#c-leave-the-pc-unattended-and-check-the-next-morning) · [D. Get platform developer credentials](#d-get-platform-developer-credentials)
 
@@ -14,8 +14,8 @@ Contents: [A. Install and first launch](#a-install-and-first-launch) · [B. Plan
    ```
    https://github.com/tiagohh/stream-hub/releases/latest
    ```
-2. Under **Assets** download `StreamHub.Setup.0.4.1.exe` (name as listed on GitHub for v0.4.1) and `SHA256SUMS` (the checksum list used in step 3).
-3. Check the file first. In PowerShell, in the folder with the download, run `Get-FileHash .\StreamHub.Setup.0.4.1.exe -Algorithm SHA256`. Open `SHA256SUMS` in Notepad and compare the long code (capital or small letters do not matter; the file name written there has spaces, so compare the code only). If it differs, delete the file and do not run it. The command is the one the build uses (`.github/workflows/windows-build.yml:41`).
+2. Under **Assets** download `StreamHub.Setup.0.5.0.exe` (name as listed on GitHub for v0.5.0) and `SHA256SUMS` (the checksum list used in step 3).
+3. Check the file first. In PowerShell, in the folder with the download, run `Get-FileHash .\StreamHub.Setup.0.5.0.exe -Algorithm SHA256`. Open `SHA256SUMS` in Notepad and compare the long code (capital or small letters do not matter; the file name written there has spaces, so compare the code only). If it differs, delete the file and do not run it. The command is the one the build uses (`.github/workflows/windows-build.yml:41`).
 4. Double-click the downloaded `.exe`. The installer is **unsigned**: Windows may show a warning. The exact words are **unverified**. If the code did not match or you do not trust the file, stop and ask the team.
 5. Follow the installer. It lets you pick the install folder and installs for your Windows user only. The exact screens are **unverified** (not yet tried on a real Windows 11 PC).
 6. Start StreamHub. Where the Start menu entry appears is **unverified**.
@@ -23,7 +23,7 @@ Contents: [A. Install and first launch](#a-install-and-first-launch) · [B. Plan
 8. Open **Template** (left menu). Check **Title pattern**, **Topic**, **Description**, **Start**, **Duration**, **Days**, **Prep lead time**. Press **Save template**. Wait for the green "Template saved".
 9. Go back to **Tonight**. The countdown, title and time now follow your template. Editing the **Stream title** box there changes that one day only.
 10. Close the window with X. StreamHub keeps running in the tray (near the clock). Click the tray icon to reopen it.
-11. To remove the app: uninstall it from Windows. Your saved data stays (`deleteAppDataOnUninstall: false`). In the unreleased build the uninstaller asks whether to delete it (default No; see `docs/CLIENT.md` section 8).
+11. To remove the app: uninstall it from Windows. Your saved data stays (`deleteAppDataOnUninstall: false`). In the v0.5.0 build the uninstaller asks whether to delete it (default No; see `docs/CLIENT.md` section 8).
 12. **To update later:** back up the data folder first (see [CLIENT.md](CLIENT.md) section 4), close StreamHub from the tray (**Quit**), download the new installer from the same releases page, check its hash as in step 3 and run it. Whether your data survives an update is **unverified**; there is no automatic update.
 13. **If something goes wrong:** the app writes problems to `streamhub.log` in its data folder. Double-click `StreamHub-SelfCheck.bat` (ask your developer for it; unverified on a real PC), then send the `StreamHub-selfcheck-*.txt` report. Do not send `secrets.json`, keys or tokens. Details: [CLIENT.md](CLIENT.md).
 
@@ -48,13 +48,13 @@ You need: a finished video file (mp4, mov, m4v, webm, mkv or avi).
 10. Press **Save plan**. "Plan saved on this PC" appears and the plan is listed under **Saved plans**.
 11. Scroll to **Schedule status**. You see one line per platform with the due time.
     - Instagram, TikTok, X: **Waiting**.
-    - YouTube, Facebook: right away **Needs you** in the released build (reason: platform login and uploader not built), because the app tries to hand the video over immediately. In the unreleased tree the reason is also **Needs you** when the platform is not connected or the video file is missing.
+    - YouTube, Facebook: right away **Needs you** in the released build (reason: platform login and uploader not built), because the app tries to hand the video over immediately. In v0.5.0 the reason is also **Needs you** when the platform is not connected or the video file is missing.
 12. To change something: **Open** the plan, edit, **Save plan**, then **Delete** the old plan (Save adds a new plan).
-13. Nothing was posted. In v0.4.1 you publish the video yourself on each platform.
+13. Nothing was posted. In v0.5.0 you publish the video yourself on each platform.
 
 ## C. Leave the PC unattended and check the next morning
 
-What this can do in v0.4.1: keep StreamHub running so Instagram, TikTok and X jobs reach their due time and turn into **Needs you** with a Windows notification. It cannot post. Use this to learn the flow.
+What this can do in v0.5.0: keep StreamHub running so Instagram, TikTok and X jobs reach their due time and turn into **Needs you** with a Windows notification. It cannot post. Use this to learn the flow.
 
 Before you leave:
 
@@ -78,7 +78,7 @@ Next morning:
 
 ## D. Get platform developer credentials
 
-Only what the repo already documents is given. Menu names are **not** invented: use what each website shows. You can skip this part for now: StreamHub does not use any of these values to log in yet (Accounts marks them "Used when login arrives"; the unreleased YouTube Connect button on Accounts is the first to use the Google ones). To create the Google app, see [CLIENT.md section 10, Create your Google app](CLIENT.md#10-create-your-google-app-youtube). Fields exist only for Google, Meta (Facebook), Twitch, Kick, X key and Rumble; **there are no fields for TikTok or Instagram**.
+Only what the repo already documents is given. Menu names are **not** invented: use what each website shows. You can skip this part for now: StreamHub does not use any of these values to log in yet (Accounts marks them "Used when login arrives"; the v0.5.0 YouTube Connect button on Accounts is the first to use the Google ones). To create the Google app, see [CLIENT.md section 10, Create your Google app](CLIENT.md#10-create-your-google-app-youtube). Fields exist only for Google, Meta (Facebook), Twitch, Kick, X key and Rumble; **there are no fields for TikTok or Instagram**.
 
 ### Where to paste values
 
@@ -120,7 +120,7 @@ Source: KickDevDocs `kick-apps-setup.md`, as printed on the Accounts card.
 1. In your Rumble account find the stream server URL and the stream key (`docs/RUMBLE.md`; Rumble's own docs could not be opened: **unverified**).
 2. Paste into **Rumble server URL** and **Rumble stream key**.
 
-### Facebook (Meta), unreleased
+### Facebook (Meta), v0.5.0
 
 Steps are in [CLIENT.md section 11](CLIENT.md#11-create-your-meta-app-facebook). Paste **Meta App ID**, **Meta App secret** (may be optional; unverified) and **Facebook Page ID** into the Facebook card on Accounts, then press **Connect Facebook**. You choose the Page by typing its Page ID; there is no list. Not tested against real Meta; Meta's console steps, permissions and app review are all **unverified**.
 

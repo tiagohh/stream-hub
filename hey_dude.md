@@ -4,7 +4,7 @@ Everything you need to run, understand and steer StreamHub, written for a non-de
 
 **Client (installed app, no code):** read [docs/CLIENT.md](docs/CLIENT.md) first. **Tests and release gates:** [docs/TESTING.md](docs/TESTING.md).
 
-**Using the app (v0.4.1):** read the [app guide](docs/GUIDE.md) (every screen, what is real and what is sample data) and the [tutorials](docs/TUTORIAL.md) (install, plan a video, see how a due post behaves while you are away, get developer credentials; nothing is posted yet). This file is about running and steering the project.
+**Using the app (v0.5.0):** read the [app guide](docs/GUIDE.md) (every screen, what is real and what is sample data) and the [tutorials](docs/TUTORIAL.md) (install, plan a video, see how a due post behaves while you are away, get developer credentials; nothing is posted yet). This file is about running and steering the project.
 
 Contents
 
@@ -31,7 +31,7 @@ A Windows 11 desktop app. You fill one form (title, description, category, thumb
 
 Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Screenshots: 7 mockup JPEGs, 2 real-app shots (`08`, `09`) and 9 `post-videos-*` real-app shots in `design/screenshots/`, plus `streamhub-mockups.zip`.
 
-Where things stand (v0.4.1): the shell, the **Template** screen, the real parts of **Tonight** (title, date, countdown) and **Accounts** (encrypted storage) work with real saved data. **Post videos** plans one video and now has the **unattended scheduler**: saved plans become jobs that survive restarts, with **start with Windows** (hidden in the tray), a sleep guard, wake after sleep or unlock, Windows notifications and a **Schedule status** list (section 13). **Nothing is uploaded or posted to any platform**: platform login and the uploader do not exist, so a job that comes due becomes **Needs you**. Calendar, Activity and the status parts of Tonight show sample data. X and Rumble live-stream support is out of scope for now. Not tested on a real Windows 11 PC. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
+Where things stand (v0.5.0): the shell, the **Template** screen, the real parts of **Tonight** (title, date, countdown) and **Accounts** (encrypted storage) work with real saved data. **Post videos** plans one video and now has the **unattended scheduler**: saved plans become jobs that survive restarts, with **start with Windows** (hidden in the tray), a sleep guard, wake after sleep or unlock, Windows notifications and a **Schedule status** list (section 13). **v0.5.0 adds YouTube and Facebook uploader code** (code only, not verified against real platforms, no UI test on Windows yet); every other platform still has no login and no uploader, so a job that comes due becomes **Needs you**. Calendar, Activity and the status parts of Tonight show sample data. X and Rumble live-stream support is out of scope for now. Not tested on a real Windows 11 PC. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
 
 **How it is built (the short version):**
 
@@ -52,7 +52,7 @@ It will, in order: check for Node.js 22+ (installs it with winget if missing), c
 
 Afterwards, double-click `start.bat` to open the app any time. `start.bat` first checks (and says in plain words what to fix): the project folder, Node.js 22.13+, npm, the packages, the Electron runtime, the workspace links, the dev script, the folder path, that the temp folder is writable, and whether StreamHub or an electron.exe is already running. It writes `start-log.txt`, which has no passwords or `.env` contents. To run all the project tests by double-click use `run-tests.bat` (output in `test-results.txt`). `install.bat`, `start.bat` and `run-tests.bat` are developer tools; none has been run on a real Windows 11 PC (unverified).
 
-**Just want the app, no code?** Download the installer from the latest release: https://github.com/tiagohh/stream-hub/releases/latest (v0.4.1 lists `StreamHub.Setup.0.4.1.exe` and `SHA256SUMS`; checked with `gh release view`). The installer is unsigned. Check the file against `SHA256SUMS` first (steps in [docs/TUTORIAL.md](docs/TUTORIAL.md), part A), then run it. Windows may show a warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). Step by step: [docs/TUTORIAL.md](docs/TUTORIAL.md), part A. A fresh test build: on GitHub open **Actions**, **Windows build**, **Run workflow**, then download the artifact **StreamHub-Setup-unsigned**.
+**Just want the app, no code?** Download the installer from the latest release: https://github.com/tiagohh/stream-hub/releases/latest (v0.5.0 lists `StreamHub.Setup.0.5.0.exe` and `SHA256SUMS`; checked with `gh release view`). The installer is unsigned. Check the file against `SHA256SUMS` first (steps in [docs/TUTORIAL.md](docs/TUTORIAL.md), part A), then run it. Windows may show a warning because the file is not signed yet; the exact wording is unverified. Then open **Accounts** and fill in your values (section 9). Step by step: [docs/TUTORIAL.md](docs/TUTORIAL.md), part A. A fresh test build: on GitHub open **Actions**, **Windows build**, **Run workflow**, then download the artifact **StreamHub-Setup-unsigned**.
 
 **Linux:** open a terminal in the folder and run `bash install.sh` (add `--no-start` to skip the launch prompt: `bash install.sh --no-start`). (Linux is for development and testing; the final installer is built on Windows.)
 
@@ -213,7 +213,7 @@ In the app, open **Accounts**: each platform card has short steps and fields. Pa
 
 ## 13. Post videos and unattended scheduling
 
-**What it is:** a planner and scheduler for one finished video. It does not log in to anything and **does not upload** (this stays true in v0.4.1). Nothing is sent to YouTube, TikTok, Facebook, Instagram or X. When a saved post comes due, its job becomes **Needs you** with the reason "Platform login and the uploader are not built yet". The screen marks this as **Coming next**.
+**What it is:** a planner and scheduler for one finished video. It does not log in and does not upload to any platform except YouTube and Facebook, where v0.5.0 adds uploader code (not verified against real platforms). Nothing is sent to TikTok, Instagram or X. When a saved post comes due on an unbuilt platform, its job becomes **Needs you** with the reason "Platform login and the uploader are not built yet". The screen marks this as **Coming next**.
 
 **How to use it** (full walkthrough: [docs/TUTORIAL.md](docs/TUTORIAL.md) part B)
 

@@ -1,4 +1,4 @@
-# StreamHub guide (v0.4.1)
+# StreamHub guide (v0.5.0)
 
 For the owner, not for developers. Clients who only install the app: see [CLIENT.md](CLIENT.md). Every statement here comes from the app's code or from a repo document; where it could not be verified it says **unverified**. Step-by-step walkthroughs are in [TUTORIAL.md](TUTORIAL.md); a setup guide for the project itself is [hey_dude.md](../hey_dude.md).
 
@@ -25,38 +25,38 @@ Contents
 
 ## 1. The most important facts
 
-- **In v0.4.1 nothing is uploaded, posted or scheduled on any platform** (unreleased working tree: the Accounts YouTube and Facebook Connect buttons do contact Google and Meta to sign in, see section 6, and the YouTube and Facebook uploaders exist in code, unverified against the real services; this guide's screens do not yet show them as working). There is no platform login and no uploader. When a saved post comes due, StreamHub marks it **Needs you** and tells you it could not send it (`packages/app/src/main/scheduler.ts`, `notBuiltRunner`).
+- **In v0.5.0 nothing is uploaded, posted or scheduled on any platform** (v0.5.0: the Accounts YouTube and Facebook Connect buttons do contact Google and Meta to sign in, see section 6, and the YouTube and Facebook uploaders exist in code, unverified against the real services; this guide's screens do not yet show them as working). There is no platform login and no uploader. When a saved post comes due, StreamHub marks it **Needs you** and tells you it could not send it (`packages/app/src/main/scheduler.ts`, `notBuiltRunner`).
 - StreamHub never touches your video stream. Streaming stays in OBS.
 - Several screens show **sample data**, not your real situation (table below). A "Coming next" banner marks most of them.
 - Not tested on a real Windows 11 PC yet (`docs/STATUS.md`).
 
 ## 2. What works today and what does not
 
-| Area                                                                 | Today (v0.4.1)                                                                              | Evidence                                                                    |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Install from GitHub Releases                                         | Works as a download; unsigned                                                               | `gh release view`: v0.4.1 with `StreamHub.Setup.0.4.1.exe` and `SHA256SUMS` |
-| Template screen (daily title, description, time, days, prep lead)    | **Real**: saved on this PC                                                                  | `Composer.tsx`                                                              |
-| Tonight: title, date, countdown, time range, time zone, prep         | **Real** (computed from your template)                                                      | `Tonight.tsx`                                                               |
-| Tonight: readiness, checklist, platform lanes, thumbnail, OBS keys   | **Sample data**                                                                             | `Tonight.tsx` (fixed text; banner "Platform status is a preview")           |
-| Calendar                                                             | **Sample data**, buttons do nothing                                                         | `Calendar.tsx`                                                              |
-| Activity                                                             | **Sample data**, filters and buttons do nothing                                             | `Activity.tsx`                                                              |
-| Accounts: save, copy, clear, import from `.env`                      | **Real**, encrypted with Windows                                                            | `Accounts.tsx`, `secrets.ts`                                                |
-| Accounts: Connect buttons (except YouTube and Facebook, unreleased)  | **Disabled**, not built                                                                     | `Accounts.tsx`                                                              |
-| Post videos: plan, checks, saved plans                               | **Real**: saved on this PC                                                                  | `PostVideos.tsx`                                                            |
-| Post videos: Schedule status list and start-with-Windows switch      | **Real** (reads the saved jobs and the Windows setting)                                     | `ScheduleStatus.tsx`                                                        |
-| Post videos: sign in, upload, publish                                | **Not built.** Due jobs become Needs you                                                    | `notBuiltRunner`                                                            |
-| Any change on YouTube, Twitch, Kick, X, Rumble, TikTok, Facebook, IG | **Nothing is sent.** The adapters in `packages/core/src/adapters` are not called by the app | no import of them anywhere in `packages/app/src/main` (searched)            |
-| Command palette (Ctrl K)                                             | Opens; entries only show a pop-up message, typing does nothing                              | `App.tsx`                                                                   |
-| TikTok and X timer posting (CEO decision 2026-12-02)                 | **Decided, not built**                                                                      | `docs/specs/post-videos.md`                                                 |
+| Area                                                                     | Today (v0.5.0)                                                                              | Evidence                                                                    |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Install from GitHub Releases                                             | Works as a download; unsigned                                                               | `gh release view`: v0.5.0 with `StreamHub.Setup.0.5.0.exe` and `SHA256SUMS` |
+| Template screen (daily title, description, time, days, prep lead)        | **Real**: saved on this PC                                                                  | `Composer.tsx`                                                              |
+| Tonight: title, date, countdown, time range, time zone, prep             | **Real** (computed from your template)                                                      | `Tonight.tsx`                                                               |
+| Tonight: readiness, checklist, platform lanes, thumbnail, OBS keys       | **Sample data**                                                                             | `Tonight.tsx` (fixed text; banner "Platform status is a preview")           |
+| Calendar                                                                 | **Sample data**, buttons do nothing                                                         | `Calendar.tsx`                                                              |
+| Activity                                                                 | **Sample data**, filters and buttons do nothing                                             | `Activity.tsx`                                                              |
+| Accounts: save, copy, clear, import from `.env`                          | **Real**, encrypted with Windows                                                            | `Accounts.tsx`, `secrets.ts`                                                |
+| Accounts: Connect buttons (except YouTube and Facebook, added in v0.5.0) | **Disabled**, not built                                                                     | `Accounts.tsx`                                                              |
+| Post videos: plan, checks, saved plans                                   | **Real**: saved on this PC                                                                  | `PostVideos.tsx`                                                            |
+| Post videos: Schedule status list and start-with-Windows switch          | **Real** (reads the saved jobs and the Windows setting)                                     | `ScheduleStatus.tsx`                                                        |
+| Post videos: sign in, upload, publish                                    | **Not built.** Due jobs become Needs you                                                    | `notBuiltRunner`                                                            |
+| Any change on YouTube, Twitch, Kick, X, Rumble, TikTok, Facebook, IG     | **Nothing is sent.** The adapters in `packages/core/src/adapters` are not called by the app | no import of them anywhere in `packages/app/src/main` (searched)            |
+| Command palette (Ctrl K)                                                 | Opens; entries only show a pop-up message, typing does nothing                              | `App.tsx`                                                                   |
+| TikTok and X timer posting (CEO decision 2026-12-02)                     | **Decided, not built**                                                                      | `docs/specs/post-videos.md`                                                 |
 
 ## 3. Install from the release
 
-1. Open https://github.com/tiagohh/stream-hub/releases/latest. At the time of writing the latest release is **v0.4.1** (verified with `gh release view`).
-2. Under **Assets** download the installer (`StreamHub.Setup.0.4.1.exe` as listed on GitHub) and `SHA256SUMS`.
+1. Open https://github.com/tiagohh/stream-hub/releases/latest. At the time of writing the latest release is **v0.5.0** (verified with `gh release view`).
+2. Under **Assets** download the installer (`StreamHub.Setup.0.5.0.exe` as listed on GitHub) and `SHA256SUMS`.
 3. Run the installer. It is **unsigned**, so Windows may warn you. The exact SmartScreen wording is **unverified**; `README.md` and the release notes say a warning may appear.
 4. The installer is not one-click: the build settings let you choose the install folder and install for the current user only (`packages/app/electron-builder.yml`: `oneClick: false`, `perMachine: false`, `allowToChangeInstallationDirectory: true`). The exact screens you will see are **unverified** (nobody has used it on a real Windows 11 PC).
-5. Check the download **before you run it**. In PowerShell run `Get-FileHash .\StreamHub.Setup.0.4.1.exe -Algorithm SHA256` in the folder that holds the file (the same command and algorithm the build uses, `.github/workflows/windows-build.yml:41`). Open `SHA256SUMS` in Notepad and compare the long code. Capital or small letters do not matter, but every character must match. The name written inside `SHA256SUMS` is `StreamHub Setup 0.4.1.exe` (spaces), different from the downloaded name, so compare the code only. If it differs, delete the file and do not run it. This catches a damaged or swapped download; both files come from the same release page, so it is not a proof of who made them.
-6. Uninstalling does not delete your saved data (`deleteAppDataOnUninstall: false`). The unreleased build adds a prompt (default: keep); see `docs/CLIENT.md` section 8.
+5. Check the download **before you run it**. In PowerShell run `Get-FileHash .\StreamHub.Setup.0.5.0.exe -Algorithm SHA256` in the folder that holds the file (the same command and algorithm the build uses, `.github/workflows/windows-build.yml:41`). Open `SHA256SUMS` in Notepad and compare the long code. Capital or small letters do not matter, but every character must match. The name written inside `SHA256SUMS` is `StreamHub Setup 0.5.0.exe` (spaces), different from the downloaded name, so compare the code only. If it differs, delete the file and do not run it. This catches a damaged or swapped download; both files come from the same release page, so it is not a proof of who made them.
+6. Uninstalling does not delete your saved data (`deleteAppDataOnUninstall: false`). The v0.5.0 build adds a prompt (default: keep); see `docs/CLIENT.md` section 8.
 7. **Updating:** close StreamHub (tray icon, **Quit**), back up the data folder (section 12), download the new installer, check its hash the same way and run it over the old one. Whether your data is kept on update is **unverified** (no test on a real PC); there is no automatic update. Client-oriented version: [CLIENT.md](CLIENT.md) section 3.
 
 ## 4. First run
@@ -82,7 +82,7 @@ Real: the eyebrow date, heading "Tonight's stream" or "Next stream", the countdo
 Not real (fixed sample text, under the banner "Coming next: Platform status is a preview"):
 
 - Buttons **Preview** and **Schedule everywhere** only show a pop-up message ("Preview opened", "Scheduling on 3 platforms…"). They schedule nothing.
-- The sentence "Prep runs automatically at HH:MM" describes a plan: nothing runs at that time in v0.4.1 (no code applies a title to any platform).
+- The sentence "Prep runs automatically at HH:MM" describes a plan: nothing runs at that time in v0.5.0 (no code applies a title to any platform).
 - **Readiness** "3 of 5 platforms", the progress bar, the **Go-live checklist** (Accounts healthy, YouTube event created, Twitch weekly segment, Kick applies, X needs you, Rumble needs you), the **Platforms** lanes with their "Scheduled", "Waiting" and "Ready" chips, and the **Open X** / **Open Rumble** links are sample.
 - **Copy text** and **Mark done** on the X and Rumble lanes only show a pop-up. Nothing is copied or marked.
 - **Thumbnail** card with **Replace** and **Use yesterday's**: sample, pop-ups only.
@@ -144,11 +144,11 @@ Header: "Accounts and keys" with "N of 9 saved". Values are encrypted with your 
 | Rumble           | Rumble server URL    | text       | same                                                                               |
 |                  | Rumble stream key    | hidden     | same                                                                               |
 
-There are no fields for TikTok or Instagram yet. Facebook (unreleased) has three: **Meta App ID**, **Meta App secret** and **Facebook Page ID**. Each card except YouTube and Facebook also has a disabled **Connect** button with the chip "Coming next".
+There are no fields for TikTok or Instagram yet. Facebook (v0.5.0) has three: **Meta App ID**, **Meta App secret** and **Facebook Page ID**. Each card except YouTube and Facebook also has a disabled **Connect** button with the chip "Coming next".
 
-**Facebook Connect (unreleased working tree, not tested against real Meta).** The "Facebook Reels (Meta)" card has **Connect Facebook** / **Disconnect Facebook** with a status chip: Not connected, Connected, Secret store unavailable, App ID missing, Page not chosen, or Could not check (with **Retry check**). Connect is disabled when the App ID is missing, the Page is not chosen, or secure storage is unavailable. **The Page is chosen by typing its Page ID in the box; there is no list of Pages.** **Disconnect is local only**: it removes the saved Page login and Page ID on this PC; revoking at Meta is **not implemented** (unverified/TODO). Whether Meta accepts the sign-in, how long the Page login lasts, and whether app review is needed are all unverified. How to create the Meta app: [CLIENT.md section 11](CLIENT.md#11-create-your-meta-app-facebook).
+**Facebook Connect (v0.5.0, not tested against real Meta).** The "Facebook Reels (Meta)" card has **Connect Facebook** / **Disconnect Facebook** with a status chip: Not connected, Connected, Secret store unavailable, App ID missing, Page not chosen, or Could not check (with **Retry check**). Connect is disabled when the App ID is missing, the Page is not chosen, or secure storage is unavailable. **The Page is chosen by typing its Page ID in the box; there is no list of Pages.** **Disconnect is local only**: it removes the saved Page login and Page ID on this PC; revoking at Meta is **not implemented** (unverified/TODO). Whether Meta accepts the sign-in, how long the Page login lasts, and whether app review is needed are all unverified. How to create the Meta app: [CLIENT.md section 11](CLIENT.md#11-create-your-meta-app-facebook).
 
-**YouTube Connect (unreleased working tree, not tested against real Google).** The Google card has a YouTube **Connect YouTube** / **Disconnect YouTube** button with a status chip: Not connected, Connected, Secret store unavailable, or Client ID missing (Connect is disabled in the last two). **Disconnect is local only**: it removes StreamHub's saved sign-in on this PC; revoking the token at Google is **not implemented** (unverified/TODO). Not tested against real Google. Hints under the button: save your Google client ID first; or Windows secure storage is not available; or, when connected, that Disconnect does not revoke at Google so you can also remove access in your Google account. How to create the Google app: [CLIENT.md section 10](CLIENT.md#10-create-your-google-app-youtube).
+**YouTube Connect (v0.5.0, not tested against real Google).** The Google card has a YouTube **Connect YouTube** / **Disconnect YouTube** button with a status chip: Not connected, Connected, Secret store unavailable, or Client ID missing (Connect is disabled in the last two). **Disconnect is local only**: it removes StreamHub's saved sign-in on this PC; revoking the token at Google is **not implemented** (unverified/TODO). Not tested against real Google. Hints under the button: save your Google client ID first; or Windows secure storage is not available; or, when connected, that Disconnect does not revoke at Google so you can also remove access in your Google account. How to create the Google app: [CLIENT.md section 10](CLIENT.md#10-create-your-google-app-youtube).
 
 ### Buttons on each field
 
@@ -169,7 +169,7 @@ The card "Still to decide" lists open questions: Kick client secret versus the n
 
 ## 7. Post videos step by step
 
-1. Open **Post videos** (G V). A banner says "Coming next: Uploading and publishing". Scheduling is built; nothing is sent to any platform. If YouTube is ticked and not usable, a warning reads "YouTube needs a Google client ID" (no client ID saved) or "YouTube is not connected", with an **Open Accounts** button (unreleased working tree). If Facebook is ticked and not usable, a warning reads "Facebook needs a Meta App ID", "Facebook needs a Page", "StreamHub couldn't check Facebook" or "Facebook is not connected", with **Open Accounts**.
+1. Open **Post videos** (G V). A banner says "Coming next: Uploading and publishing". Scheduling is built; nothing is sent to any platform. If YouTube is ticked and not usable, a warning reads "YouTube needs a Google client ID" (no client ID saved) or "YouTube is not connected", with an **Open Accounts** button. If Facebook is ticked and not usable, a warning reads "Facebook needs a Meta App ID", "Facebook needs a Page", "StreamHub couldn't check Facebook" or "Facebook is not connected", with **Open Accounts**.
 2. **Choose video** (becomes **Change video**): a Windows file dialog titled "Choose your edited video" accepts mp4, mov, m4v, webm, mkv, avi. The screen shows name and size in MB. The file path stays inside the app's main process and is **not saved in the plan** (only name and size).
 3. **Shared title**, **Description**, **Tags (comma separated)**.
 4. **Publish at (this PC's time zone)**: a date and time picker.
@@ -185,15 +185,15 @@ The card "Still to decide" lists open questions: Kick client secret versus the n
 10. Saving or deleting creates, moves or cancels jobs (one per plan and platform). A plan with a future time creates one job per ticked platform.
 11. **Schedule status** (bottom): list of jobs with title, platform, due time and a status word (section 9), refreshed every 5 seconds, and the checklist in section 8. "Nothing scheduled. Save a plan with a future time." appears when there are no jobs. Cancelled jobs are hidden.
 
-What really happens to a job in v0.4.1 (from `packages/core/src/scheduler.ts`):
+What really happens to a job in v0.5.0 (from `packages/core/src/scheduler.ts`):
 
-- **YouTube and Facebook (platform schedules it):** the app tries to hand the video over **right away** (not at the due time) unless the due time is less than 10 minutes away, in which case it is **Missed**. With no login or file, the try ends at once in **Needs you**. In the unreleased tree a connected YouTube or Facebook with a valid file is actually sent (unverified against the real services); a Facebook Reel needs at least 10 minutes lead (unverified rule) and Facebook publishes it at the due time.
+- **YouTube and Facebook (platform schedules it):** the app tries to hand the video over **right away** (not at the due time) unless the due time is less than 10 minutes away, in which case it is **Missed**. With no login or file, the try ends at once in **Needs you**. In v0.5.0 a connected YouTube or Facebook with a valid file is actually sent (unverified against the real services); a Facebook Reel needs at least 10 minutes lead (unverified rule) and Facebook publishes it at the due time.
 - **Instagram, TikTok, X (StreamHub timer):** the job waits as **Waiting** until the due time, then becomes **Needs you**. More than 6 hours late it becomes **Missed**.
 - The sample screenshots in `design/screenshots/post-videos-7` to `9` use sample statuses.
 
 ## 8. Running unattended (preparing the PC)
 
-In v0.4.1 this only prepares the PC; nothing will be posted while you are away.
+In v0.5.0 this only prepares the PC; nothing will be posted while you are away.
 
 The checklist at the bottom of Post videos is titled "Ready to run unattended":
 
@@ -208,12 +208,12 @@ The checklist at the bottom of Post videos is titled "Ready to run unattended":
 1. The start-with-Windows line shows ✓.
 2. The PC is plugged in and you did not set it to sleep manually (see below).
 3. You are signed in to Windows. StreamHub only starts after you sign in.
-4. In Schedule status each post shows **Waiting** (for the timer platforms). In v0.4.1 do not expect **Scheduled on platform** or **Posted**: those need the uploader, which does not exist.
+4. In Schedule status each post shows **Waiting** (for the timer platforms). In v0.5.0 do not expect **Scheduled on platform** or **Posted**: those need the uploader, which does not exist.
 5. Do not use the tray **Quit** unless you accept losing the posts (it warns).
 
 **Not covered** (stated in the app): sleep you start yourself, shutdown, closing the laptop lid, a restart before you sign in to Windows.
 
-**Checking the next morning:** open StreamHub (tray icon or Start menu), go to **Post videos**, read Schedule status. A Windows notification titled "StreamHub needs you" is shown when a job becomes Needs you, Missed or Failed (shown only if Windows supports notifications; behaviour under Focus Assist is **unverified**). In v0.4.1 you should expect Needs you with the reason "Platform login and the uploader are not built yet, so StreamHub could not send this post."
+**Checking the next morning:** open StreamHub (tray icon or Start menu), go to **Post videos**, read Schedule status. A Windows notification titled "StreamHub needs you" is shown when a job becomes Needs you, Missed or Failed (shown only if Windows supports notifications; behaviour under Focus Assist is **unverified**). In v0.5.0 you should expect Needs you with the reason "Platform login and the uploader are not built yet, so StreamHub could not send this post."
 
 ## 9. Job status words
 
@@ -222,13 +222,13 @@ The words on screen, the internal name, when it happens, and what to do.
 | On screen                 | Internal      | Meaning                                                                                                                                            | What you do                                                                                                                                                  |
 | ------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Waiting (◔)               | `scheduled`   | Saved, not started. For StreamHub-timer platforms it waits for the due time                                                                        | Keep StreamHub running. Delete or edit the plan to cancel or move it                                                                                         |
-| Uploading (↑)             | `uploading`   | StreamHub is handing a platform-scheduled post over                                                                                                | Wait. In v0.4.1 this lasts an instant                                                                                                                        |
-| Scheduled on platform (✓) | `on_platform` | The platform holds the post and will publish it itself (StreamHub may be closed)                                                                   | Nothing. **Cannot occur in v0.4.1** (no uploader)                                                                                                            |
-| Posting (↑)               | `publishing`  | StreamHub is posting now                                                                                                                           | Wait. In v0.4.1 an instant                                                                                                                                   |
-| Posted (✓)                | `published`   | The platform confirmed it                                                                                                                          | Nothing. **Cannot occur in v0.4.1**. The app never shows this without a platform answer                                                                      |
-| Needs you (!)             | `needs_user`  | StreamHub could not or must not continue alone. Also after a crash or restart while sending: it may or may not have gone out                       | Read the reason shown under the job. In v0.4.1: the post was **not** sent; post it by hand. After a crash, check the platform first so you do not post twice |
+| Uploading (↑)             | `uploading`   | StreamHub is handing a platform-scheduled post over                                                                                                | Wait. In v0.5.0 this lasts an instant                                                                                                                        |
+| Scheduled on platform (✓) | `on_platform` | The platform holds the post and will publish it itself (StreamHub may be closed)                                                                   | Nothing. **Cannot occur in v0.5.0** (no uploader)                                                                                                            |
+| Posting (↑)               | `publishing`  | StreamHub is posting now                                                                                                                           | Wait. In v0.5.0 an instant                                                                                                                                   |
+| Posted (✓)                | `published`   | The platform confirmed it                                                                                                                          | Nothing. **Cannot occur in v0.5.0**. The app never shows this without a platform answer                                                                      |
+| Needs you (!)             | `needs_user`  | StreamHub could not or must not continue alone. Also after a crash or restart while sending: it may or may not have gone out                       | Read the reason shown under the job. In v0.5.0: the post was **not** sent; post it by hand. After a crash, check the platform first so you do not post twice |
 | Missed (!)                | `missed`      | Timer job: more than 6 hours late. Platform-scheduled job: due in under 10 minutes when it was picked up ("Too late to hand this to the platform") | Not posted. Pick a later time or post by hand                                                                                                                |
-| Failed (✕)                | `failed`      | Six tries failed (five waits of about 30 s, 2 min, 10 min, 30 min and 30 min, each varied by up to 20%)                                            | Read the reason. **Cannot occur in v0.4.1** because the not-built answer goes to Needs you at once                                                           |
+| Failed (✕)                | `failed`      | Six tries failed (five waits of about 30 s, 2 min, 10 min, 30 min and 30 min, each varied by up to 20%)                                            | Read the reason. **Cannot occur in v0.5.0** because the not-built answer goes to Needs you at once                                                           |
 | Cancelled (–)             | `cancelled`   | The plan was changed or deleted before the job started                                                                                             | Hidden from the list. Nothing to do                                                                                                                          |
 
 The 6 hour and 10 minute values are product defaults; the 10 minutes mirrors a Facebook sample constant that is not confirmed as a platform rule (`scheduler.ts` comment).
@@ -279,7 +279,7 @@ The **exact Windows path of `userData` is unverified** (`docs/adr/0001-config-an
 | "Secure storage is only available in the desktop app"                      | You opened it in a browser; use the installed app                                           |
 | Save says "Invalid value for NAME"                                         | Empty, or over 4096 characters                                                              |
 | Import says too large                                                      | The file is over 100,000 bytes, so it is not treated as a `.env` file                       |
-| A job says "Needs you: Platform login and the uploader are not built yet…" | Expected in v0.4.1. Post by hand                                                            |
+| A job says "Needs you: Platform login and the uploader are not built yet…" | Expected in v0.5.0. Post by hand                                                            |
 | A job says "StreamHub stopped while sending this…"                         | StreamHub closed mid-send. Check the platform before trying again                           |
 | A job says "StreamHub was not running in time, so this was not posted."    | Missed (over 6 h late)                                                                      |
 | "Too late to hand this to the platform to schedule. Pick a later time."    | Due in under 10 minutes; choose a later time                                                |
@@ -295,13 +295,13 @@ If the app misbehaves, tell the team the exact text on screen; a bug report addr
 
 ## 14. FAQ
 
-**Does it post my video to YouTube?** No, not in v0.4.1. Uploader code exists unreleased, without a screen and unverified against real Google. The same holds for Facebook Reels and Meta.
+**Does it post my video to YouTube?** No, not in v0.5.0. Uploader code shipped in v0.5.0, without a screen and unverified against real Google. The same holds for Facebook Reels and Meta.
 
 **Will it stream for me?** No. OBS streams; StreamHub never touches video.
 
 **Does it set my stream title on Twitch/Kick at the prep time?** No. The Tonight text says so as a plan; nothing is wired.
 
-**Can I leave the PC off at post time?** For the future native platforms the design is that the platform publishes (spec, decision 3), but nothing is uploaded in v0.4.1. For all others StreamHub must be running.
+**Can I leave the PC off at post time?** For the future native platforms the design is that the platform publishes (spec, decision 3), but nothing is uploaded in v0.5.0. For all others StreamHub must be running.
 
 **Are my keys safe?** Encrypted with your Windows account; protects against other Windows users, not other programs you run. See section 6.
 
