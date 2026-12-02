@@ -47,7 +47,7 @@ OAuth login, upload engine, TikTok audit, Instagram Facebook-Login-for-Business 
 
 ## Unattended scheduling (CEO requirement, non-negotiable, 2026-12-02)
 
-Status: **not built in 0.3.0.** The app has no scheduler, no job store, no start-with-Windows and no sleep prevention (verified by search of `packages/` by the QA and Product roles). It has hide-to-tray and a single-instance lock.
+Status: **engine built in 0.4.0** (it did not exist in 0.3.0). Delivered: `jobs.json` job store with restart recovery, tick loop with backoff, grace window and idempotent state writes, start with Windows (`--hidden`), sleep guard only while a job needs the PC, wake after sleep or unlock, Windows notifications, quit warning, Schedule status view and readiness checklist. **Not delivered yet:** platform login and the uploader, so a due job becomes Needs you; the sign-in and file checks; the `SecretStore` temporarily-unavailable state. Not tested on a real Windows 11 PC.
 
 Reviewed by Architect, QA/Security/DevOps and Product/UX. PM decisions:
 
@@ -65,3 +65,14 @@ Reviewed by Architect, QA/Security/DevOps and Product/UX. PM decisions:
 Unverified (needs a real Windows PC or real accounts): `safeStorage` while the PC is locked, `powerSaveBlocker` under modern standby, start-before-sign-in, YouTube Short `publishAt`, Facebook minimum lead time, Instagram publish idempotency, token lifetimes, quotas and app review, toast delivery under Focus Assist.
 
 Acceptance criteria: a saved future post goes out with no clicks while the app runs; native platforms show "Scheduled on platform" and publish with StreamHub closed (real-account test); Instagram posts at the due time or shows "Needs you"; TikTok and X are never labelled Posted or Scheduled; state survives restart with no double post; the checklist reflects real state; CI covers the job state machine with an injected clock, a mocked fetch and restart tests; one end-to-end run on a real Windows 11 PC with real accounts before release.
+
+### CEO decision on TikTok and X (2026-12-02)
+
+The CEO decided StreamHub triggers TikTok and X posts itself at the due time, as a user posting, and accepts the risk after review with consultants. The Security role compared two routes (details and sources in the team report summary below); all TikTok and X policy statements are UNVERIFIED because the official docs are not reachable from the build environment.
+
+| Route                                         | Result                                                                                                                                                                                                       | Risk                                                                                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Official API called by the StreamHub timer | X: endpoints confirmed in the research, API tier and pricing UNVERIFIED. TikTok: public posting needs the app audit; unaudited apps are private-only, and the inbox draft has no caption and expires in 24 h | Low fragility; audit may be refused                                                                                                         |
+| B. Drive the logged-in web page               | No audit needed                                                                                                                                                                                              | High fragility (captcha, selector changes), a session cookie is a full-account credential, ban risk documented only by third-party projects |
+
+PM decision: build the engine so each platform plugs in as a separate poster. X goes through route A first. TikTok starts with route A (audit) and the draft as the interim; route B for TikTok only if the audit is refused and the CEO confirms, in an isolated encrypted session, with captcha or login failure always ending in Needs you. TikTok and X are never labelled Posted or Scheduled without a platform answer.

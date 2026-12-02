@@ -9,6 +9,9 @@ declare global {
       storageStatus(): Promise<{ available: boolean; weak: boolean; backend: string }>;
       loadUploads(): Promise<unknown | null>;
       saveUploads(value: unknown): Promise<void>;
+      listJobs(): Promise<unknown[]>;
+      getStartup(): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }>;
+      setStartup(on: boolean): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }>;
       pickVideo(): Promise<{ id: string; name: string; size: number } | null>;
       secretsStatus(): Promise<Record<string, boolean>>;
       secretsSet(values: Record<string, string>): Promise<void>;

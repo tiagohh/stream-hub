@@ -5,9 +5,9 @@ Update this at the end of every session. Keep it short and factual.
 ## Where we are
 
 - Core library: YouTube, Twitch, Kick, X (manual) and Rumble (manual) adapters, token refresh, daily template, runner. Not yet tested against live APIs. Rumble research and open questions: `docs/RUMBLE.md`.
-- Version: moving to 0.3.0 (package versions are still 0.1.0 until the bump; `packages/*/package.json`).
+- Version: 0.4.0 (`packages/*/package.json`). Latest release: https://github.com/tiagohh/stream-hub/releases/latest (v0.3.0 is published with the installer and SHA256SUMS; v0.4.0 is published when its build passes).
 - Desktop app: Electron + React shell. Template and Tonight (config part) use real saved config. **Accounts** is now a real setup screen: encrypted storage of developer app IDs, secrets and stream keys, with guide steps and Coming-next markers (`docs/adr/0001-config-and-secrets.md`). Calendar, Activity and the status parts of Tonight show sample data under a Coming-next banner.
-- **Post videos** screen (v0.3.0, `packages/app/src/renderer/src/pages/PostVideos.tsx`): a planner for one video with shared title, description, tags and time; YouTube Video or Short; destinations YouTube, TikTok, Facebook, Instagram, X. Per-platform copy and checks come from `packages/core/src/uploads.ts`. Plans are saved in `uploads.json` (validated by `packages/app/src/shared/uploads.ts`; `docs/adr/0003-uploads-config-separation.md`). No OAuth and no upload yet: shown as Coming next, nothing is sent to any platform. Spec: `docs/specs/post-videos.md`; research: `docs/research/uploads-*.md`. Schedule modes: native (YouTube, Facebook Reels), app timer (Instagram), manual finish (TikTok draft, X). All platform limits are reported, not confirmed.
+- **Post videos** screen (v0.3.0, `packages/app/src/renderer/src/pages/PostVideos.tsx`): a planner for one video with shared title, description, tags and time; YouTube Video or Short; destinations YouTube, TikTok, Facebook, Instagram, X. Per-platform copy and checks come from `packages/core/src/uploads.ts`. Plans are saved in `uploads.json` (validated by `packages/app/src/shared/uploads.ts`; `docs/adr/0003-uploads-config-separation.md`). No OAuth and no upload yet: shown as Coming next, nothing is sent to any platform. Spec: `docs/specs/post-videos.md`; research: `docs/research/uploads-*.md`. Schedule modes: native (YouTube, Facebook Reels), StreamHub timer (Instagram, TikTok, X; CEO decision 2026-12-02). **0.4.0 adds the unattended scheduler** (`packages/core/src/scheduler.ts`, `packages/app/src/main/scheduler.ts`, `jobs.json`): saved plans become jobs that survive restarts, with start with Windows (tray), sleep guard, wake after sleep or unlock, notifications, and a Schedule status view. Until the uploader exists, a job that comes due becomes **Needs you** with the reason; nothing is ever shown as Posted without a platform answer. TikTok stays private or draft until its app audit; X API access is unverified. Not tested on a real Windows 11 PC. All platform limits are reported, not confirmed.
 - Security and robustness pass (done): corrupt `secrets.json` is renamed aside, undecryptable values count as not saved, config validated by `configProblem` (`packages/app/src/shared/config.ts`), serialized atomic saves (`packages/app/src/main/jsonstore.ts`), IPC sender check `trusted()`, `will-redirect` guard, `webviewTag: false`, tightened CSP, Electron fuses in `packages/app/electron-builder.yml`, clipboard cleared on quit. Not yet run on a real Windows 11 PC.
 - First build: unsigned NSIS installer built on a GitHub Windows runner (`.github/workflows/windows-build.yml`, run 46842005875: package, silent install, launch for 15 s, uninstall all succeeded). Nobody has used it on a real Windows 11 PC yet.
 - Tooling: ESLint, Prettier, Vitest, CI workflow (`.github/workflows/ci.yml`), role skills and agents imported (`THIRD_PARTY_SKILLS.md`).
@@ -23,17 +23,17 @@ Update this at the end of every session. Keep it short and factual.
 
 ## Milestones
 
-| #   | Milestone                                                                                                             | State                            |
-| --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| M1  | YouTube login (loopback + PKCE), token storage with `safeStorage`, background scheduler with wake-from-sleep handling | next                             |
-| M2  | Twitch login and apply at prep time                                                                                   | todo                             |
-| M3  | Kick login (PKCE) and apply at prep time                                                                              | todo                             |
-| M4  | Calendar, Accounts, Activity screens on real data; thumbnails                                                         | todo                             |
-| M5  | X: manual assist polish; API only if access is granted                                                                | todo                             |
-| M6  | Windows installer (first unsigned build done), signing, auto-update, clean-VM test                                    | doing                            |
-| M7  | Beta with the client, fixes, v1.0.0                                                                                   | todo                             |
-| P1  | Post videos planner, v0.3.0 (screen, `uploads.json`, per-platform copy and checks)                                    | built; release not yet published |
-| P2  | Post videos: platform login (OAuth) and upload engine                                                                 | next release                     |
+| #   | Milestone                                                                                                             | State             |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| M1  | YouTube login (loopback + PKCE), token storage with `safeStorage`, background scheduler with wake-from-sleep handling | next              |
+| M2  | Twitch login and apply at prep time                                                                                   | todo              |
+| M3  | Kick login (PKCE) and apply at prep time                                                                              | todo              |
+| M4  | Calendar, Accounts, Activity screens on real data; thumbnails                                                         | todo              |
+| M5  | X: manual assist polish; API only if access is granted                                                                | todo              |
+| M6  | Windows installer (first unsigned build done), signing, auto-update, clean-VM test                                    | doing             |
+| M7  | Beta with the client, fixes, v1.0.0                                                                                   | todo              |
+| P1  | Post videos planner, v0.3.0 (screen, `uploads.json`, per-platform copy and checks)                                    | released (v0.3.0) |
+| P2  | Post videos: platform login (OAuth) and upload engine                                                                 | next release      |
 
 M4 note: Accounts is already a real setup screen; Calendar, Activity and the status parts of Tonight still show sample data.
 
@@ -49,7 +49,7 @@ M4 note: Accounts is already a real setup screen; Calendar, Activity and the sta
 ## Risks
 
 - GitHub reported 18 Dependabot alerts on push (15 high, 3 moderate). Classification (dev-only or shipped) is unverified: `npm audit` failed with ENOLOCK in the agent sandbox. Partly verified 2026-12-02 with a lockfile: local `npm audit` finds 7 (1 high `tar`, 6 moderate electron-builder/minimatch chain), and `npm audit --omit=dev` finds 0, so these are build tooling and not shipped in the app. The count differs from GitHub's 18, which is unreconciled; read the Security tab.
-- Release: the owner wants the installer and SHA256SUMS in a GitHub Release tagged v0.3.0. Release assets: see GitHub Releases once published. The installer is unsigned.
+- Release: the owner wants the installer and SHA256SUMS in a GitHub Release tagged v0.3.0. Release assets: https://github.com/tiagohh/stream-hub/releases/latest. The installer is unsigned.
 - Google verification and X access approval durations are unverified; start early.
 - Kick's token refresh requires a `client_secret` (KickDevDocs, "Refresh Token Endpoint"), which conflicts with "never ship secrets in the app". Decision needed.
 - Kick has no scheduling API, so the app must be running at prep time.

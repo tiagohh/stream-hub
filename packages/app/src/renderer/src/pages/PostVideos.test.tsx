@@ -30,6 +30,30 @@ describe("PostVideos", () => {
 
   it("says nothing is sent to platforms yet", async () => {
     await renderWithConfig(<PostVideos />);
-    expect(screen.getByText(/Nothing is sent to any platform/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing is sent to any\s+platform/)).toBeInTheDocument();
+  });
+
+  it("shows job status in words and never Posted for a job that needs the user", async () => {
+    const job = (platform: string, state: string, detail?: string) => ({
+      id: `p:${platform}`,
+      planId: "p",
+      platform,
+      mode: "timer",
+      dueAt: "2026-12-05T18:00:00Z",
+      state,
+      attempts: 1,
+      detail,
+      updatedAt: "2026-12-05T10:00:00Z",
+    });
+    const listJobs = vi
+      .fn()
+      .mockResolvedValue([job("tiktok", "needs_user", "Could not send"), job("instagram", "scheduled")]);
+    const setStartup = vi.fn().mockResolvedValue({ openAtLogin: true, executableWillLaunchAtLogin: true });
+    await renderWithConfig(<PostVideos />, undefined, { listJobs, setStartup });
+    expect(await screen.findByText(/Needs you/)).toBeInTheDocument();
+    expect(screen.getByText(/Waiting/)).toBeInTheDocument();
+    expect(screen.queryByText(/Posted/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Turn on" }));
+    expect(setStartup).toHaveBeenCalledWith(true);
   });
 });

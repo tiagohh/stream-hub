@@ -2,7 +2,7 @@
 
 Desktop app for Windows 11 that sets up and schedules a daily live stream on **YouTube, Twitch, Kick, X and Rumble** from a single form. Fill in the title, description, thumbnail and category once; StreamHub creates or prepares the event on every platform and shows the stream keys. Streaming itself stays in OBS: the app never touches video.
 
-> Status: early build, moving to version 0.3.0. See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; **[Download the latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`).
+> Status: early build, version 0.4.0 (scheduler engine; real uploads are next). See [Roadmap](#roadmap). X and Rumble live-stream support is out of scope for now. The Windows installer is unsigned; **[Download the latest release](https://github.com/tiagohh/stream-hub/releases/latest)** (installer and `SHA256SUMS`).
 
 ## What it does
 
@@ -77,17 +77,18 @@ The renderer has no Node access (context isolation and sandbox on, `webviewTag` 
 
 ## Roadmap
 
-| #   | Milestone                                                                                 | State                                      |
-| --- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
-| M0  | Core library, Electron shell, Template and Tonight screens                                | done                                       |
-| M1  | YouTube login (PKCE), secure token storage, background scheduler with sleep/wake handling | next                                       |
-| M2  | Twitch login and apply at prep time                                                       | todo                                       |
-| M3  | Kick login and apply at prep time                                                         | todo                                       |
-| M4  | Calendar and Activity on real data (Accounts is a real setup screen already)              | todo                                       |
-| M5  | X: copy-paste polish, API only if access is available                                     | todo                                       |
-| M6  | Windows installer, signing, auto-update                                                   | doing                                      |
-| P1  | Post videos planner (v0.3.0)                                                              | built; release v0.3.0 (see Latest release) |
-| P2  | Post videos: platform login and real upload                                               | next release                               |
+| #   | Milestone                                                                                 | State                     |
+| --- | ----------------------------------------------------------------------------------------- | ------------------------- |
+| M0  | Core library, Electron shell, Template and Tonight screens                                | done                      |
+| M1  | YouTube login (PKCE), secure token storage, background scheduler with sleep/wake handling | next                      |
+| M2  | Twitch login and apply at prep time                                                       | todo                      |
+| M3  | Kick login and apply at prep time                                                         | todo                      |
+| M4  | Calendar and Activity on real data (Accounts is a real setup screen already)              | todo                      |
+| M5  | X: copy-paste polish, API only if access is available                                     | todo                      |
+| M6  | Windows installer, signing, auto-update                                                   | doing                     |
+| P1  | Post videos planner (v0.3.0)                                                              | released (v0.3.0)         |
+| P1b | Unattended scheduler: job store, start with Windows, sleep guard, status view (v0.4.0)    | built; see Latest release |
+| P2  | Post videos: platform login and real upload                                               | next release              |
 
 Not in v1: changing OBS settings, automatic streaming to X or Rumble. X and Rumble live-stream support is out of scope for now. Details: `docs/STATUS.md`.
 

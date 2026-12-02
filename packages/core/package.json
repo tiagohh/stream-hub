@@ -1,6 +1,6 @@
 {
   "name": "@streamhub/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "license": "MIT",
   "main": "src/index.ts",
@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./template": "./src/template.ts",
     "./types": "./src/types.ts",
-    "./uploads": "./src/uploads.ts"
+    "./uploads": "./src/uploads.ts",
+    "./scheduler": "./src/scheduler.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -24,7 +24,7 @@ Contents
 
 A Windows 11 desktop app. You fill one form (title, description, category, thumbnail, time) and it sets up your daily live stream on **YouTube, Twitch, Kick, X and Rumble**. You still stream from **OBS**; StreamHub only creates the events and shows the stream keys.
 
-Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Mockups: 7 JPEGs plus 6 `post-videos-*` real-app shots in `design/screenshots/` and `streamhub-mockups.zip`, made for the Windows desktop window (one narrow-window view).
+Open items (Rumble research, Instagram DM limit, Windows tests of the `.bat` files) are pinned as TBD in `TODO.md`. Mockups: 7 JPEGs plus 9 `post-videos-*` real-app shots in `design/screenshots/` and `streamhub-mockups.zip`, made for the Windows desktop window (one narrow-window view).
 
 Where things stand: the shell and the Template/Tonight screens work with real saved settings, and the new **Post videos** screen plans a video post (section 13). X and Rumble live-stream support is out of scope for now. Platform logins and the real scheduler are the next milestones. Current status is always in `docs/STATUS.md`; the open review items are in `docs/REVIEW.md`.
 

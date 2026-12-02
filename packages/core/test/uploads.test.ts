@@ -61,6 +61,8 @@ describe("uploads", () => {
     expect(
       checkPlatform(post(), "instagram", file, now).some((i) => i.text.includes("must be running")),
     ).toBe(true);
-    expect(checkPlatform(post(), "tiktok", file, now).some((i) => i.text.includes("draft"))).toBe(true);
+    expect(checkPlatform(post(), "tiktok", file, now).some((i) => i.text.includes("private-only"))).toBe(
+      true,
+    );
   });
 });

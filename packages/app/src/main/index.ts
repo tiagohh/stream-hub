@@ -3,11 +3,14 @@ import {
   app,
   BrowserWindow,
   Menu,
+  Notification,
   Tray,
   clipboard,
   dialog,
   ipcMain,
   nativeImage,
+  powerMonitor,
+  powerSaveBlocker,
   safeStorage,
   shell,
 } from "electron";
@@ -19,6 +22,9 @@ import { parseEnv } from "../shared/secrets";
 import { configProblem } from "../shared/config";
 import { uploadsProblem } from "../shared/uploads";
 import { JsonStore } from "./jsonstore";
+import { JobScheduler, notBuiltRunner } from "./scheduler";
+import { jobsProblem } from "../shared/jobs";
+import type { UploadsConfig } from "../shared/uploads";
 
 const configPath = () => join(app.getPath("userData"), "config.json");
 
@@ -136,7 +142,26 @@ function createTray() {
     Menu.buildFromTemplate([
       { label: "Open StreamHub", click: showWindow },
       { type: "separator" },
-      { label: "Quit", click: () => ((quitting = true), app.quit()) },
+      {
+        label: "Quit",
+        click: () => {
+          const waiting = scheduler.list().filter((j) => j.state === "scheduled" || j.state === "uploading");
+          if (
+            waiting.length &&
+            dialog.showMessageBoxSync({
+              type: "warning",
+              buttons: ["Keep running", "Quit anyway"],
+              defaultId: 0,
+              cancelId: 0,
+              title: "Posts are waiting",
+              message: `${waiting.length} scheduled post(s) will not go out if you quit StreamHub.`,
+            }) === 0
+          )
+            return;
+          quitting = true;
+          app.quit();
+        },
+      },
     ]),
   );
   tray.on("click", showWindow);
@@ -144,11 +169,56 @@ function createTray() {
 
 const configStore = new JsonStore(configPath(), configProblem);
 const uploadsStore = new JsonStore(join(app.getPath("userData"), "uploads.json"), uploadsProblem);
+const jobsStore = new JsonStore(join(app.getPath("userData"), "jobs.json"), jobsProblem);
+
+let sleepBlock: number | null = null;
+const scheduler = new JobScheduler(
+  jobsStore,
+  notBuiltRunner,
+  () => new Date(),
+  (job) => {
+    if (!Notification.isSupported()) return;
+    const n = new Notification({
+      title: "StreamHub needs you",
+      body: `${job.platform}: ${job.detail ?? "Open StreamHub to see what happened."}`,
+    });
+    n.on("click", showWindow);
+    n.show();
+  },
+  // Keep the PC awake only while a job still needs StreamHub to be running.
+  (pending) => {
+    if (pending && sleepBlock === null) sleepBlock = powerSaveBlocker.start("prevent-app-suspension");
+    if (!pending && sleepBlock !== null) {
+      powerSaveBlocker.stop(sleepBlock);
+      sleepBlock = null;
+    }
+  },
+);
 
 ipcMain.handle("config:load", (e) => (trusted(e), configStore.load()));
 ipcMain.handle("config:save", (e, config: unknown) => (trusted(e), configStore.save(config)));
 ipcMain.handle("uploads:load", (e) => (trusted(e), uploadsStore.load()));
-ipcMain.handle("uploads:save", (e, value: unknown) => (trusted(e), uploadsStore.save(value)));
+ipcMain.handle("uploads:save", async (e, value: unknown) => {
+  trusted(e);
+  await uploadsStore.save(value);
+  await scheduler.sync((value as UploadsConfig).plans);
+});
+ipcMain.handle("jobs:list", (e) => (trusted(e), scheduler.list()));
+
+// Start with Windows, hidden in the tray, so scheduled posts survive a reboot once the user signs in.
+const startupState = () => {
+  const s = app.getLoginItemSettings({ args: ["--hidden"] });
+  return {
+    openAtLogin: s.openAtLogin,
+    executableWillLaunchAtLogin: s.executableWillLaunchAtLogin ?? s.openAtLogin,
+  };
+};
+ipcMain.handle("startup:get", (e) => (trusted(e), startupState()));
+ipcMain.handle("startup:set", (e, on: unknown) => {
+  trusted(e);
+  app.setLoginItemSettings({ openAtLogin: on === true, args: ["--hidden"] });
+  return startupState();
+});
 
 // The video path stays here; the renderer only gets an id, the name and the size.
 const pickedVideos = new Map<string, string>();
@@ -221,12 +291,17 @@ ipcMain.handle("secrets:import-env", async (e) => {
 
 if (gotLock) {
   app.whenReady().then(() => {
-    createWindow();
+    if (!process.argv.includes("--hidden")) createWindow();
     createTray();
+    void scheduler.start();
+    // After sleep or unlock, check at once (a few seconds later so the network is back).
+    powerMonitor.on("resume", () => scheduler.wake(5000));
+    powerMonitor.on("unlock-screen", () => scheduler.wake(1000));
   });
 }
 
 app.on("before-quit", () => {
   quitting = true;
+  scheduler.stop();
   void clearCopied();
 });

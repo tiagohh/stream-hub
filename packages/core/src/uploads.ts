@@ -76,20 +76,20 @@ export const CAPABILITIES: Record<UploadPlatform, Capability> = {
   },
   tiktok: {
     label: "TikTok",
-    schedule: "manual",
+    schedule: "timer",
     titleGoesTo: "caption",
     hasDescription: false,
     hasTags: false,
-    note: "Without TikTok's app audit, a video can only arrive as a draft with no caption; you finish it in the TikTok app within 24 hours.",
+    note: "StreamHub posts it at the scheduled time while it is running. Until TikTok approves the app (audit), posts can only be private or arrive as a draft you finish in TikTok.",
     limits: [{ field: "caption", max: 2200, unit: "chars", source: "uploads-tiktok-x.md, TikTok" }],
   },
   x: {
     label: "X",
-    schedule: "manual",
+    schedule: "timer",
     titleGoesTo: "caption",
     hasDescription: false,
     hasTags: false,
-    note: "X has no scheduling in its API and video limits are not verified, so you finish this post in X.",
+    note: "X has no scheduling in its API, so StreamHub posts at the scheduled time while it is running. X API access and video limits are not verified.",
     limits: [
       {
         field: "caption",
@@ -210,8 +210,8 @@ export function checkPlatform(
   }
   if (platform === "tiktok") {
     issues.push({
-      level: "info",
-      text: "Arrives as a draft without a caption. Copy the caption below into TikTok.",
+      level: "warn",
+      text: "Until TikTok approves StreamHub (app audit), posts are private-only or arrive as a draft without a caption.",
     });
   }
   if (cap.schedule === "timer") {

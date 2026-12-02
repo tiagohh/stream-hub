@@ -17,6 +17,7 @@ import {
   type UploadsConfig,
 } from "../../../shared/uploads";
 import { ComingNext } from "../components";
+import ScheduleStatus from "./ScheduleStatus";
 
 const MODE_LABEL = {
   native: "Platform schedules it",
@@ -141,8 +142,8 @@ export default function PostVideos() {
           <b>
             <ComingNext /> Uploading and publishing
           </b>
-          For now this screen plans and checks your post and keeps it on this PC. Nothing is sent to any
-          platform until platform login and the uploader are added.
+          Scheduling is built: saved plans become jobs that survive restarts. Nothing is sent to any platform
+          until platform login and the uploader are added; at the due time a job tells you it could not send.
         </div>
       </div>
       {error && (
@@ -298,6 +299,8 @@ export default function PostVideos() {
           </div>
         ))}
       </section>
+
+      <ScheduleStatus title={(id) => plans.find((p) => p.id === id)?.post.title ?? ""} />
     </main>
   );
 }
