@@ -185,6 +185,24 @@ describe("runPlan", () => {
     ]);
     expect(res[0].message).toBe("quota");
   });
+
+  it("reports non-Error throws as text", async () => {
+    const odd: PlatformAdapter = {
+      id: "youtube",
+      schedule: async () => {
+        throw "plain string";
+      },
+      apply: async () => ({ platform: "youtube", status: "applied", fields: {} }),
+    };
+    const res = await runPlan({ youtube: odd }, { ...plan, platforms: ["youtube"] }, "schedule");
+    expect(res[0].message).toBe("plain string");
+  });
+});
+
+describe("EnvFileTokenStore", () => {
+  it("rejects keys that are not plain env names", () => {
+    expect(() => new EnvFileTokenStore("/tmp/x", "A.*")).toThrow(/Invalid env key/);
+  });
 });
 
 describe("refreshingTokens", () => {

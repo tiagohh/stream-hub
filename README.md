@@ -11,10 +11,13 @@ Status: early build. The Electron + React shell, the Template and Tonight screen
 | Kick     | Title/category applied before start (no scheduling API)       |
 | X        | Manual assist now; Livestream API needs an Enterprise plan    |
 
-Secrets go in `.env` (never committed) or the OS keychain.
+Developer app IDs go in `.env` (never committed). Login tokens will go in the Windows credential store (`safeStorage`); see `docs/REVIEW.md`.
 
 ## For AI agents and contributors
 
+- [`hey_dude.md`](hey_dude.md): beginner guide, install, VS Code, copy-paste AI commands
+- `install.bat` (Windows) or `install.sh` (Linux): one-click setup
+- [`docs/REVIEW.md`](docs/REVIEW.md): latest project review and open items
 - [`AGENTS.md`](AGENTS.md): quick orientation and rules
 - [`docs/ai/ORCHESTRATION.md`](docs/ai/ORCHESTRATION.md): playbook, role map, VS Code workflow
 - [`docs/STATUS.md`](docs/STATUS.md): current status and next steps

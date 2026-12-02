@@ -8,7 +8,8 @@ let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let quitting = false;
 
-if (!app.requestSingleInstanceLock()) app.quit();
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
 app.on("second-instance", () => showWindow());
 
 function showWindow() {
@@ -16,6 +17,14 @@ function showWindow() {
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
+}
+
+function isHttps(url: string) {
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 function createWindow() {
@@ -43,9 +52,18 @@ function createWindow() {
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("https://")) shell.openExternal(url);
+    if (isHttps(url)) shell.openExternal(url);
     return { action: "deny" };
   });
+
+  // The window must never leave the app; external pages open in the browser.
+  win.webContents.on("will-navigate", (e, url) => {
+    const appUrl = process.env.ELECTRON_RENDERER_URL;
+    if (appUrl && url.startsWith(appUrl)) return;
+    e.preventDefault();
+    if (isHttps(url)) shell.openExternal(url);
+  });
+  win.webContents.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
 
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else win.loadFile(join(__dirname, "../renderer/index.html"));
@@ -87,9 +105,11 @@ ipcMain.handle("storage:status", () => {
   return { available, backend, weak: backend === "basic_text" || !available };
 });
 
-app.whenReady().then(() => {
-  createWindow();
-  createTray();
-});
+if (gotLock) {
+  app.whenReady().then(() => {
+    createWindow();
+    createTray();
+  });
+}
 
 app.on("before-quit", () => (quitting = true));

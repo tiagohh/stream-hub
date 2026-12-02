@@ -53,7 +53,9 @@ export class EnvFileTokenStore implements TokenStore {
   constructor(
     private path: string,
     private key: string,
-  ) {}
+  ) {
+    if (!/^[A-Z0-9_]+$/.test(key)) throw new Error(`Invalid env key: ${key}`);
+  }
 
   private async read(): Promise<string> {
     return readFile(this.path, "utf8").catch(() => "");

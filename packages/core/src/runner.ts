@@ -15,7 +15,7 @@ export async function runPlan(
       try {
         return await adapter[phase](plan);
       } catch (e) {
-        return { platform, status: "error", fields: {}, message: (e as Error).message };
+        return { platform, status: "error", fields: {}, message: e instanceof Error ? e.message : String(e) };
       }
     }),
   );

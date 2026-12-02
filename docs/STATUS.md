@@ -4,7 +4,7 @@ Update this at the end of every session. Keep it short and factual.
 
 ## Where we are
 
-- Core library: YouTube, Twitch, Kick and X (manual) adapters, token refresh, daily template, runner. 12 tests. Not yet tested against live APIs.
+- Core library: YouTube, Twitch, Kick and X (manual) adapters, token refresh, daily template, runner. Not yet tested against live APIs.
 - Desktop app: Electron + React shell. Template and Tonight screens use real saved config. Calendar, Accounts and Activity still show mockup data.
 - Tooling: ESLint, Prettier, Vitest, CI workflow (`.github/workflows/ci.yml`), role skills and agents imported (`THIRD_PARTY_SKILLS.md`).
 
@@ -42,3 +42,5 @@ Update this at the end of every session. Keep it short and factual.
 ## Last session
 
 - Added skills, agents, pipeline, orchestration playbook and this file.
+- Vitest 5 (clears the critical dev advisory), project review (`docs/REVIEW.md`), hardening fixes, `install.bat`, `install.sh`, `hey_dude.md`, Dependabot.
+- `install.sh` tested on a clean copy; `install.bat` is NOT yet tested on a real Windows 11 machine.

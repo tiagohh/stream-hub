@@ -32,7 +32,9 @@ export class TwitchAdapter implements PlatformAdapter {
   private async getBroadcasterId() {
     if (!this.broadcasterId) {
       const res = await readJson<{ data: { id: string }[] }>(await this.call("/users"));
-      this.broadcasterId = res.data[0].id;
+      const id = res.data[0]?.id;
+      if (!id) throw new Error("Twitch returned no user for this token");
+      this.broadcasterId = id;
     }
     return this.broadcasterId;
   }
