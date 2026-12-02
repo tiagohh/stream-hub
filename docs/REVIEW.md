@@ -2,7 +2,7 @@
 
 Review of the whole project against the role skills in `.github/skills` (code quality, Electron and general security, threat model, TypeScript, React and accessibility, testing, CI hardening, performance). The project is at an early stage, so most open items are features that are not built yet.
 
-Fixed in this pass: second app instance created a window, navigation and permission guards, token store key validation, runner error text for non-Error throws, Twitch empty user list, CI action pinning and timeout, Dependabot, Vitest upgrade (removes a critical dev-only advisory), `.env.example`.
+Fixed in this pass: second app instance created a window and registered a handler (now only registered when the lock is held), `will-navigate` guard (uses `details.url` and an exact origin match, per Electron `web-contents.md`), permission request and check handlers (both required, per `session.md`), `safeStorage` status now uses the async API (the sync one is deprecated and removed in Electron 46), token store key validation, runner error text for non-Error throws, Twitch empty user list, CI action pinning and timeout, Dependabot, Vitest upgrade (removes a critical dev-only advisory), `.env.example`. The main-process changes are type-checked and linted but have not been run on Windows.
 
 ## Open items (ordered by priority)
 
@@ -28,10 +28,13 @@ Fixed in this pass: second app instance created a window, navigation and permiss
 12. Split the 637 kB renderer bundle with `React.lazy` per page.
 13. Calendar, Accounts and Activity show mockup data. Label or hide them until M4.
 14. ESLint: add `no-restricted-imports` so the renderer cannot import the `@streamhub/core` root (Node-only code); consider `tseslint.configs.strict`.
-15. Handle Windows shutdown (`session-end`) in addition to `before-quit`.
+15. Handle Windows shutdown: `before-quit` is not emitted there (Electron `app.md`); use the BrowserWindow `session-end` event (`browser-window.md`).
+16. Tray icon: `nativeImage.createEmpty()` is not usable on Windows (Electron source `native_image.cc`, `notify_icon.cc`). Needs a real icon asset; the format and the on-screen result on Windows 11 are unverified.
+17. Kick token refresh requires `client_secret` (KickDevDocs), which conflicts with "no secrets in the app". Needs a user decision.
+18. Imported skills with known mismatches for this repo: see `docs/SKILL_NOTES.md`.
 
 ## Docs notes
 
-- Tokens: the rule is "OS store (`safeStorage`) in production, `.env` for developer app IDs and dev only". Not implemented yet.
+- Tokens: the plan is Windows DPAPI via `safeStorage` (async API) with the ciphertext in the app data folder, and `.env` only for developer app IDs and development. Not implemented yet.
 - `streamhub-mockups.zip` and `v1-simple.md` at the repo root are hand-off material for the designer and contractor.
 - The reviewer's line numbers were not all reliable; each fixed item was verified in code first.

@@ -26,16 +26,16 @@ Logins use OAuth 2.0 with PKCE (browser sign-in on a local loopback address). Th
 
 ## Tech
 
-| Area      | Choice                                                              |
-| --------- | ------------------------------------------------------------------- |
-| Shell     | Electron (reliable background scheduling, Node runtime)             |
-| UI        | React with a custom dark design system (see `design/`)              |
-| Language  | TypeScript, strict mode                                             |
-| Core      | `packages/core`: platform adapters, token refresh, template, runner |
-| Tests     | Vitest and Testing Library; platform APIs are always mocked         |
-| Quality   | ESLint, Prettier, GitHub Actions CI, Dependabot                     |
-| Secrets   | Windows credential store via Electron `safeStorage`; never in git   |
-| Packaging | electron-builder (NSIS installer), code signing planned             |
+| Area      | Choice                                                                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| Shell     | Electron (reliable background scheduling, Node runtime)                                                   |
+| UI        | React with a custom dark design system (see `design/`)                                                    |
+| Language  | TypeScript, strict mode                                                                                   |
+| Core      | `packages/core`: platform adapters, token refresh, template, runner                                       |
+| Tests     | Vitest and Testing Library; platform APIs are always mocked                                               |
+| Quality   | ESLint, Prettier, GitHub Actions CI, Dependabot                                                           |
+| Secrets   | Windows DPAPI via Electron `safeStorage`, ciphertext in the app data folder (not built yet); never in git |
+| Packaging | electron-builder (NSIS installer), code signing planned                                                   |
 
 ### Architecture
 

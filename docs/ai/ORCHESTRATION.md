@@ -12,7 +12,7 @@ For the next AI (or human) picking up StreamHub. Goal: take the project from its
 | Pipeline     | The stage order and gates                                           | `.github/skills/streamhub-pipeline/SKILL.md`   |
 | Status       | Where we are, what is next                                          | `docs/STATUS.md`                               |
 
-Imported skills and agents (67: 46 skills and 21 agents) came from open-source repos listed in `THIRD_PARTY_SKILLS.md`. They are starting points; edit them freely, and add `streamhub-` skills for anything project specific.
+Imported skills and agents (67: 46 skills and 21 agents) came from open-source repos listed in `THIRD_PARTY_SKILLS.md`. They are starting points, and some parts do not fit this project (pnpm, Zod 3 syntax, missing sibling skills); read `docs/SKILL_NOTES.md` first. Edit them freely, and add `streamhub-` skills for anything project specific.
 
 ## Running it from VS Code
 

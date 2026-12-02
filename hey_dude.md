@@ -160,7 +160,7 @@ GitHub is the meeting point. Neither side shares files directly, and neither sid
 | Kick     | App in your Kick developer settings                                   | Kick has no scheduling API, so the app must be running at prep time                    |
 | X        | TBD                                                                   | Plan requirement unverified (check your X developer portal); until then copy and paste |
 
-Put the IDs in `.env` (the installer created it from `.env.example`). Never post `.env` anywhere. Login tokens are saved in the Windows credential store, not in files.
+Put the IDs in `.env` (the installer created it from `.env.example`). Never post `.env` anywhere. Login tokens are not stored yet (login is a future milestone). The plan is to encrypt them with Windows DPAPI through Electron `safeStorage` and keep the encrypted file in the app's data folder.
 
 ## 10. Troubleshooting
 

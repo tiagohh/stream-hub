@@ -10,7 +10,7 @@ let quitting = false;
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
-app.on("second-instance", () => showWindow());
+else app.on("second-instance", () => showWindow());
 
 function showWindow() {
   if (!win) return createWindow();
@@ -57,13 +57,15 @@ function createWindow() {
   });
 
   // The window must never leave the app; external pages open in the browser.
-  win.webContents.on("will-navigate", (e, url) => {
+  win.webContents.on("will-navigate", (details) => {
     const appUrl = process.env.ELECTRON_RENDERER_URL;
-    if (appUrl && url.startsWith(appUrl)) return;
-    e.preventDefault();
-    if (isHttps(url)) shell.openExternal(url);
+    if (appUrl && new URL(details.url).origin === new URL(appUrl).origin) return;
+    details.preventDefault();
+    if (isHttps(details.url)) shell.openExternal(details.url);
   });
-  win.webContents.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  const { session } = win.webContents;
+  session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  session.setPermissionCheckHandler(() => false);
 
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else win.loadFile(join(__dirname, "../renderer/index.html"));
@@ -99,8 +101,8 @@ ipcMain.handle("config:save", async (_e, config: unknown) => {
   await rename(tmp, configPath());
 });
 
-ipcMain.handle("storage:status", () => {
-  const available = safeStorage.isEncryptionAvailable();
+ipcMain.handle("storage:status", async () => {
+  const available = await safeStorage.isAsyncEncryptionAvailable();
   const backend = process.platform === "linux" ? safeStorage.getSelectedStorageBackend() : "os";
   return { available, backend, weak: backend === "basic_text" || !available };
 });
