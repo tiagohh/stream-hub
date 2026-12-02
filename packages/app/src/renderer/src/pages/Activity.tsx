@@ -1,3 +1,4 @@
+import { PreviewBanner } from "../components";
 export default function Activity() {
   return (
     <main className="page">
@@ -15,6 +16,7 @@ export default function Activity() {
         <span className="chip">X</span>
         <span className="chip">Rumble</span>
       </div>
+      <PreviewBanner what="Activity preview" />
       <section className="card pad0">
         <div className="day">Wednesday 2 Dec</div>
         <div className="ev">

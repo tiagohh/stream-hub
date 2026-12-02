@@ -1,0 +1,63 @@
+export type SecretKind = "id" | "secret" | "key" | "url";
+
+export interface SecretField {
+  name: string;
+  label: string;
+  kind: SecretKind;
+  platform: "google" | "twitch" | "kick" | "x" | "rumble";
+  // false = stored now, but nothing reads it until the milestone that adds the feature
+  usedNow: boolean;
+}
+
+// Names double as the .env variable names (see .env.example); the allowlist is enforced in the main process.
+export const SECRET_FIELDS: readonly SecretField[] = [
+  { name: "GOOGLE_CLIENT_ID", label: "Google client ID", kind: "id", platform: "google", usedNow: false },
+  {
+    name: "GOOGLE_CLIENT_SECRET",
+    label: "Google client secret",
+    kind: "secret",
+    platform: "google",
+    usedNow: false,
+  },
+  { name: "TWITCH_CLIENT_ID", label: "Twitch client ID", kind: "id", platform: "twitch", usedNow: false },
+  {
+    name: "TWITCH_CLIENT_SECRET",
+    label: "Twitch client secret",
+    kind: "secret",
+    platform: "twitch",
+    usedNow: false,
+  },
+  { name: "KICK_CLIENT_ID", label: "Kick client ID", kind: "id", platform: "kick", usedNow: false },
+  {
+    name: "KICK_CLIENT_SECRET",
+    label: "Kick client secret",
+    kind: "secret",
+    platform: "kick",
+    usedNow: false,
+  },
+  { name: "X_STREAM_KEY", label: "X stream key", kind: "key", platform: "x", usedNow: true },
+  { name: "RUMBLE_SERVER_URL", label: "Rumble server URL", kind: "url", platform: "rumble", usedNow: true },
+  { name: "RUMBLE_STREAM_KEY", label: "Rumble stream key", kind: "key", platform: "rumble", usedNow: true },
+];
+
+export const SECRET_NAMES: readonly string[] = SECRET_FIELDS.map((f) => f.name);
+
+export type SecretStatus = Record<string, boolean>;
+
+export const MAX_SECRET_LENGTH = 4096;
+
+// Parses KEY=value lines. Only allowlisted names are returned; empty values and comments are skipped.
+export function parseEnv(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq < 1) continue;
+    const name = line.slice(0, eq).trim();
+    let value = line.slice(eq + 1).trim();
+    if (/^(".*"|'.*')$/.test(value)) value = value.slice(1, -1);
+    if (SECRET_NAMES.includes(name) && value && value.length <= MAX_SECRET_LENGTH) out[name] = value;
+  }
+  return out;
+}

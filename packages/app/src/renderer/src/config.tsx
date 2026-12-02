@@ -6,6 +6,12 @@ declare global {
     streamhub?: {
       loadConfig(): Promise<unknown | null>;
       saveConfig(config: unknown): Promise<void>;
+      storageStatus(): Promise<{ available: boolean; weak: boolean; backend: string }>;
+      secretsStatus(): Promise<Record<string, boolean>>;
+      secretsSet(values: Record<string, string>): Promise<void>;
+      secretsClear(name: string): Promise<void>;
+      secretsCopy(name: string): Promise<boolean>;
+      secretsImportEnv(): Promise<{ canceled: boolean; imported: string[] }>;
     };
   }
 }

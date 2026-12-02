@@ -1,8 +1,31 @@
-import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, safeStorage, shell } from "electron";
+import {
+  app,
+  BrowserWindow,
+  Menu,
+  Tray,
+  clipboard,
+  dialog,
+  ipcMain,
+  nativeImage,
+  safeStorage,
+  shell,
+} from "electron";
 import { join } from "node:path";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readFile, rename, stat, writeFile } from "node:fs/promises";
+import { SecretStore } from "./secrets";
+import { parseEnv } from "../shared/secrets";
 
 const configPath = () => join(app.getPath("userData"), "config.json");
+
+const secrets = new SecretStore(join(app.getPath("userData"), "secrets.json"), {
+  available: () => safeStorage.isAsyncEncryptionAvailable(),
+  encrypt: (plain) => safeStorage.encryptStringAsync(plain),
+  decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
+});
+
+// Packaged builds ship the icon next to the app (extraResources); in dev it sits in build/.
+const iconPath = () =>
+  app.isPackaged ? join(process.resourcesPath, "icon.ico") : join(__dirname, "../../build/icon.ico");
 
 let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -34,6 +57,7 @@ function createWindow() {
     minWidth: 760,
     backgroundColor: "#0b0b10",
     title: "StreamHub",
+    icon: iconPath(),
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
@@ -72,7 +96,7 @@ function createWindow() {
 }
 
 function createTray() {
-  tray = new Tray(nativeImage.createEmpty());
+  tray = new Tray(nativeImage.createFromPath(iconPath()));
   tray.setToolTip("StreamHub");
   tray.setContextMenu(
     Menu.buildFromTemplate([
@@ -105,6 +129,38 @@ ipcMain.handle("storage:status", async () => {
   const available = await safeStorage.isAsyncEncryptionAvailable();
   const backend = process.platform === "linux" ? safeStorage.getSelectedStorageBackend() : "os";
   return { available, backend, weak: backend === "basic_text" || !available };
+});
+
+ipcMain.handle("secrets:status", () => secrets.status());
+ipcMain.handle("secrets:set", (_e, values: unknown) => {
+  if (typeof values !== "object" || values === null) throw new Error("Invalid values");
+  return secrets.setMany(values as Record<string, string>);
+});
+ipcMain.handle("secrets:clear", (_e, name: unknown) => secrets.clear(String(name)));
+
+// The renderer never receives a secret; the main process puts it on the clipboard and clears it after 30 s.
+ipcMain.handle("secrets:copy", async (_e, name: unknown) => {
+  const value = await secrets.get(String(name));
+  if (!value) return false;
+  await clipboard.writeText(value);
+  setTimeout(async () => {
+    if ((await clipboard.readText()) === value) clipboard.clear();
+  }, 30_000);
+  return true;
+});
+
+ipcMain.handle("secrets:import-env", async () => {
+  const pick = await dialog.showOpenDialog(win!, {
+    title: "Choose your .env file",
+    properties: ["openFile", "showHiddenFiles"],
+    filters: [{ name: "Environment file", extensions: ["env", "*"] }],
+  });
+  if (pick.canceled || !pick.filePaths[0]) return { canceled: true, imported: [] as string[] };
+  const file = pick.filePaths[0];
+  if ((await stat(file)).size > 100_000) throw new Error("That file is too large to be a .env file");
+  const values = parseEnv(await readFile(file, "utf8"));
+  if (Object.keys(values).length) await secrets.setMany(values);
+  return { canceled: false, imported: Object.keys(values) };
 });
 
 if (gotLock) {

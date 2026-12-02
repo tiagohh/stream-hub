@@ -11,9 +11,23 @@ export function makeConfig(patch: Partial<AppConfig> = {}): AppConfig {
 }
 
 // Installs the preload bridge the renderer expects and renders inside the config provider.
-export async function renderWithConfig(ui: ReactElement, stored: AppConfig | null = makeConfig()) {
+export async function renderWithConfig(
+  ui: ReactElement,
+  stored: AppConfig | null = makeConfig(),
+  bridge: Partial<NonNullable<Window["streamhub"]>> = {},
+) {
   const saveConfig = vi.fn().mockResolvedValue(undefined);
-  window.streamhub = { loadConfig: vi.fn().mockResolvedValue(stored), saveConfig };
+  window.streamhub = {
+    loadConfig: vi.fn().mockResolvedValue(stored),
+    saveConfig,
+    storageStatus: vi.fn().mockResolvedValue({ available: true, weak: false, backend: "os" }),
+    secretsStatus: vi.fn().mockResolvedValue({}),
+    secretsSet: vi.fn().mockResolvedValue(undefined),
+    secretsClear: vi.fn().mockResolvedValue(undefined),
+    secretsCopy: vi.fn().mockResolvedValue(true),
+    secretsImportEnv: vi.fn().mockResolvedValue({ canceled: true, imported: [] }),
+    ...bridge,
+  };
   const utils = render(<ConfigProvider>{ui}</ConfigProvider>);
   await utils.findByRole("main");
   return { ...utils, saveConfig };

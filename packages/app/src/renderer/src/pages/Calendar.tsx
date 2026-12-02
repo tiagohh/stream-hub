@@ -1,3 +1,4 @@
+import { PreviewBanner } from "../components";
 export default function Calendar() {
   return (
     <main className="page">
@@ -11,6 +12,7 @@ export default function Calendar() {
         <button className="btn ghost">This week</button>
         <button className="btn ghost">›</button>
       </div>
+      <PreviewBanner what="Calendar preview" />
       <div className="split">
         <section className="card">
           <div className="matrix">

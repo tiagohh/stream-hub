@@ -39,6 +39,7 @@ export default function App() {
   const [page, setPage] = useState<PageId>("tonight");
   const [palette, setPalette] = useState(false);
   const [toast, setToast] = useState("");
+  const [savedCount, setSavedCount] = useState(0);
   const gPressed = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const Page = pages[page].C;
@@ -80,6 +81,11 @@ export default function App() {
     };
   }, []);
 
+  // Re-read when the user leaves the Accounts page so the sidebar count stays current.
+  useEffect(() => {
+    window.streamhub?.secretsStatus().then((s) => setSavedCount(Object.values(s).filter(Boolean).length));
+  }, [page]);
+
   useEffect(() => {
     if (palette) inputRef.current?.focus();
   }, [palette]);
@@ -107,12 +113,14 @@ export default function App() {
         </nav>
         <div className="side-foot">
           <div className="obs-pill">
-            <span className="dot" style={{ color: "var(--ok)" }} />
-            <span className="t">OBS ready · 5 keys loaded</span>
+            <span className="dot" style={{ color: savedCount ? "var(--ok)" : "var(--faint)" }} />
+            <span className="t">
+              {savedCount} saved setting{savedCount === 1 ? "" : "s"}
+            </span>
           </div>
           <div className="obs-pill">
             <span className="dot" style={{ color: "var(--faint)" }} />
-            <span className="t">Tokens on this device only</span>
+            <span className="t">Stored on this PC only</span>
           </div>
         </div>
       </aside>

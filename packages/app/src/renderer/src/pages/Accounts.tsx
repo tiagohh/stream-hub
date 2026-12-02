@@ -1,162 +1,295 @@
+import { useCallback, useEffect, useState } from "react";
+import { SECRET_FIELDS, type SecretField } from "../../../shared/secrets";
+import { ComingNext } from "../components";
+
+interface Guide {
+  id: SecretField["platform"];
+  code: string;
+  cls: string;
+  name: string;
+  steps: string[];
+  link?: { href: string; label: string };
+  note?: string;
+}
+
+// Steps are only what a source we opened states. Anything else says "unverified" instead of guessing.
+const guides: Guide[] = [
+  {
+    id: "google",
+    code: "YT",
+    cls: "yt",
+    name: "YouTube (Google)",
+    steps: [
+      "In the Google developer console, open your project and go to its credentials (per the googleapis README).",
+      "Create OAuth credentials and copy the client ID and client secret here.",
+    ],
+    note: "Exact console menu names, the YouTube API switch and the app-verification wait are unverified; follow what the console shows.",
+  },
+  {
+    id: "twitch",
+    code: "TW",
+    cls: "tw",
+    name: "Twitch",
+    steps: [
+      "Register an application in the Twitch developer console and copy its client ID and secret here.",
+    ],
+    note: "The console link and steps are unverified (Twitch docs could not be opened).",
+  },
+  {
+    id: "kick",
+    code: "K",
+    cls: "kick",
+    name: "Kick",
+    steps: [
+      "Turn on two-factor authentication in your Kick account settings.",
+      "Open Account Settings, then the Developer tab.",
+      "Create an app. Kick gives you a client ID, a client secret and a redirect URL that you choose.",
+    ],
+    link: { href: "https://kick.com/settings/developer", label: "Open Kick developer settings" },
+    note: "Source: KickDevDocs, kick-apps-setup.md. Kick's token refresh needs the secret, which is an open decision (docs/STATUS.md).",
+  },
+  {
+    id: "x",
+    code: "X",
+    cls: "x",
+    name: "X",
+    steps: [
+      "Copy your stream key from where X shows it and paste it here. You schedule on X yourself for now.",
+    ],
+    note: "Where X shows the key is unverified.",
+  },
+  {
+    id: "rumble",
+    code: "RU",
+    cls: "rumble",
+    name: "Rumble",
+    steps: ["In your Rumble account, find the stream server URL and stream key and paste them here."],
+    note: "Rumble's own docs could not be opened; see docs/RUMBLE.md. You schedule on Rumble yourself for now.",
+  },
+];
+
+const cleanError = (e: unknown) =>
+  e instanceof Error ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : "Failed";
+
+function Field({
+  field,
+  saved,
+  onChanged,
+  say,
+}: {
+  field: SecretField;
+  saved: boolean;
+  onChanged: () => void;
+  say: (m: string) => void;
+}) {
+  const [value, setValue] = useState("");
+  const id = `field-${field.name}`;
+  const run = async (fn: () => Promise<unknown>, ok: string) => {
+    try {
+      await fn();
+      say(ok);
+      onChanged();
+    } catch (e) {
+      say(cleanError(e));
+    }
+  };
+  return (
+    <div style={{ marginTop: "12px" }}>
+      <div className="row">
+        <label htmlFor={id} className="grow">
+          {field.label}
+        </label>
+        <span className={`chip ${saved ? "ok" : "off"}`}>{saved ? "Saved" : "Empty"}</span>
+        {!field.usedNow && <ComingNext>Used when login arrives</ComingNext>}
+      </div>
+      <div className="key">
+        <input
+          id={id}
+          className="grow mono"
+          style={{ background: "transparent", border: 0, color: "inherit", outline: "none" }}
+          type={field.kind === "id" || field.kind === "url" ? "text" : "password"}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={saved ? "Saved. Type to replace." : "Paste here"}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <button
+          className="btn sm primary"
+          disabled={!value.trim()}
+          aria-label={`Save ${field.label}`}
+          onClick={() =>
+            run(async () => {
+              await window.streamhub!.secretsSet({ [field.name]: value });
+              setValue("");
+            }, `${field.label} saved`)
+          }
+        >
+          Save
+        </button>
+        {saved && (
+          <>
+            <button
+              className="btn sm"
+              aria-label={`Copy ${field.label}`}
+              onClick={() =>
+                run(async () => {
+                  if (!(await window.streamhub!.secretsCopy(field.name))) throw new Error("Nothing to copy");
+                }, "Copied (clipboard clears in 30 s)")
+              }
+            >
+              Copy
+            </button>
+            <button
+              className="btn sm ghost"
+              aria-label={`Clear ${field.label}`}
+              onClick={() => run(() => window.streamhub!.secretsClear(field.name), `${field.label} cleared`)}
+            >
+              Clear
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Accounts() {
+  const [status, setStatus] = useState<Record<string, boolean> | null>(null);
+  const [storage, setStorage] = useState<{ available: boolean; weak: boolean } | null>(null);
+  const [message, setMessage] = useState("");
+  const bridge = window.streamhub;
+
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((t) => t + 1), []);
+  useEffect(() => {
+    let live = true;
+    bridge?.secretsStatus().then((v) => live && setStatus(v));
+    bridge?.storageStatus().then((v) => live && setStorage(v));
+    return () => {
+      live = false;
+    };
+  }, [bridge, tick]);
+
+  const saved = SECRET_FIELDS.filter((f) => status?.[f.name]).length;
+  const importEnv = async () => {
+    try {
+      const r = await bridge!.secretsImportEnv();
+      setMessage(r.canceled ? "Import canceled" : `Imported ${r.imported.length} value(s) from the file`);
+      refresh();
+    } catch (e) {
+      setMessage(cleanError(e));
+    }
+  };
+
   return (
     <main className="page">
       <div className="page-h">
         <div className="grow">
-          <div className="eyebrow">Setup · 2 of 5 connected</div>
-          <h1>Connect your platforms</h1>
+          <div className="eyebrow">
+            Setup · {saved} of {SECRET_FIELDS.length} saved
+          </div>
+          <h1>Accounts and keys</h1>
           <div className="sub">
-            Each shows what you'll get before you connect. Tokens stay in your OS keychain.
+            Fill each value once. They are encrypted with your Windows account and never shown again.
           </div>
         </div>
-      </div>
-      <div className="steps">
-        <div className="step done">
-          <i>✓</i>Connect
-        </div>
-        <div className="step on">
-          <i>2</i>Check keys
-        </div>
-        <div className="step">
-          <i>3</i>Daily template
-        </div>
-      </div>
-      <div className="progress" style={{ marginBottom: "18px" }}>
-        <i style={{ width: "50%" }}></i>
       </div>
 
+      {!bridge && (
+        <div className="callout err" role="alert" style={{ marginBottom: "18px" }}>
+          <div>
+            <b>Secure storage is only available in the desktop app</b>
+            Open StreamHub from the installer or start.bat.
+          </div>
+        </div>
+      )}
+      {storage && (!storage.available || storage.weak) && (
+        <div className="callout err" role="alert" style={{ marginBottom: "18px" }}>
+          <div>
+            <b>This PC cannot protect saved values</b>
+            Saving is blocked until Windows secure storage is available.
+          </div>
+        </div>
+      )}
+      {message && (
+        <div className="callout" role="status" style={{ marginBottom: "18px" }}>
+          <div>{message}</div>
+        </div>
+      )}
+
       <div className="bento">
-        <section className="card c6">
-          <div className="row">
-            <div className="plat yt">YT</div>
-            <div className="grow">
-              <b>YouTube</b>
-              <div className="hint">my-channel</div>
-            </div>
-            <span className="chip ok">
-              <span className="dot"></span>Connected
-            </span>
-          </div>
-          <div className="row" style={{ marginTop: "12px", flexWrap: "wrap", gap: "6px" }}>
-            <span className="chip ok">Schedule</span>
-            <span className="chip ok">Title</span>
-            <span className="chip ok">Description</span>
-            <span className="chip ok">Thumbnail</span>
-            <span className="chip ok">Category</span>
-          </div>
-        </section>
-        <section className="card c6">
-          <div className="row">
-            <div className="plat tw">TW</div>
-            <div className="grow">
-              <b>Twitch</b>
-              <div className="hint">mychannel · weekly schedule</div>
-            </div>
-            <span className="chip ok">
-              <span className="dot"></span>Connected
-            </span>
-          </div>
-          <div className="row" style={{ marginTop: "12px", flexWrap: "wrap", gap: "6px" }}>
-            <span className="chip ok">Schedule</span>
-            <span className="chip ok">Title</span>
-            <span className="chip ok">Category</span>
-            <span className="chip off">Description</span>
-            <span className="chip off">Thumbnail</span>
-          </div>
-        </section>
-        <section className="card c6">
-          <div className="row">
-            <div className="plat kick">K</div>
-            <div className="grow">
-              <b>Kick</b>
-              <div className="hint">Token expires in 2 days</div>
-            </div>
-            <span className="chip warn">Reconnect soon</span>
-          </div>
-          <div className="callout warn" style={{ marginTop: "12px" }}>
-            <div>
-              <b>Why this matters</b>If it expires, Kick's title won't update at 19:55. Reconnecting takes 10
-              seconds.
-            </div>
-          </div>
-          <div className="row" style={{ marginTop: "12px" }}>
-            <button className="btn primary" data-toast="Opening Kick sign-in…">
-              Reconnect Kick
-            </button>
-          </div>
-        </section>
-        <section className="card c6">
-          <div className="row">
-            <div className="plat x">X</div>
-            <div className="grow">
-              <b>X</b>
-              <div className="hint">Choose how you'll use it</div>
-            </div>
-            <span className="chip">Not connected</span>
-          </div>
-          <div className="two" style={{ marginTop: "12px" }}>
-            <div className="callout">
-              <div>
-                <b>Manual assist</b>
-                <span className="hint">Free. We copy the text; you post it. Takes ~10 s a day.</span>
-              </div>
-            </div>
-            <div className="callout">
-              <div>
-                <b>API</b>
-                <span className="hint">API scheduling: access requirements not confirmed yet.</span>
-              </div>
-            </div>
-          </div>
-          <div className="row" style={{ marginTop: "12px" }}>
-            <button className="btn primary" data-toast="Manual assist on">
-              Use manual assist
-            </button>
-            <button className="btn ghost">I have API access</button>
-          </div>
-          <label>Persistent X stream key</label>
-          <div className="key">
-            <span className="grow">••••••••••••••••</span>
-            <button className="btn sm">Reveal</button>
-          </div>
-        </section>
-        <section className="card c6">
-          <div className="row">
-            <div className="plat rumble">RU</div>
-            <div className="grow">
-              <b>Rumble</b>
-              <div className="hint">Manual assist only</div>
-            </div>
-            <span className="chip warn">Manual</span>
-          </div>
-          <div className="callout" style={{ marginTop: "12px" }}>
-            <div>
-              <b>Why manual</b>
-              <span className="hint">
-                No Rumble endpoint to create or schedule a stream was found (unverified). We copy the text;
-                you schedule it on Rumble.
-              </span>
-            </div>
-          </div>
-          <label>Rumble server URL</label>
-          <div className="key">
-            <span className="grow">Paste from your Rumble dashboard</span>
-          </div>
-          <label>Rumble stream key</label>
-          <div className="key">
-            <span className="grow">••••••••••••••••</span>
-            <button className="btn sm">Reveal</button>
-          </div>
-        </section>
         <section className="card c12">
+          <div className="row">
+            <div className="grow">
+              <b>How your values are kept</b>
+              <div className="hint">
+                Encrypted with Windows (DPAPI, through Electron safeStorage) in a file inside your user
+                profile, not in the app folder. This protects against other Windows users, not against other
+                programs running as you. Template settings are separate and are not secret.
+              </div>
+            </div>
+            <ComingNext>Login buttons</ComingNext>
+          </div>
+        </section>
+
+        {guides.map((g) => (
+          <section className="card c6" key={g.id} aria-label={g.name}>
+            <div className="row">
+              <div className={`plat ${g.cls}`}>{g.code}</div>
+              <div className="grow">
+                <b>{g.name}</b>
+              </div>
+              <button className="btn sm" disabled title="Coming next">
+                Connect
+              </button>
+              <ComingNext />
+            </div>
+            <ol className="hint" style={{ margin: "10px 0 0 18px", padding: 0 }}>
+              {g.steps.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ol>
+            {g.link && (
+              <a className="hint" href={g.link.href} target="_blank" rel="noreferrer">
+                {g.link.label}
+              </a>
+            )}
+            {g.note && (
+              <div className="hint" style={{ marginTop: "6px" }}>
+                {g.note}
+              </div>
+            )}
+            {SECRET_FIELDS.filter((f) => f.platform === g.id).map((f) => (
+              <Field key={f.name} field={f} saved={!!status?.[f.name]} onChanged={refresh} say={setMessage} />
+            ))}
+          </section>
+        ))}
+
+        <section className="card c6">
           <div className="row">
             <div className="grow">
               <b>Import from .env</b>
               <div className="hint">
-                Reads YT_ / TWITCH_ / KICK_ variables once and moves them to the keychain.
+                Reads the setting names in .env.example once and moves them into encrypted storage. Other
+                lines are ignored.
               </div>
             </div>
-            <button className="btn">Choose file…</button>
+            <button className="btn" disabled={!bridge} onClick={importEnv}>
+              Choose file…
+            </button>
+          </div>
+        </section>
+
+        <section className="card c12">
+          <b>Still to decide</b>
+          <ul className="hint" style={{ margin: "8px 0 0 18px", padding: 0 }}>
+            <li>Kick client secret versus the no-secrets-in-the-app rule.</li>
+            <li>X access level and whether the Livestream API is available to you.</li>
+            <li>Whether Twitch scheduling needs Affiliate or Partner (unverified).</li>
+          </ul>
+          <div className="hint" style={{ marginTop: "6px" }}>
+            Open items are tracked in TODO.md.
           </div>
         </section>
       </div>

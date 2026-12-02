@@ -1,0 +1,66 @@
+name: Windows build
+
+# Builds the unsigned NSIS installer on a real Windows runner and smoke-tests it.
+# Run it from the Actions tab (Run workflow) or by pushing a v* tag.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run package
+
+      - name: Locate installer
+        id: find
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem packages/app/release -Filter "*Setup*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "No installer was produced" }
+          "path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+          "$($exe.Name)  $([math]::Round($exe.Length/1MB,1)) MB"
+          (Get-FileHash $exe.FullName -Algorithm SHA256).Hash
+
+      - name: Smoke test (silent install, launch, uninstall)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "streamhub-install"
+          $p = Start-Process -FilePath "${{ steps.find.outputs.path }}" -ArgumentList "/S", "/D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exit code $($p.ExitCode)" }
+          $app = Join-Path $dir "StreamHub.exe"
+          if (-not (Test-Path $app)) { throw "StreamHub.exe not found after install" }
+          if (-not (Test-Path (Join-Path $dir "resources/icon.ico"))) { throw "icon.ico missing from resources" }
+          $proc = Start-Process -FilePath $app -PassThru
+          Start-Sleep -Seconds 15
+          if ($proc.HasExited) { throw "App exited early with code $($proc.ExitCode)" }
+          "App still running after 15 s (PID $($proc.Id))"
+          Stop-Process -Id $proc.Id -Force
+          $u = Join-Path $dir "Uninstall StreamHub.exe"
+          if (-not (Test-Path $u)) { throw "Uninstaller not found" }
+          Start-Process -FilePath $u -ArgumentList "/S" -Wait
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: StreamHub-Setup-unsigned
+          path: packages/app/release/*Setup*.exe
+          if-no-files-found: error
+          retention-days: 14

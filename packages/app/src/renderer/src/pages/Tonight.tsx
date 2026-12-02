@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useConfig } from "../config";
+import { PreviewBanner } from "../components";
 import { formatClock, formatCountdown, formatDateLine, isoInZone, nextPlan, prepClock } from "../lib/plan";
 
 export default function Tonight() {
@@ -43,6 +44,7 @@ export default function Tonight() {
           Schedule everywhere <kbd>↵</kbd>
         </button>
       </div>
+      <PreviewBanner what="Platform status is a preview" />
 
       <div className="bento">
         <section className="card hero c7">
