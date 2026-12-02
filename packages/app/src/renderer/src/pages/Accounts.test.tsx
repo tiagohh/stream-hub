@@ -114,3 +114,82 @@ describe("Accounts", () => {
     expect(await screen.findByText("This PC cannot protect saved values")).toBeInTheDocument();
   });
 });
+
+describe("Accounts Facebook", () => {
+  const status = (state: string) => vi.fn().mockResolvedValue({ state, connecting: false });
+  const ids = (v: Record<string, boolean>) => vi.fn().mockResolvedValue(v);
+  const chip = () => screen.findByRole("status", { name: "Facebook status" });
+
+  it("shows Not connected and connects through the bridge when App ID and Page ID are saved", async () => {
+    const facebookConnect = status("connected");
+    await renderWithConfig(<Accounts />, undefined, {
+      facebookStatus: status("not_connected"),
+      facebookConnect,
+      secretsStatus: ids({ META_APP_ID: true, META_PAGE_ID: true }),
+    });
+    expect(await chip()).toHaveTextContent("Not connected");
+    await userEvent.click(await screen.findByRole("button", { name: "Connect Facebook" }));
+    expect(facebookConnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows Connected with a Disconnect button", async () => {
+    const facebookDisconnect = status("not_connected");
+    await renderWithConfig(<Accounts />, undefined, {
+      facebookStatus: status("connected"),
+      facebookDisconnect,
+    });
+    expect(await chip()).toHaveTextContent("Connected");
+    await userEvent.click(screen.getByRole("button", { name: "Disconnect Facebook" }));
+    expect(facebookDisconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows Secret store unavailable and blocks connecting", async () => {
+    await renderWithConfig(<Accounts />, undefined, { facebookStatus: status("unavailable") });
+    expect(await chip()).toHaveTextContent("Secret store unavailable");
+    expect(screen.getByRole("button", { name: "Connect Facebook" })).toBeDisabled();
+  });
+
+  it("shows App ID missing, and blocks connecting", async () => {
+    await renderWithConfig(<Accounts />, undefined, { facebookStatus: status("not_connected") });
+    expect(await chip()).toHaveTextContent("App ID missing");
+    expect(
+      screen.getByText(/Save your Meta app ID on the Accounts page, then connect Facebook\./),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Connect Facebook" })).toBeDisabled();
+  });
+
+  it("shows Page not chosen when only the App ID is saved", async () => {
+    await renderWithConfig(<Accounts />, undefined, {
+      facebookStatus: status("not_connected"),
+      secretsStatus: ids({ META_APP_ID: true }),
+    });
+    expect(await chip()).toHaveTextContent("Page not chosen");
+    expect(screen.getByText(/Choose a Facebook Page before connecting\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Connect Facebook" })).toBeDisabled();
+  });
+
+  it("says it could not check, shows a redacted error, and can retry", async () => {
+    const facebookStatus = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("boom access_token=SECRET123"))
+      .mockResolvedValue({ state: "connected", connecting: false });
+    await renderWithConfig(<Accounts />, undefined, { facebookStatus });
+    expect(await chip()).toHaveTextContent("Could not check");
+    const alert = await screen.findByRole("alert");
+    expect(alert).not.toHaveTextContent("SECRET123");
+    await userEvent.click(screen.getByRole("button", { name: "Retry check" }));
+    expect(await screen.findByText("Connected")).toBeInTheDocument();
+  });
+
+  it("replaces a bare failure with plain advice", async () => {
+    await renderWithConfig(<Accounts />, undefined, {
+      facebookStatus: status("not_connected"),
+      facebookConnect: vi
+        .fn()
+        .mockRejectedValue(new Error("Error invoking remote method 'x': Error: Failed")),
+      secretsStatus: ids({ META_APP_ID: true, META_PAGE_ID: true }),
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Connect Facebook" }));
+    expect(await screen.findByText(/Facebook did not finish connecting/)).toBeInTheDocument();
+  });
+});

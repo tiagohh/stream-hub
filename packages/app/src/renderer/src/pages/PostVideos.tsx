@@ -18,6 +18,7 @@ import {
 } from "../../../shared/uploads";
 import { ComingNext } from "../components";
 import { useYouTube } from "../lib/youtube";
+import { FACEBOOK_HINT, useFacebook } from "../lib/facebook";
 import ScheduleStatus from "./ScheduleStatus";
 
 const MODE_LABEL = {
@@ -46,6 +47,7 @@ export default function PostVideos({ onOpenAccounts }: { onOpenAccounts?: () => 
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const yt = useYouTube();
+  const fb = useFacebook();
 
   useEffect(() => {
     window.streamhub?.loadUploads().then((stored) => {
@@ -160,6 +162,36 @@ export default function PostVideos({ onOpenAccounts }: { onOpenAccounts?: () => 
             <button type="button" className="btn sm" onClick={onOpenAccounts}>
               Open Accounts
             </button>
+          </div>
+        </div>
+      )}
+      {post.platforms.includes("facebook") && fb.view !== "loading" && fb.view !== "connected" && (
+        <div className="callout warn" role="alert" style={{ marginBottom: "18px" }}>
+          <div>
+            <b>
+              {fb.view === "no_app"
+                ? "Facebook needs a Meta App ID"
+                : fb.view === "no_page"
+                  ? "Facebook needs a Page"
+                  : fb.view === "check_failed"
+                    ? "StreamHub couldn't check Facebook"
+                    : "Facebook is not connected"}
+            </b>
+            {fb.view === "unavailable"
+              ? "StreamHub cannot check Facebook because Windows secure storage is unavailable. "
+              : fb.view === "no_app" || fb.view === "no_page"
+                ? `${FACEBOOK_HINT[fb.view]} `
+                : fb.view === "check_failed"
+                  ? `Retry in a moment. ${fb.error} `
+                  : "A Facebook Reel cannot be sent until you connect on the Accounts page. "}
+            <button type="button" className="btn sm" onClick={onOpenAccounts}>
+              Open Accounts
+            </button>
+            {fb.view === "check_failed" && (
+              <button type="button" className="btn sm" onClick={fb.retry}>
+                Retry
+              </button>
+            )}
           </div>
         </div>
       )}

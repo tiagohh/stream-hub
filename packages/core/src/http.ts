@@ -4,17 +4,27 @@ export interface TokenProvider {
   get(forceRefresh?: boolean): Promise<string>;
 }
 
-const SECRET_KEYS = "code|state|access_token|refresh_token|id_token|client_secret|code_verifier|upload_id";
+const SECRET_KEYS =
+  "code|state|access_token|refresh_token|id_token|client_secret|code_verifier|upload_id|app_secret|fb_exchange_token|appsecret_proof";
+
+// UNVERIFIED format assumptions (Meta docs unreadable): Meta user and Page tokens start with "EA" followed by a
+// long run of letters and digits. The generic rule catches any other long unbroken run that mixes letters and
+// digits (40+ characters), which is the shape of tokens, secrets and base64url states.
+const META_TOKEN = /\bEA[A-Za-z0-9]{20,}\b/g;
+const LONG_RUN = /[A-Za-z0-9_-]{40,}/g;
 
 // Removes tokens, OAuth codes and bearer headers from text that may be logged or shown.
 export function redact(text: string): string {
   return text
     .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9\-._~+/=]+/gi, "$1 [redacted]")
+    .replace(/\b(OAuth)\s+[A-Za-z0-9\-._~+/=]{16,}/g, "$1 [redacted]")
     .replace(/(Authorization["']?\s*[:=]\s*)["']?[^\s"',}]+(?:\s+[^\s"',}]+)?/gi, "$1[redacted]")
     .replace(
       new RegExp(`(["']?\\b(?:${SECRET_KEYS})["']?\\s*[:=]\\s*)(?:"[^"]*"|'[^']*'|[^\\s&"',}]+)`, "gi"),
       "$1[redacted]",
-    );
+    )
+    .replace(META_TOKEN, "[redacted]")
+    .replace(LONG_RUN, (m) => (/[A-Za-z]/.test(m) && /[0-9]/.test(m) ? "[redacted]" : m));
 }
 
 export class ApiError extends Error {

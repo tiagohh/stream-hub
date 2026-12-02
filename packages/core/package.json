@@ -12,6 +12,8 @@
     "./tokens": "./src/tokens.ts",
     "./oauth": "./src/oauth.ts",
     "./youtube-upload": "./src/youtube-upload.ts",
+    "./facebook-oauth": "./src/facebook-oauth.ts",
+    "./facebook-reels": "./src/facebook-reels.ts",
     "./uploads": "./src/uploads.ts",
     "./scheduler": "./src/scheduler.ts"
   },

@@ -77,3 +77,20 @@ Code: `packages/core/src/youtube-upload.ts`. None of this has run against real G
 - Resume after interruption: not implemented.
 - Whether disconnect needs a token revoke call at Google: unverified; not implemented.
 - Temp file permissions: unverified.
+
+## Unverified items in the unreleased Facebook Reels uploader (2026-12-02)
+
+Code: `packages/core/src/facebook-oauth.ts`, `packages/core/src/facebook-reels.ts`, `packages/app/src/main/facebook.ts`. None of this has run against real Meta; the tests use a mocked network. Only the three-phase flow, the rupload path shape, `video_state=SCHEDULED` with a Unix `scheduled_publish_time` and the three permission names come from the sample above.
+
+- Sign-in dialog and token endpoint addresses, and the Graph version (v14.0 is the sample's rupload version): unverified.
+- Whether Meta accepts a loopback redirect (`http://127.0.0.1:<port>/oauth/callback`) for this app: unverified.
+- No PKCE is used; whether Meta supports it is unknown. Only the `state` check protects the redirect.
+- Whether the code exchange needs the app secret, and its answer shape: unverified.
+- `GET /me/accounts` giving a Page token usable for Reels; how long that token lives and how it is renewed: unknown. Nothing is refreshed; a rejected token means connecting again.
+- Whether the three permissions are enough, and whether App Review or Advanced Access is needed: unverified.
+- Whether `video_state` and `scheduled_publish_time` belong to the finish call; the finish call's form encoding; `video_id` in the start answer: unverified.
+- Authorization schemes: `Bearer` for Graph, `OAuth` for rupload (research states `OAuth` only for Instagram's rupload): unverified.
+- Content-Type of the binary body, and that rupload and finish answers are 2xx with `{ success: true }`: unverified.
+- The 10-minute minimum lead is a sample constant, not a confirmed rule. Title and description limits, Reels specs, rate limits and the id format: unverified.
+- Page chosen by typing the Page ID: a Page picker needs Meta's page-list answer (unverified).
+- Whether disconnect needs a revoke call at Meta: unverified; not implemented (local removal only).

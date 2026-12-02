@@ -18,6 +18,9 @@ declare global {
       youtubeStatus(): Promise<YouTubeBridgeStatus>;
       youtubeConnect(): Promise<YouTubeBridgeStatus>;
       youtubeDisconnect(): Promise<YouTubeBridgeStatus>;
+      facebookStatus(): Promise<YouTubeBridgeStatus>;
+      facebookConnect(): Promise<YouTubeBridgeStatus>;
+      facebookDisconnect(): Promise<YouTubeBridgeStatus>;
       getStartup(): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }>;
       setStartup(on: boolean): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }>;
       pickVideo(): Promise<{ id: string; name: string; size: number } | null>;

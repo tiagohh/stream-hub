@@ -74,7 +74,7 @@ Never send: `secrets.json`, `.env`, stream keys, passwords, client secrets, toke
 | Job list, start with Windows, tray, sleep guard, notifications      | Automatic updates                         |
 | Unattended scheduler: a due job becomes **Needs you** with a reason | Signed installer (SmartScreen will warn)  |
 
-Nothing is ever shown as Posted without a platform answer, and nothing is sent to any platform today. Windows 11 only. None of this has been run on a real Windows 11 PC yet (**unverified**).
+Nothing is ever shown as Posted without a platform answer. In the released version nothing is sent to any platform; the unreleased YouTube and Facebook uploaders have not been tried against the real services. Windows 11 only. None of this has been run on a real Windows 11 PC yet (**unverified**).
 
 ## 8. Uninstall and delete your data
 
@@ -85,6 +85,8 @@ Nothing is ever shown as Posted without a platform answer, and nothing is sent t
 5. Deleting `secrets.json` removes saved keys. You would enter them again.
 
 YouTube (unreleased): the Accounts screen has Connect YouTube / Disconnect YouTube (status: Not connected, Connected, Secret store unavailable, Client ID missing). Disconnect is local only and does not revoke access at Google (not implemented; unverified), so also remove access in your Google account. The app reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the Accounts screen values. The YouTube login token is stored separately in `youtube-secrets.json`.
+
+Facebook (unreleased, unverified): the Accounts screen has Connect Facebook / Disconnect Facebook. Status: Not connected, Connected, Secret store unavailable, App ID missing, Page not chosen, Could not check (with Retry check). Connect is disabled while the App ID is missing, the Page is not chosen, or secure storage is unavailable. You choose the Page by typing its Page ID in the box; there is no list. Disconnect removes StreamHub's saved Page login and Page ID on this PC only. It is not revoked at Meta (not implemented; unverified), so also remove access in your Facebook settings. The login is stored separately in `facebook-secrets.json`.
 
 ## 9. FAQ
 
@@ -118,3 +120,20 @@ Steps (every Google Cloud Console detail below is **unverified - check against G
 5. Copy the client ID and secret into StreamHub: on the Accounts screen as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Developers running from a checkout use `.env` instead; `.env` is never committed. Never paste these values into chats, issues or screenshots.
 6. Quotas and upload limits: unverified - check https://developers.google.com/youtube/v3/determine_quota_cost (unverified link).
 7. After the YouTube screen ships, we run one real test upload together.
+
+## 11. Create your Meta app (Facebook)
+
+Decision (2026-12-02): you create the Meta developer app and the Facebook Page. The Page is used for Facebook, and later for Instagram. Facebook posting is **unreleased**: the Accounts screen has a Connect Facebook button, but nothing has been tested against real Meta (**unverified**; the tests use a mocked network).
+
+What you provide: an **app ID**, an **app secret** (it may be optional; unverified) and the **Page ID**, entered on StreamHub's Accounts screen as `META_APP_ID`, `META_APP_SECRET` and `META_PAGE_ID` (developer checkouts use `.env`). You choose the Page by **typing its Page ID**; there is no list of your Pages. Never paste these values into chats, issues or screenshots.
+
+Steps (every Meta console detail below is **unverified - check Meta's current docs**; this environment could not open Meta's pages):
+
+1. Create a Meta developer account and an app. Unverified - check https://developers.facebook.com/docs/ (link itself unverified).
+2. Create a Facebook Page you control. Unverified - check Meta's help pages.
+3. Permissions: the research sample lists `pages_read_engagement`, `pages_show_list` and `pages_manage_posts`. This is only as listed in the research sample; whether they are the right ones is unverified - check Meta's current docs.
+4. App review and Advanced Access: whether they apply to posting to your own Page is unverified - check Meta's current docs.
+5. Token lifetime and renewal: unverified - check Meta's current docs.
+6. Copy the app ID, app secret and Page ID into the Facebook card on the Accounts screen, then press **Connect Facebook**. Meta may not accept StreamHub's sign-in on this PC (unverified).
+7. Facebook Reels are scheduled: a Reel is sent ahead of time and Facebook publishes it at the due time. The 10-minute minimum lead is unverified.
+8. We run one real test upload together.

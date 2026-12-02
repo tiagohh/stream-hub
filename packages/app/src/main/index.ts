@@ -20,7 +20,14 @@ import { randomUUID } from "node:crypto";
 import { appendFile, copyFile, mkdir, readFile, realpath, stat, unlink, writeFile } from "node:fs/promises";
 import { release, version as osVersion } from "node:os";
 import { SecretStore, guardCipher } from "./secrets";
-import { YOUTUBE_SECRET_NAMES, parseEnv, parseSecretValues, secretNameArg } from "../shared/secrets";
+import {
+  FACEBOOK_SECRET_NAMES,
+  YOUTUBE_SECRET_NAMES,
+  parseEnv,
+  parseSecretValues,
+  secretCopyArg,
+  secretNameArg,
+} from "../shared/secrets";
 import { configProblem } from "../shared/config";
 import {
   bindProblem,
@@ -33,6 +40,7 @@ import {
 import { JsonStore } from "./jsonstore";
 import { JobScheduler, routedRunner } from "./scheduler";
 import { YouTubeAuth, createYouTubeRunner } from "./youtube";
+import { FacebookAuth, createFacebookRunner } from "./facebook";
 import { isAllowedExternal } from "./external";
 import { pathProblem } from "./videofile";
 import { createLogger } from "./logger";
@@ -64,6 +72,11 @@ const youtubeTokens = new SecretStore(
   join(app.getPath("userData"), "youtube-secrets.json"),
   secretCipher,
   YOUTUBE_SECRET_NAMES,
+);
+const facebookTokens = new SecretStore(
+  join(app.getPath("userData"), "facebook-secrets.json"),
+  secretCipher,
+  FACEBOOK_SECRET_NAMES,
 );
 
 // Packaged builds ship the icon next to the app (extraResources); in dev it sits in build/.
@@ -240,11 +253,20 @@ const youtubeDeps = {
   openExternal: (url: string) => shell.openExternal(url),
 };
 const youtubeAuth = new YouTubeAuth(youtubeDeps);
+const facebookDeps = {
+  ...youtubeDeps,
+  tokens: facebookTokens,
+  // The URL is built in the main process (facebook.ts) and checked against the Meta host allowlist there.
+};
+const facebookAuth = new FacebookAuth(facebookDeps);
 
 let sleepBlock: number | null = null;
 const scheduler = new JobScheduler(
   jobsStore,
-  routedRunner({ youtube: createYouTubeRunner(youtubeDeps) }),
+  routedRunner({
+    youtube: createYouTubeRunner(youtubeDeps),
+    facebook: createFacebookRunner(facebookDeps),
+  }),
   () => new Date(),
   (job) =>
     notify(
@@ -308,6 +330,9 @@ ipcMain.handle("jobs:list", (e) => (trusted(e), scheduler.list()));
 ipcMain.handle("youtube:status", (e) => (trusted(e), youtubeAuth.status()));
 ipcMain.handle("youtube:connect", (e) => (trusted(e), youtubeAuth.connect()));
 ipcMain.handle("youtube:disconnect", (e) => (trusted(e), youtubeAuth.disconnect()));
+ipcMain.handle("facebook:status", (e) => (trusted(e), facebookAuth.status()));
+ipcMain.handle("facebook:connect", (e) => (trusted(e), facebookAuth.connect()));
+ipcMain.handle("facebook:disconnect", (e) => (trusted(e), facebookAuth.disconnect()));
 
 // Start with Windows, hidden in the tray, so scheduled posts survive a reboot once the user signs in.
 const startupState = () => {
@@ -376,7 +401,7 @@ async function clearCopied() {
 }
 ipcMain.handle("secrets:copy", async (e, name: unknown) => {
   trusted(e);
-  const value = await secrets.get(secretNameArg(name));
+  const value = await secrets.get(secretCopyArg(name));
   if (!value) return false;
   await clearCopied();
   await clipboard.writeText(value);

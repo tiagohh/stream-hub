@@ -25,7 +25,7 @@ Contents
 
 ## 1. The most important facts
 
-- **In v0.4.1 nothing is uploaded, posted or scheduled on any platform** (unreleased working tree: the Accounts YouTube Connect button does contact Google to sign in, see section 6; it still uploads nothing). There is no platform login and no uploader. When a saved post comes due, StreamHub marks it **Needs you** and tells you it could not send it (`packages/app/src/main/scheduler.ts`, `notBuiltRunner`).
+- **In v0.4.1 nothing is uploaded, posted or scheduled on any platform** (unreleased working tree: the Accounts YouTube and Facebook Connect buttons do contact Google and Meta to sign in, see section 6, and the YouTube and Facebook uploaders exist in code, unverified against the real services; this guide's screens do not yet show them as working). There is no platform login and no uploader. When a saved post comes due, StreamHub marks it **Needs you** and tells you it could not send it (`packages/app/src/main/scheduler.ts`, `notBuiltRunner`).
 - StreamHub never touches your video stream. Streaming stays in OBS.
 - Several screens show **sample data**, not your real situation (table below). A "Coming next" banner marks most of them.
 - Not tested on a real Windows 11 PC yet (`docs/STATUS.md`).
@@ -41,7 +41,7 @@ Contents
 | Calendar                                                             | **Sample data**, buttons do nothing                                                         | `Calendar.tsx`                                                              |
 | Activity                                                             | **Sample data**, filters and buttons do nothing                                             | `Activity.tsx`                                                              |
 | Accounts: save, copy, clear, import from `.env`                      | **Real**, encrypted with Windows                                                            | `Accounts.tsx`, `secrets.ts`                                                |
-| Accounts: Connect buttons (except YouTube, unreleased)               | **Disabled**, not built                                                                     | `Accounts.tsx`                                                              |
+| Accounts: Connect buttons (except YouTube and Facebook, unreleased)  | **Disabled**, not built                                                                     | `Accounts.tsx`                                                              |
 | Post videos: plan, checks, saved plans                               | **Real**: saved on this PC                                                                  | `PostVideos.tsx`                                                            |
 | Post videos: Schedule status list and start-with-Windows switch      | **Real** (reads the saved jobs and the Windows setting)                                     | `ScheduleStatus.tsx`                                                        |
 | Post videos: sign in, upload, publish                                | **Not built.** Due jobs become Needs you                                                    | `notBuiltRunner`                                                            |
@@ -144,7 +144,9 @@ Header: "Accounts and keys" with "N of 9 saved". Values are encrypted with your 
 | Rumble           | Rumble server URL    | text       | same                                                                               |
 |                  | Rumble stream key    | hidden     | same                                                                               |
 
-There are no fields for TikTok, Facebook or Instagram yet (not in the list of nine). Each card except YouTube also has a disabled **Connect** button with the chip "Coming next".
+There are no fields for TikTok or Instagram yet. Facebook (unreleased) has three: **Meta App ID**, **Meta App secret** and **Facebook Page ID**. Each card except YouTube and Facebook also has a disabled **Connect** button with the chip "Coming next".
+
+**Facebook Connect (unreleased working tree, not tested against real Meta).** The "Facebook Reels (Meta)" card has **Connect Facebook** / **Disconnect Facebook** with a status chip: Not connected, Connected, Secret store unavailable, App ID missing, Page not chosen, or Could not check (with **Retry check**). Connect is disabled when the App ID is missing, the Page is not chosen, or secure storage is unavailable. **The Page is chosen by typing its Page ID in the box; there is no list of Pages.** **Disconnect is local only**: it removes the saved Page login and Page ID on this PC; revoking at Meta is **not implemented** (unverified/TODO). Whether Meta accepts the sign-in, how long the Page login lasts, and whether app review is needed are all unverified. How to create the Meta app: [CLIENT.md section 11](CLIENT.md#11-create-your-meta-app-facebook).
 
 **YouTube Connect (unreleased working tree, not tested against real Google).** The Google card has a YouTube **Connect YouTube** / **Disconnect YouTube** button with a status chip: Not connected, Connected, Secret store unavailable, or Client ID missing (Connect is disabled in the last two). **Disconnect is local only**: it removes StreamHub's saved sign-in on this PC; revoking the token at Google is **not implemented** (unverified/TODO). Not tested against real Google. Hints under the button: save your Google client ID first; or Windows secure storage is not available; or, when connected, that Disconnect does not revoke at Google so you can also remove access in your Google account. How to create the Google app: [CLIENT.md section 10](CLIENT.md#10-create-your-google-app-youtube).
 
@@ -167,7 +169,7 @@ The card "Still to decide" lists open questions: Kick client secret versus the n
 
 ## 7. Post videos step by step
 
-1. Open **Post videos** (G V). A banner says "Coming next: Uploading and publishing". Scheduling is built; nothing is sent to any platform. If YouTube is ticked and not usable, a warning reads "YouTube needs a Google client ID" (no client ID saved) or "YouTube is not connected", with an **Open Accounts** button (unreleased working tree).
+1. Open **Post videos** (G V). A banner says "Coming next: Uploading and publishing". Scheduling is built; nothing is sent to any platform. If YouTube is ticked and not usable, a warning reads "YouTube needs a Google client ID" (no client ID saved) or "YouTube is not connected", with an **Open Accounts** button (unreleased working tree). If Facebook is ticked and not usable, a warning reads "Facebook needs a Meta App ID", "Facebook needs a Page", "StreamHub couldn't check Facebook" or "Facebook is not connected", with **Open Accounts**.
 2. **Choose video** (becomes **Change video**): a Windows file dialog titled "Choose your edited video" accepts mp4, mov, m4v, webm, mkv, avi. The screen shows name and size in MB. The file path stays inside the app's main process and is **not saved in the plan** (only name and size).
 3. **Shared title**, **Description**, **Tags (comma separated)**.
 4. **Publish at (this PC's time zone)**: a date and time picker.
@@ -185,7 +187,7 @@ The card "Still to decide" lists open questions: Kick client secret versus the n
 
 What really happens to a job in v0.4.1 (from `packages/core/src/scheduler.ts`):
 
-- **YouTube and Facebook (platform schedules it):** the app tries to hand the video over **right away** (not at the due time) unless the due time is less than 10 minutes away, in which case it is **Missed**. With no uploader, the try ends at once in **Needs you**.
+- **YouTube and Facebook (platform schedules it):** the app tries to hand the video over **right away** (not at the due time) unless the due time is less than 10 minutes away, in which case it is **Missed**. With no login or file, the try ends at once in **Needs you**. In the unreleased tree a connected YouTube or Facebook with a valid file is actually sent (unverified against the real services); a Facebook Reel needs at least 10 minutes lead (unverified rule) and Facebook publishes it at the due time.
 - **Instagram, TikTok, X (StreamHub timer):** the job waits as **Waiting** until the due time, then becomes **Needs you**. More than 6 hours late it becomes **Missed**.
 - The sample screenshots in `design/screenshots/post-videos-7` to `9` use sample statuses.
 
@@ -293,7 +295,7 @@ If the app misbehaves, tell the team the exact text on screen; a bug report addr
 
 ## 14. FAQ
 
-**Does it post my video to YouTube?** No, not in v0.4.1. Uploader code exists unreleased, without a screen and unverified against real Google.
+**Does it post my video to YouTube?** No, not in v0.4.1. Uploader code exists unreleased, without a screen and unverified against real Google. The same holds for Facebook Reels and Meta.
 
 **Will it stream for me?** No. OBS streams; StreamHub never touches video.
 

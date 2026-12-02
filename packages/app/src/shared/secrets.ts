@@ -4,7 +4,7 @@ export interface SecretField {
   name: string;
   label: string;
   kind: SecretKind;
-  platform: "google" | "twitch" | "kick" | "x" | "rumble";
+  platform: "google" | "meta" | "twitch" | "kick" | "x" | "rumble";
   // false = stored now, but nothing reads it until the milestone that adds the feature
   usedNow: boolean;
 }
@@ -19,6 +19,9 @@ export const SECRET_FIELDS: readonly SecretField[] = [
     platform: "google",
     usedNow: true,
   },
+  { name: "META_APP_ID", label: "Meta App ID", kind: "id", platform: "meta", usedNow: true },
+  { name: "META_APP_SECRET", label: "Meta App secret", kind: "secret", platform: "meta", usedNow: true },
+  { name: "META_PAGE_ID", label: "Facebook Page ID", kind: "id", platform: "meta", usedNow: true },
   { name: "TWITCH_CLIENT_ID", label: "Twitch client ID", kind: "id", platform: "twitch", usedNow: false },
   {
     name: "TWITCH_CLIENT_SECRET",
@@ -42,10 +45,19 @@ export const SECRET_FIELDS: readonly SecretField[] = [
 
 export const SECRET_NAMES: readonly string[] = SECRET_FIELDS.map((f) => f.name);
 
+// Stored and replaceable through the Accounts screen, but never leaves the encrypted store again: not copyable
+// to the clipboard and not accepted from a .env file (a plain-text file would defeat the encryption).
+export const WRITE_ONLY_NAMES: readonly string[] = ["META_APP_SECRET"];
+
 // Separate namespace and file for OAuth tokens. These names are deliberately NOT in SECRET_FIELDS/SECRET_NAMES,
 // so the .env import, secrets:set/clear/copy and the Accounts screen can never read, write or show them.
 export const YOUTUBE_REFRESH_TOKEN = "YOUTUBE_REFRESH_TOKEN";
 export const YOUTUBE_SECRET_NAMES: readonly string[] = [YOUTUBE_REFRESH_TOKEN];
+// Facebook: the Page token (how it is obtained and renewed is unverified) and the Page it belongs to, in a third
+// file of their own. The Page ID is stored with the token so a later change of the setting cannot mismatch them.
+export const FACEBOOK_PAGE_TOKEN = "FACEBOOK_PAGE_TOKEN";
+export const FACEBOOK_PAGE_ID = "FACEBOOK_PAGE_ID";
+export const FACEBOOK_SECRET_NAMES: readonly string[] = [FACEBOOK_PAGE_TOKEN, FACEBOOK_PAGE_ID];
 
 export type SecretStatus = Record<string, boolean>;
 
@@ -69,6 +81,13 @@ export function secretNameArg(v: unknown): string {
   return v;
 }
 
+export function secretCopyArg(v: unknown): string {
+  const name = secretNameArg(v);
+  if (WRITE_ONLY_NAMES.includes(name))
+    throw new Error("That value cannot be copied. Paste a new one to replace it.");
+  return name;
+}
+
 // Parses KEY=value lines. Only allowlisted names are returned; empty values and comments are skipped.
 export function parseEnv(text: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -80,7 +99,13 @@ export function parseEnv(text: string): Record<string, string> {
     const name = line.slice(0, eq).trim();
     let value = line.slice(eq + 1).trim();
     if (/^(".*"|'.*')$/.test(value)) value = value.slice(1, -1);
-    if (SECRET_NAMES.includes(name) && value && value.length <= MAX_SECRET_LENGTH) out[name] = value;
+    if (
+      SECRET_NAMES.includes(name) &&
+      !WRITE_ONLY_NAMES.includes(name) &&
+      value &&
+      value.length <= MAX_SECRET_LENGTH
+    )
+      out[name] = value;
   }
   return out;
 }

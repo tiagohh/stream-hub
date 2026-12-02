@@ -99,3 +99,51 @@ describe("PostVideos", () => {
     expect(setStartup).toHaveBeenCalledWith(true);
   });
 });
+
+describe("PostVideos Facebook warning", () => {
+  const status = (state: string) => vi.fn().mockResolvedValue({ state, connecting: false });
+  const pickFacebook = async () => userEvent.click(await screen.findByRole("checkbox", { name: /Facebook/ }));
+
+  it("is silent until Facebook is chosen, then says what is missing in plain words", async () => {
+    await renderWithConfig(<PostVideos />, undefined, { facebookStatus: status("not_connected") });
+    await waitFor(() => expect(window.streamhub!.facebookStatus).toHaveBeenCalled());
+    expect(screen.queryByText("Facebook needs a Meta App ID")).not.toBeInTheDocument();
+    await pickFacebook();
+    expect(await screen.findByText("Facebook needs a Meta App ID")).toBeInTheDocument();
+  });
+
+  it("says Facebook is not connected when the IDs are saved", async () => {
+    await renderWithConfig(<PostVideos />, undefined, {
+      facebookStatus: status("not_connected"),
+      secretsStatus: vi.fn().mockResolvedValue({ META_APP_ID: true, META_PAGE_ID: true }),
+    });
+    await pickFacebook();
+    expect(await screen.findByText("Facebook is not connected")).toBeInTheDocument();
+  });
+
+  it("explains an unavailable secret store", async () => {
+    await renderWithConfig(<PostVideos />, undefined, { facebookStatus: status("unavailable") });
+    await pickFacebook();
+    expect(await screen.findByText(/cannot check Facebook/)).toBeInTheDocument();
+  });
+
+  it("does not warn when connected", async () => {
+    await renderWithConfig(<PostVideos />, undefined, { facebookStatus: status("connected") });
+    await pickFacebook();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText("Facebook is not connected")).not.toBeInTheDocument();
+  });
+});
+
+describe("PostVideos Facebook check failure", () => {
+  it("says StreamHub couldn't check, shows a redacted error and offers Retry and Open Accounts", async () => {
+    await renderWithConfig(<PostVideos />, undefined, {
+      facebookStatus: vi.fn().mockRejectedValue(new Error("down access_token=SECRET123")),
+    });
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Facebook/ }));
+    expect(await screen.findByText("StreamHub couldn't check Facebook")).toBeInTheDocument();
+    for (const a of screen.getAllByRole("alert")) expect(a).not.toHaveTextContent("SECRET123");
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Open Accounts" }).length).toBeGreaterThan(0);
+  });
+});

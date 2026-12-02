@@ -25,6 +25,8 @@ export interface Loopback {
 
 export interface LoopbackOptions {
   state: string;
+  // Name shown in error messages; defaults to Google.
+  provider?: string;
   timeoutMs?: number;
   // Injectable clock for tests.
   setTimer?: (fn: () => void, ms: number) => () => void;
@@ -44,6 +46,7 @@ export async function startLoopback(o: LoopbackOptions): Promise<Loopback> {
   code.catch(() => undefined);
   let done = false;
   let cancelTimer: () => void = () => {};
+  const name = o.provider ?? "Google";
 
   const server: Server = createServer((req, res) => {
     const port = (server.address() as AddressInfo).port;
@@ -64,9 +67,9 @@ export async function startLoopback(o: LoopbackOptions): Promise<Loopback> {
     const error = url.searchParams.get("error");
     const c = url.searchParams.get("code");
     send(200, PAGE);
-    if (error) finish(() => settle.fail(new Error("Google sign-in was cancelled or refused.")));
+    if (error) finish(() => settle.fail(new Error(`${name} sign-in was cancelled or refused.`)));
     else if (c) finish(() => settle.ok(c));
-    else finish(() => settle.fail(new Error("Google sign-in returned no code.")));
+    else finish(() => settle.fail(new Error(`${name} sign-in returned no code.`)));
   });
 
   function finish(fn: () => void) {

@@ -96,3 +96,15 @@ Run on a real Windows 11 PC before a release that the client will rely on, and w
 - Upgrade fixtures for versions older than 0.4.0 (none exist).
 - Automated GUI tests of the packaged app (Playwright is not used for the smoke test; decision recorded in `TODO.md`).
 - Checklist items 6, 7 and 10 until platform login and the uploader exist.
+
+### Added for the unreleased Facebook Reels uploader (not run, unverified; tests are mocked-network only)
+
+| #   | Check                                                                                                                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 21  | Accounts Facebook card, no Meta App ID saved: chip **App ID missing**, Connect disabled. Save an App ID but no Page ID: chip **Page not chosen**, Connect disabled                                                           |
+| 22  | Type your **Facebook Page ID** into the box on the card and save it (there is no Page list): chip **Not connected**, Connect enabled                                                                                         |
+| 23  | Connect Facebook: the browser opens Meta's sign-in; after approving, the chip becomes **Connected**. Meta may refuse the loopback redirect (unverified); note any error text                                                 |
+| 24  | Plan a Facebook Reel at least 10 minutes ahead (the 10 minutes is unverified). In **Meta Business Suite / Page tools** (name unverified), check the Reel is listed as **scheduled** and publishes at the due time, once only |
+| 25  | Connected, press **Disconnect Facebook**: chip returns to **Not connected**. Then check your Facebook settings: the app is **still listed** (expected; Meta revoke not implemented; unverified)                              |
+| 26  | Connect, then move or delete the video file before the job is due: the job becomes **Needs you**, nothing is sent                                                                                                            |
+| 27  | Post videos with Facebook ticked and not connected: warning appears with **Open Accounts**; none when Connected                                                                                                              |

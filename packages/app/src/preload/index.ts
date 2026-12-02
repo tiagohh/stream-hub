@@ -19,6 +19,18 @@ contextBridge.exposeInMainWorld("streamhub", {
     state: "connected" | "not_connected" | "unavailable";
     connecting: boolean;
   }> => ipcRenderer.invoke("youtube:disconnect"),
+  facebookStatus: (): Promise<{
+    state: "connected" | "not_connected" | "unavailable";
+    connecting: boolean;
+  }> => ipcRenderer.invoke("facebook:status"),
+  facebookConnect: (): Promise<{
+    state: "connected" | "not_connected" | "unavailable";
+    connecting: boolean;
+  }> => ipcRenderer.invoke("facebook:connect"),
+  facebookDisconnect: (): Promise<{
+    state: "connected" | "not_connected" | "unavailable";
+    connecting: boolean;
+  }> => ipcRenderer.invoke("facebook:disconnect"),
   getStartup: (): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }> =>
     ipcRenderer.invoke("startup:get"),
   setStartup: (on: boolean): Promise<{ openAtLogin: boolean; executableWillLaunchAtLogin: boolean }> =>

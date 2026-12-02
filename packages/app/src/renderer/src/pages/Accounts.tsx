@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { SECRET_FIELDS, type SecretField } from "../../../shared/secrets";
+import { SECRET_FIELDS, WRITE_ONLY_NAMES, type SecretField } from "../../../shared/secrets";
 import { ComingNext } from "../components";
 import { YOUTUBE_LABEL, cleanError, useYouTube } from "../lib/youtube";
+import { FACEBOOK_HINT, FACEBOOK_LABEL, useFacebook } from "../lib/facebook";
 
 interface Guide {
   id: SecretField["platform"];
@@ -25,6 +26,17 @@ const guides: Guide[] = [
       "Create OAuth credentials and copy the client ID and client secret here.",
     ],
     note: "Exact console menu names, the YouTube API switch and the app-verification wait are unverified; follow what the console shows.",
+  },
+  {
+    id: "meta",
+    code: "FB",
+    cls: "fb",
+    name: "Facebook Reels (Meta)",
+    steps: [
+      "In the Meta developer console, create an app and copy its App ID (and App secret, if Meta asks for it) here.",
+      "Copy the ID of the Facebook Page you manage here. Reels are posted to that Page.",
+    ],
+    note: "Unverified: Meta's console steps, whether it accepts StreamHub's sign-in on this PC, how long the Page login lasts, and whether Meta must review the app before you can use it. Follow what Meta shows.",
   },
   {
     id: "twitch",
@@ -119,6 +131,63 @@ function YouTubeConnect({ tick }: { tick: number }) {
   );
 }
 
+function FacebookConnect({ tick }: { tick: number }) {
+  const fb = useFacebook(tick);
+  const chip =
+    fb.view === "connected" ? "ok" : fb.view === "not_connected" || fb.view === "loading" ? "off" : "err";
+  return (
+    <>
+      <div className="row" style={{ marginTop: "12px" }}>
+        <span className={`chip ${chip}`} role="status" aria-label="Facebook status">
+          {FACEBOOK_LABEL[fb.view]}
+        </span>
+        <div className="grow" />
+        {fb.view === "connected" ? (
+          <button className="btn sm" disabled={fb.busy} onClick={fb.disconnect}>
+            Disconnect Facebook
+          </button>
+        ) : (
+          <button
+            className="btn sm primary"
+            disabled={fb.busy || fb.view === "unavailable" || fb.view === "no_app" || fb.view === "no_page"}
+            onClick={fb.connect}
+          >
+            {fb.busy ? "Waiting for sign-in…" : "Connect Facebook"}
+          </button>
+        )}
+      </div>
+      {(fb.view === "no_app" || fb.view === "no_page") && (
+        <div className="hint" style={{ marginTop: "6px" }}>
+          {FACEBOOK_HINT[fb.view]} Type the Page ID in the box below.
+        </div>
+      )}
+      {fb.view === "check_failed" && (
+        <div style={{ marginTop: "6px" }}>
+          <button className="btn sm" onClick={fb.retry}>
+            Retry check
+          </button>
+        </div>
+      )}
+      {fb.view === "unavailable" && (
+        <div className="hint" style={{ marginTop: "6px" }}>
+          Windows secure storage is not available, so Facebook cannot be connected or checked right now.
+        </div>
+      )}
+      {fb.view === "connected" && (
+        <div className="hint" style={{ marginTop: "6px" }}>
+          Disconnect removes StreamHub's saved Page login on this PC only. It is not revoked at Meta (not
+          implemented; unverified), so you can also remove access in your Facebook settings.
+        </div>
+      )}
+      {fb.error && (
+        <div className="callout err" role="alert" style={{ marginTop: "10px" }}>
+          <div>{fb.error}</div>
+        </div>
+      )}
+    </>
+  );
+}
+
 function Field({
   field,
   saved,
@@ -175,27 +244,27 @@ function Field({
         >
           Save
         </button>
+        {saved && !WRITE_ONLY_NAMES.includes(field.name) && (
+          <button
+            className="btn sm"
+            aria-label={`Copy ${field.label}`}
+            onClick={() =>
+              run(async () => {
+                if (!(await window.streamhub!.secretsCopy(field.name))) throw new Error("Nothing to copy");
+              }, "Copied (clipboard clears in 30 s)")
+            }
+          >
+            Copy
+          </button>
+        )}
         {saved && (
-          <>
-            <button
-              className="btn sm"
-              aria-label={`Copy ${field.label}`}
-              onClick={() =>
-                run(async () => {
-                  if (!(await window.streamhub!.secretsCopy(field.name))) throw new Error("Nothing to copy");
-                }, "Copied (clipboard clears in 30 s)")
-              }
-            >
-              Copy
-            </button>
-            <button
-              className="btn sm ghost"
-              aria-label={`Clear ${field.label}`}
-              onClick={() => run(() => window.streamhub!.secretsClear(field.name), `${field.label} cleared`)}
-            >
-              Clear
-            </button>
-          </>
+          <button
+            className="btn sm ghost"
+            aria-label={`Clear ${field.label}`}
+            onClick={() => run(() => window.streamhub!.secretsClear(field.name), `${field.label} cleared`)}
+          >
+            Clear
+          </button>
         )}
       </div>
     </div>
@@ -294,7 +363,7 @@ export default function Accounts() {
               <div className="grow">
                 <b>{g.name}</b>
               </div>
-              {g.id !== "google" && (
+              {g.id !== "google" && g.id !== "meta" && (
                 <>
                   <button className="btn sm" disabled title="Coming next">
                     Connect
@@ -304,6 +373,7 @@ export default function Accounts() {
               )}
             </div>
             {g.id === "google" && <YouTubeConnect tick={tick} />}
+            {g.id === "meta" && <FacebookConnect tick={tick} />}
             <ol className="hint" style={{ margin: "10px 0 0 18px", padding: 0 }}>
               {g.steps.map((s) => (
                 <li key={s}>{s}</li>

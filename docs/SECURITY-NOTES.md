@@ -17,3 +17,7 @@ Source: the uncommitted working tree. None of this is verified on a real Windows
 13. Temp-file permissions: **not fixed**, handling is **unverified** (see `TODO.md`).
 
 Items 12 and 13 are my reading of the brief's list; the exact numbering of the original findings is not in the code.
+
+## Facebook (unreleased, unverified against real Meta)
+
+Facebook gets the same controls as YouTube, and they apply: its Page token and Page ID sit in their own encrypted file `facebook-secrets.json`, blocked from copy and `.env` import/export; the `authedFetch` host guard limits where tokens go (`graph.facebook.com`, `rupload.facebook.com`); the sign-in URL is checked against a host allowlist before it opens; the renderer only sees status, never a token; errors never carry response bodies. Not covered: no PKCE (Meta support unknown, only `state`), and disconnect does not revoke at Meta (unverified).

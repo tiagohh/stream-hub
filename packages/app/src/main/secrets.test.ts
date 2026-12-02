@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SecretStore, guardCipher, type Cipher } from "./secrets";
-import { parseEnv, parseSecretValues, secretNameArg } from "../shared/secrets";
+import { parseEnv, parseSecretValues, secretCopyArg, secretNameArg } from "../shared/secrets";
 
 // Reversible stand-in for DPAPI; the real one needs Electron.
 const fake = (available = true, stale = false): Cipher => ({
@@ -162,9 +162,14 @@ describe("IPC secret arguments", () => {
     ])
       expect(() => parseSecretValues(bad)).toThrow();
   });
-  it("secrets:copy/clear arguments must be allowlisted string names, so tokens cannot be copied", () => {
+  it("secrets:clear arguments must be allowlisted string names", () => {
     expect(secretNameArg("X_STREAM_KEY")).toBe("X_STREAM_KEY");
     for (const bad of ["YOUTUBE_REFRESH_TOKEN", 5, null, ["X_STREAM_KEY"], undefined])
       expect(() => secretNameArg(bad)).toThrow();
+  });
+  it("secrets:copy refuses write-only names, so META_APP_SECRET cannot be copied to the clipboard", () => {
+    expect(secretCopyArg("X_STREAM_KEY")).toBe("X_STREAM_KEY");
+    expect(() => secretCopyArg("META_APP_SECRET")).toThrow();
+    expect(() => secretCopyArg("YOUTUBE_REFRESH_TOKEN")).toThrow();
   });
 });

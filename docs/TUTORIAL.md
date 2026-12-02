@@ -48,7 +48,7 @@ You need: a finished video file (mp4, mov, m4v, webm, mkv or avi).
 10. Press **Save plan**. "Plan saved on this PC" appears and the plan is listed under **Saved plans**.
 11. Scroll to **Schedule status**. You see one line per platform with the due time.
     - Instagram, TikTok, X: **Waiting**.
-    - YouTube, Facebook: right away **Needs you** (reason: platform login and uploader not built), because the app tries to hand the video over immediately.
+    - YouTube, Facebook: right away **Needs you** in the released build (reason: platform login and uploader not built), because the app tries to hand the video over immediately. In the unreleased tree the reason is also **Needs you** when the platform is not connected or the video file is missing.
 12. To change something: **Open** the plan, edit, **Save plan**, then **Delete** the old plan (Save adds a new plan).
 13. Nothing was posted. In v0.4.1 you publish the video yourself on each platform.
 
@@ -78,7 +78,7 @@ Next morning:
 
 ## D. Get platform developer credentials
 
-Only what the repo already documents is given. Menu names are **not** invented: use what each website shows. You can skip this part for now: StreamHub does not use any of these values to log in yet (Accounts marks them "Used when login arrives"; the unreleased YouTube Connect button on Accounts is the first to use the Google ones). To create the Google app, see [CLIENT.md section 10, Create your Google app](CLIENT.md#10-create-your-google-app-youtube). Fields exist only for Google, Twitch, Kick, X key and Rumble; **there are no fields for TikTok, Facebook or Instagram**.
+Only what the repo already documents is given. Menu names are **not** invented: use what each website shows. You can skip this part for now: StreamHub does not use any of these values to log in yet (Accounts marks them "Used when login arrives"; the unreleased YouTube Connect button on Accounts is the first to use the Google ones). To create the Google app, see [CLIENT.md section 10, Create your Google app](CLIENT.md#10-create-your-google-app-youtube). Fields exist only for Google, Meta (Facebook), Twitch, Kick, X key and Rumble; **there are no fields for TikTok or Instagram**.
 
 ### Where to paste values
 
@@ -120,11 +120,15 @@ Source: KickDevDocs `kick-apps-setup.md`, as printed on the Accounts card.
 1. In your Rumble account find the stream server URL and the stream key (`docs/RUMBLE.md`; Rumble's own docs could not be opened: **unverified**).
 2. Paste into **Rumble server URL** and **Rumble stream key**.
 
-### TikTok, Facebook, Instagram
+### Facebook (Meta), unreleased
+
+Steps are in [CLIENT.md section 11](CLIENT.md#11-create-your-meta-app-facebook). Paste **Meta App ID**, **Meta App secret** (may be optional; unverified) and **Facebook Page ID** into the Facebook card on Accounts, then press **Connect Facebook**. You choose the Page by typing its Page ID; there is no list. Not tested against real Meta; Meta's console steps, permissions and app review are all **unverified**.
+
+### TikTok, Instagram
 
 Not in Accounts, and `docs/research` gives no sign-up steps for them, so none are given here.
 
 - TikTok: public posting needs TikTok's app audit; until then posts are private or a draft. Reports say own-account tools are rejected. All **unverified** (secondary sources; official pages unreachable). A redirect address must be registered in the TikTok developer portal; wildcard-port support is **unverified**.
-- Facebook and Instagram: App Review and access levels are listed in `docs/research/uploads-youtube-facebook-instagram.md` as **unverified**.
+- Instagram: App Review and access levels are listed in `docs/research/uploads-youtube-facebook-instagram.md` as **unverified**.
 
 See also: `docs/research/uploads-youtube-facebook-instagram.md`, `docs/research/uploads-tiktok-x.md`, `TODO.md` items 14 to 17.

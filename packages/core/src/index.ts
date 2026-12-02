@@ -11,4 +11,6 @@ export * from "./adapters/rumble-manual";
 export * from "./uploads";
 export * from "./oauth";
 export * from "./youtube-upload";
+export * from "./facebook-oauth";
+export * from "./facebook-reels";
 export * from "./scheduler";
