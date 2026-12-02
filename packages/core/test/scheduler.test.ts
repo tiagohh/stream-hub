@@ -88,7 +88,7 @@ describe("scheduler", () => {
     cur = await tick(cur, at(now + 1000), bad, noSave);
     expect(cur[0]!.attempts).toBe(1);
     for (let i = 0; i < 6; i++) {
-      now += 2_000_000;
+      now += 2_500_000; // longer than the largest jittered backoff (2.16M ms)
       cur = await tick(cur, at(now), bad, noSave);
     }
     expect(cur[0]!.state).toBe("failed");
