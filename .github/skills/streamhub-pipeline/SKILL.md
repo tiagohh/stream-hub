@@ -13,7 +13,7 @@ Roles are played by the skills and agents in `.github/skills` and `.github/agent
 
 - Load `streamhub-no-guessing`. It is the gold rule for every stage below.
 
-- `git pull --ff-only` (the user also commits from their own PC; never assume the local copy is current).
+- Run `tools/sync-check.sh` (Windows: `tools\sync-check.bat`) to see the real sync state with GitHub, then `git pull --ff-only` (the user also commits from their own PC; never assume the local copy is current). If the check says STOP, ask the user.
 - Read `docs/STATUS.md` (current milestone, open decisions, what changed last) and `AGENTS.md`.
 - Run `npm run check`. If it is red, fix that before anything else.
 - Gate: you can state the current milestone and the next slice in one sentence.

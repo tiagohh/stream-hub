@@ -49,7 +49,7 @@ Known gaps: no good skill exists for desktop OAuth (loopback + PKCE), the YouTub
 
 The user commits from their PC (VS Code); an AI may also work in a cloud or CLI session. GitHub is the only shared state.
 
-- Pull before you start and push before you stop. Use `git pull --ff-only`; if it fails, stop and tell the user.
+- Run `tools/sync-check.sh` (Windows: `tools\sync-check.bat`) at the start and at the end of every session. It is read-only. Pull before you start and push before you stop. Use `git pull --ff-only`; if it fails, or the check says STOP (diverged or GitHub unreachable), stop and tell the user. Never assume the other side is up to date.
 - Work on branches (`feat/...`), open PRs, never force-push, never rewrite pushed history.
 - Before editing a file, check `git log -3 -- <file>` for recent changes from the other side.
 - End every session by updating `docs/STATUS.md` and pushing, so the next session starts from facts, not memory.

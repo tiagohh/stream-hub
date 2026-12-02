@@ -134,11 +134,11 @@ Paste these into Copilot Chat (Agent mode). Quotes are the message; the part in 
 
 ## 7. Working between your PC and the cloud AI
 
-GitHub is the meeting point. Neither side shares files directly.
+GitHub is the meeting point. Neither side shares files directly, and neither side can see the other's unsaved or unpushed work. So nobody assumes: each side checks.
 
-1. **Before you start working:** `git pull`.
+1. **Before you start working:** double-click `tools\sync-check.bat`. It only reads; it changes nothing. It tells you if you are in sync, behind (then run `git pull`), ahead (then push), or diverged (stop and ask). Run it again when you finish.
 2. **After you finish:** commit and push (VS Code: Source Control panel, type a message, Commit, Sync).
-3. The cloud AI does the same: pulls first, pushes when done, and updates `docs/STATUS.md`.
+3. The cloud AI does the same: runs the check, pulls first, pushes when done, and updates `docs/STATUS.md`.
 4. Do not edit the same file in both places at once. If a pull says "conflict", stop and ask the AI: `Help me resolve this git conflict safely.`
 5. Prefer branches and pull requests for bigger changes. Nobody force-pushes.
 

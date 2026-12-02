@@ -8,7 +8,7 @@ Windows 11 desktop app (Electron + React + TypeScript) that schedules one daily 
 
 ## Start every session like this
 
-1. `git pull --ff-only` (the user also commits from their own PC).
+1. `bash tools/sync-check.sh` (Windows: `tools\sync-check.bat`). It is read-only and says whether this copy is in sync with GitHub. Never assume. If it says STOP, ask the user. Then `git pull --ff-only` if it says behind (the user also commits from their own PC).
 2. Read `docs/STATUS.md`, then follow `.github/skills/streamhub-pipeline/SKILL.md`.
 3. Full orchestration playbook and role map: `docs/ai/ORCHESTRATION.md`.
 
