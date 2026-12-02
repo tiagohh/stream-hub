@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-rem StreamHub one-click setup for Windows 10/11. Double-click this file.
+rem StreamHub one-click setup for Windows 11 (Windows 10 unsupported, untested). Double-click this file.
 rem It installs Node.js and Git if missing, installs the project, and starts the app.
 cd /d "%~dp0"
 title StreamHub setup
@@ -53,7 +53,7 @@ echo [..] Installing project packages (a few minutes the first time)...
 if exist package-lock.json (call npm ci) else (call npm install)
 if errorlevel 1 goto fail
 
-rem ---------- Electron binary (npm blocks its install script by default) ----------
+rem ---------- Electron binary (install script may not run; unverified why) ----------
 if not exist "node_modules\electron\dist\electron.exe" (
   echo [..] Downloading the Electron runtime...
   node node_modules\electron\install.js

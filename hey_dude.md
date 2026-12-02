@@ -60,24 +60,24 @@ npm run dev     # start the app
 2. Get the code: `git clone https://github.com/tiagohh/stream-hub.git`, then **File > Open Folder** and choose it. Click **Yes, I trust the authors** only for this folder.
 3. VS Code will offer "Install the recommended extensions". Click Install (see section 4).
 4. Open the built-in terminal with Ctrl + \` (backtick). Commands in this guide are typed there.
-5. Open Copilot Chat (Ctrl + Alt + I), switch the mode to **Agent**, and pick an agent from the list (start with `gem-orchestrator`).
+5. Open Copilot Chat (Ctrl + Alt + I), select **Copilot** as Session Target, then pick `gem-orchestrator` (or **Agent**) in the agent picker.
 
 ## 4. Recommended VS Code extensions
 
-The project lists them in `.vscode/extensions.json`, so VS Code suggests them automatically. All come from well-known publishers; check the blue "verified publisher" tick before installing anything else.
+The project lists them in `.vscode/extensions.json`, so VS Code suggests them automatically. All come from well-known publishers; check the publisher name before installing anything else (the "verified publisher" badge is unverified here).
 
-| Extension                       | Publisher             | Why                                              |
-| ------------------------------- | --------------------- | ------------------------------------------------ |
-| GitHub Copilot and Copilot Chat | GitHub                | The AI assistant, agents and skills              |
-| GitHub Pull Requests            | GitHub                | Review and merge changes without leaving VS Code |
-| ESLint                          | Microsoft/ESLint team | Underlines code problems as you read             |
-| Prettier                        | Prettier              | Formats files automatically                      |
-| EditorConfig                    | EditorConfig          | Keeps spaces and line endings consistent         |
-| Vitest                          | Vitest                | Run and see tests with one click                 |
-| GitLens                         | GitKraken             | See who changed what and when                    |
-| Live Preview                    | Microsoft             | Open the `design/*.html` mockups inside VS Code  |
-| Error Lens                      | Alexander             | Shows errors on the line itself                  |
-| Playwright Test                 | Microsoft             | Run and record UI tests                          |
+| Extension            | Publisher                  | Why                                              |
+| -------------------- | -------------------------- | ------------------------------------------------ |
+| GitHub Copilot Chat  | GitHub                     | The AI assistant, agents and skills              |
+| GitHub Pull Requests | GitHub                     | Review and merge changes without leaving VS Code |
+| ESLint               | Microsoft/ESLint team      | Underlines code problems as you read             |
+| Prettier             | Prettier                   | Formats files automatically                      |
+| EditorConfig         | EditorConfig               | Keeps spaces and line endings consistent         |
+| Vitest               | Vitest                     | Run and see tests with one click                 |
+| GitLens              | Eric Amodio (ID `eamodio`) | See who changed what and when                    |
+| Live Preview         | Microsoft                  | Open the `design/*.html` mockups inside VS Code  |
+| Error Lens           | Alexander                  | Shows errors on the line itself                  |
+| Playwright Test      | Microsoft                  | Run and record UI tests                          |
 
 Tip: turn on **Settings > Editor: Format On Save** so Prettier cleans files for you.
 
@@ -95,7 +95,7 @@ What "green" means: no red text and the last lines say tests passed. If red, giv
 
 ## 6. Talking to the AI: commands you can copy
 
-Paste these into Copilot Chat (Agent mode). Quotes are the message; the part in `<angle brackets>` is for you to fill in.
+Paste these into Copilot Chat (Copilot session, Agent picked). Quotes are the message; the part in `<angle brackets>` is for you to fill in.
 
 **Start and continue**
 
@@ -148,7 +148,7 @@ GitHub is the meeting point. Neither side shares files directly, and neither sid
 
 - **Not needed to build StreamHub.** The app calls the platform APIs itself, and the AI already has GitHub access and file tools.
 - **Not needed as part of the product.** StreamHub is a normal desktop app, not an AI tool.
-- **Optional, helpful:** the **Playwright MCP** lets the AI open the app or the mockups in a browser and check what it looks like. In VS Code: Chat > Tools icon > Add MCP server, or add it to `.vscode/mcp.json`. Only add MCP servers from publishers you trust; they can run commands on your PC.
+- **Optional, helpful:** the **Playwright MCP** lets the AI open the app or the mockups in a browser and check what it looks like. In VS Code: Command Palette > **Chat: Open Customizations** > **MCP Servers** > **Add Server (+)**, or run **MCP: Add Server**; or add it to `.mcp.json` in the project root (the older `.vscode/mcp.json` is the deprecated Local-harness format, per VS Code docs). Only add MCP servers from publishers you trust; they can run commands on your PC.
 - **Maybe later:** a small StreamHub MCP server so an AI assistant could say "schedule tonight's stream" using the app. That is a feature idea, not a requirement. We will add it to this section if you decide to build it.
 
 ## 9. Accounts and keys you will need
@@ -164,15 +164,15 @@ Put the IDs in `.env` (the installer created it from `.env.example`). Never post
 
 ## 10. Troubleshooting
 
-| Symptom                            | Try                                                                                                              |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `'node' is not recognized`         | Close the window and run `install.bat` again; Node needs a fresh window                                          |
-| `npm ci` fails with network errors | Check the connection or VPN, run again                                                                           |
-| App window does not open           | Run `node node_modules/electron/install.js`, then `npm run dev`                                                  |
-| Tests red after pulling            | Run `npm ci` (new packages), then `npm run check`                                                                |
-| Port or permission popups          | Allow on private networks only                                                                                   |
-| Git says "conflict"                | Do not delete files; ask the AI to resolve it                                                                    |
-| Skills not showing in Copilot      | Open the project **folder** (not a single file), restart VS Code, check that Agent skills is enabled in Settings |
+| Symptom                            | Try                                                                                                                                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'node' is not recognized`         | Close the window and run `install.bat` again; Node needs a fresh window                                                                                                                  |
+| `npm ci` fails with network errors | Check the connection or VPN, run again                                                                                                                                                   |
+| App window does not open           | Run `node node_modules/electron/install.js`, then `npm run dev`                                                                                                                          |
+| Tests red after pulling            | Run `npm ci` (new packages), then `npm run check`                                                                                                                                        |
+| Port or permission popups          | Allow on private networks only                                                                                                                                                           |
+| Git says "conflict"                | Do not delete files; ask the AI to resolve it                                                                                                                                            |
+| Skills not showing in Copilot      | Open the project **folder** (not a single file) and check that Agent skills is enabled (`chat.useAgentSkills`, on by default). Restarting VS Code is unverified but harmless in Settings |
 
 ## 11. Glossary
 

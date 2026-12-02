@@ -16,9 +16,9 @@ Imported skills and agents (67: 46 skills and 21 agents) came from open-source r
 
 ## Running it from VS Code
 
-1. Open the repo folder in VS Code with GitHub Copilot and Copilot Chat. Run `npm ci`.
-2. Open Chat in Agent mode. Custom agents appear in the agent picker; skills load automatically when their description matches, or you can ask for one by name. If skills do not load, check the VS Code agent-skills setting (search settings for "agent skills") and restart.
-3. Start with the `gem-orchestrator` agent (or plain Agent mode) and say: "Follow the streamhub-pipeline and streamhub-no-guessing. Read docs/STATUS.md and continue." If the AI cannot verify something it must stop and ask you; it must not act on a guess.
+1. Open the repo folder in VS Code with GitHub Copilot Chat. Run `npm ci`.
+2. Open Chat, select **Copilot** as Session Target and pick an agent in the agent picker. Custom agents appear in the agent picker; skills load automatically when their description matches, or you can ask for one by name. If skills do not load, check the VS Code agent-skills setting (`chat.useAgentSkills`, default true). Restarting is unverified.
+3. Start with the `gem-orchestrator` agent (or the plain Agent role) and say: "Follow the streamhub-pipeline and streamhub-no-guessing. Read docs/STATUS.md and continue." If the AI cannot verify something it must stop and ask you; it must not act on a guess.
 4. The orchestrator hands work to role agents (planner, researcher, implementer, reviewer, browser tester, devops, documentation writer) per the table below.
 5. Review each pull request yourself; CI must be green before merge.
 
