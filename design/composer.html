@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamHub · Template</title><link rel="stylesheet" href="assets/app.css"></head>
+<body data-page="composer" data-title="Daily template">
+<main class="page">
+  <div class="page-h"><div class="grow"><div class="eyebrow">Applies to every stream</div><h1>Daily template</h1><div class="sub">Write once. The preview shows exactly what each platform will receive.</div></div>
+    <button class="btn primary" data-toast="Template saved">Save template</button></div>
+  <div class="two">
+    <section class="card">
+      <label style="margin-top:0">Title pattern</label><input value="Dev Stream – {weekday} · {topic}">
+      <div class="hint">Variables: <kbd>{date}</kbd> <kbd>{weekday}</kbd> <kbd>{topic}</kbd></div>
+      <label>Description</label><textarea>Daily dev stream. Questions welcome in chat.</textarea>
+      <div class="two" style="margin-top:0"><div><label>Start</label><input value="20:00"></div><div><label>Duration</label><input value="2 h"></div></div>
+      <label>Days</label>
+      <div class="row" style="flex-wrap:wrap"><span class="chip ok">Mon</span><span class="chip ok">Tue</span><span class="chip ok">Wed</span><span class="chip ok">Thu</span><span class="chip ok">Fri</span><span class="chip">Sat</span><span class="chip">Sun</span></div>
+      <div class="sep"></div>
+      <div class="row"><div class="grow"><b>Prep lead time</b><div class="hint">When Twitch and Kick receive the day's title.</div></div><div style="width:110px"><input value="5 min"></div></div>
+    </section>
+    <section class="col">
+      <div class="card"><div class="row"><div class="plat yt">YT</div><b class="grow">YouTube</b><span class="chip ok">Title 47/100</span></div>
+        <div style="margin-top:12px;font-weight:600">Dev Stream – Thursday · Building a stream scheduler</div><div class="hint">Daily dev stream. Questions welcome in chat.</div></div>
+      <div class="card"><div class="row"><div class="plat tw">TW</div><b class="grow">Twitch</b><span class="chip ok">Title 47/140</span></div>
+        <div style="margin-top:12px;font-weight:600">Dev Stream – Thursday · Building a stream scheduler</div><div class="chips row" style="margin-top:8px"><span class="chip off">Description</span><span class="chip off">Thumbnail</span><span class="hint">Not offered by Twitch's API</span></div></div>
+      <div class="card"><div class="row"><div class="plat kick">K</div><b class="grow">Kick</b><span class="chip">Title</span></div>
+        <div style="margin-top:12px;font-weight:600">Dev Stream – Thursday · Building a stream scheduler</div><div class="chips row" style="margin-top:8px"><span class="chip off">Description</span><span class="chip off">Thumbnail</span></div></div>
+      <div class="card"><div class="row"><div class="plat x">X</div><b class="grow">X</b><span class="chip warn">Manual</span></div>
+        <div style="margin-top:12px;font-weight:600">Dev Stream – Thursday · Building a stream scheduler</div><div class="hint">Copied to your clipboard when it's time to post.</div></div>
+    </section>
+  </div>
+</main>
+<script src="assets/shell.js"></script></body></html>

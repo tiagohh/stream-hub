@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamHub · Tonight</title><link rel="stylesheet" href="assets/app.css"></head>
+<body data-page="tonight" data-title="Tonight">
+<main class="page">
+  <div class="page-h">
+    <div class="grow"><div class="eyebrow">Thursday · 3 Dec 2026</div><h1>Tonight's stream</h1><div class="sub">One plan, four platforms. Prep runs automatically at 19:55.</div></div>
+    <button class="btn ghost" data-toast="Preview opened">Preview</button>
+    <button class="btn primary" data-toast="Scheduling on 3 platforms…">Schedule everywhere <kbd>↵</kbd></button>
+  </div>
+
+  <div class="bento">
+    <section class="card hero c7">
+      <div class="eyebrow">Goes live in</div>
+      <div class="count" style="margin:8px 0 14px">03:42:10</div>
+      <input class="title-edit" value="Dev Stream – Thursday · Building a stream scheduler" aria-label="Stream title">
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+        <span class="chip accent">20:00 – 22:00</span><span class="chip">Europe/Lisbon</span><span class="chip">Software &amp; Game Development</span><span class="chip">#dev #opensource</span>
+      </div>
+      <div class="sep"></div>
+      <div class="row"><div class="grow"><div class="row" style="justify-content:space-between"><span class="muted" style="color:var(--muted)">Readiness</span><b>3 of 4 platforms</b></div><div class="progress" style="margin-top:8px"><i style="width:75%"></i></div></div></div>
+    </section>
+
+    <section class="card c5">
+      <h3>Go-live checklist</h3>
+      <ul class="tl" style="margin-top:8px">
+        <li class="ok"><span class="ic">✓</span><div>Accounts healthy<small>All tokens valid · refreshed 2 min ago</small></div></li>
+        <li class="ok"><span class="ic">✓</span><div>YouTube event created<small>Thumbnail set · key bound</small></div></li>
+        <li class="ok"><span class="ic">✓</span><div>Twitch weekly segment exists<small>Title applies at 19:55</small></div></li>
+        <li class="wait"><span class="ic">…</span><div>Kick applies at 19:55<small>App must stay open (tray is fine)</small></div></li>
+        <li class="need"><span class="ic">!</span><div>X needs you<small>Title copied · <a href="#" style="color:var(--warn);text-decoration:underline" data-toast="Opening X…">Open X</a></small></div></li>
+      </ul>
+    </section>
+
+    <section class="card pad0 c8">
+      <div class="row" style="padding:16px 18px"><h3 class="grow">Platforms</h3><span class="chip ok"><span class="dot"></span>3 ready</span><span class="chip warn">1 needs you</span></div>
+      <div class="lane"><div class="plat yt">YT</div><div class="grow"><b>YouTube</b> <span class="chip accent">Native schedule</span>
+        <div class="chips"><span class="chip ok">Title</span><span class="chip ok">Description</span><span class="chip ok">Thumbnail</span><span class="chip ok">Category</span></div></div>
+        <span class="chip ok"><span class="dot"></span>Scheduled</span></div>
+      <div class="lane"><div class="plat tw">TW</div><div class="grow"><b>Twitch</b> <span class="chip">Weekly segment + apply</span>
+        <div class="chips"><span class="chip ok">Title</span><span class="chip ok">Category</span><span class="chip ok">Tags</span><span class="chip off" title="Not available via the Twitch API">Thumbnail</span></div></div>
+        <span class="chip ok"><span class="dot"></span>Scheduled</span></div>
+      <div class="lane"><div class="plat kick">K</div><div class="grow"><b>Kick</b> <span class="chip">Applies at start</span>
+        <div class="chips"><span class="chip accent">Title · 19:55</span><span class="chip accent">Category · 19:55</span><span class="chip off" title="Not available via the Kick API">Description</span><span class="chip off">Thumbnail</span></div></div>
+        <span class="chip accent"><span class="dot pulse"></span>Waiting</span></div>
+      <div class="lane"><div class="plat x">X</div><div class="grow"><b>X</b> <span class="chip warn">Manual assist</span>
+        <div class="chips"><span class="chip">Title ready to paste</span><span class="chip">Key saved</span></div></div>
+        <button class="btn sm" data-toast="Copied title + description">Copy text</button><button class="btn sm primary" data-toast="Marked done">Mark done</button></div>
+    </section>
+
+    <section class="card c4">
+      <h3>Thumbnail</h3>
+      <div class="thumb" style="margin-top:12px"><span>Building a stream scheduler</span></div>
+      <div class="row" style="margin-top:12px"><div class="thumb" style="width:96px;flex:none"></div><div class="grow hint">Still readable at 96px. YouTube only; other platforms use their own preview.</div></div>
+      <div class="row" style="margin-top:12px"><button class="btn sm" data-toast="File picker">Replace</button><button class="btn sm ghost" data-toast="Yesterday's reused">Use yesterday's</button></div>
+    </section>
+
+    <section class="card c12">
+      <div class="row"><h3 class="grow">OBS stream keys</h3><span class="chip">Never leave this device</span><span class="chip accent">Soon · push to OBS</span></div>
+      <div class="bento" style="margin-top:12px;gap:10px">
+        <div class="c4 key"><span class="plat yt" style="width:22px;height:22px;font-size:10px">YT</span><span class="grow">rtmp://a.rtmp.youtube.com/live2 · ••••••••</span><button class="btn sm" data-toast="YouTube key copied">Copy</button></div>
+        <div class="c4 key"><span class="plat tw" style="width:22px;height:22px;font-size:10px">TW</span><span class="grow">live_••••••••••••</span><button class="btn sm" data-toast="Twitch key copied">Copy</button></div>
+        <div class="c4 key"><span class="plat kick" style="width:22px;height:22px;font-size:10px">K</span><span class="grow">sk_••••••••••••</span><button class="btn sm" data-toast="Kick key copied">Copy</button></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="assets/shell.js"></script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamHub · Accounts</title><link rel="stylesheet" href="assets/app.css"></head>
+<body data-page="accounts" data-title="Accounts">
+<main class="page">
+  <div class="page-h"><div class="grow"><div class="eyebrow">Setup · 2 of 4 connected</div><h1>Connect your platforms</h1><div class="sub">Each shows what you'll get before you connect. Tokens stay in your OS keychain.</div></div></div>
+  <div class="steps"><div class="step done"><i>✓</i>Connect</div><div class="step on"><i>2</i>Check keys</div><div class="step"><i>3</i>Daily template</div></div>
+  <div class="progress" style="margin-bottom:18px"><i style="width:50%"></i></div>
+
+  <div class="bento">
+    <section class="card c6"><div class="row"><div class="plat yt">YT</div><div class="grow"><b>YouTube</b><div class="hint">my-channel</div></div><span class="chip ok"><span class="dot"></span>Connected</span></div>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px"><span class="chip ok">Schedule</span><span class="chip ok">Title</span><span class="chip ok">Description</span><span class="chip ok">Thumbnail</span><span class="chip ok">Category</span></div></section>
+    <section class="card c6"><div class="row"><div class="plat tw">TW</div><div class="grow"><b>Twitch</b><div class="hint">mychannel · weekly schedule</div></div><span class="chip ok"><span class="dot"></span>Connected</span></div>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px"><span class="chip ok">Schedule</span><span class="chip ok">Title</span><span class="chip ok">Category</span><span class="chip off">Description</span><span class="chip off">Thumbnail</span></div></section>
+    <section class="card c6"><div class="row"><div class="plat kick">K</div><div class="grow"><b>Kick</b><div class="hint">Token expires in 2 days</div></div><span class="chip warn">Reconnect soon</span></div>
+      <div class="callout warn" style="margin-top:12px"><div><b>Why this matters</b>If it expires, Kick's title won't update at 19:55. Reconnecting takes 10 seconds.</div></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" data-toast="Opening Kick sign-in…">Reconnect Kick</button></div></section>
+    <section class="card c6"><div class="row"><div class="plat x">X</div><div class="grow"><b>X</b><div class="hint">Choose how you'll use it</div></div><span class="chip">Not connected</span></div>
+      <div class="two" style="margin-top:12px">
+        <div class="callout"><div><b>Manual assist</b><span class="hint">Free. We copy the text; you post it. Takes ~10 s a day.</span></div></div>
+        <div class="callout"><div><b>API</b><span class="hint">Needs an Enterprise plan with Livestream API enabled.</span></div></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" data-toast="Manual assist on">Use manual assist</button><button class="btn ghost">I have API access</button></div>
+      <label>Persistent X stream key</label><div class="key"><span class="grow">••••••••••••••••</span><button class="btn sm">Reveal</button></div></section>
+    <section class="card c12"><div class="row"><div class="grow"><b>Import from .env</b><div class="hint">Reads YT_ / TWITCH_ / KICK_ / X_ variables once and moves them to the keychain.</div></div><button class="btn">Choose file…</button></div></section>
+  </div>
+</main>
+<script src="assets/shell.js"></script></body></html>

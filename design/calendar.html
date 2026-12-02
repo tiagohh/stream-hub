@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamHub · Calendar</title><link rel="stylesheet" href="assets/app.css"></head>
+<body data-page="calendar" data-title="Calendar">
+<main class="page">
+  <div class="page-h">
+    <div class="grow"><div class="eyebrow">Week 49 · 30 Nov – 6 Dec</div><h1>Calendar</h1><div class="sub">Every platform for every day at a glance. Select a day to change it.</div></div>
+    <button class="btn ghost">‹</button><button class="btn ghost">This week</button><button class="btn ghost">›</button>
+  </div>
+  <div class="split">
+    <section class="card">
+      <div class="matrix">
+        <div></div><div class="hd">Mon 30</div><div class="hd">Tue 1</div><div class="hd">Wed 2</div><div class="hd today">Thu 3</div><div class="hd">Fri 4</div><div class="hd">Sat 5</div><div class="hd">Sun 6</div>
+        <div class="lbl"><span class="plat yt" style="width:22px;height:22px;font-size:10px">YT</span><span>YouTube</span></div>
+        <div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell ok sel">✓</div><div class="cell wait">◔</div><div class="cell skip">off</div><div class="cell skip">off</div>
+        <div class="lbl"><span class="plat tw" style="width:22px;height:22px;font-size:10px">TW</span><span>Twitch</span></div>
+        <div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell skip">off</div><div class="cell skip">off</div>
+        <div class="lbl"><span class="plat kick" style="width:22px;height:22px;font-size:10px">K</span><span>Kick</span></div>
+        <div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell wait">◔</div><div class="cell wait">◔</div><div class="cell skip">off</div><div class="cell skip">off</div>
+        <div class="lbl"><span class="plat x" style="width:22px;height:22px;font-size:10px">X</span><span>X</span></div>
+        <div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell ok">✓</div><div class="cell need">!</div><div class="cell need">!</div><div class="cell skip">off</div><div class="cell skip">off</div>
+      </div>
+      <div class="sep"></div>
+      <div class="row" style="flex-wrap:wrap"><span class="chip ok">✓ Done</span><span class="chip accent">… Waiting for start time</span><span class="chip warn">! Needs you</span><span class="chip off">off</span><div class="grow"></div><span class="hint">Events are created 7 days ahead.</span></div>
+    </section>
+
+    <aside class="card drawer">
+      <div class="row"><div class="grow"><div class="eyebrow">Selected</div><h3 style="font-size:16px">Thursday 3 Dec</h3></div><span class="chip ok">Template</span></div>
+      <label>Title for this day</label><input value="Dev Stream – Thursday · Building a stream scheduler">
+      <label>Thumbnail</label><div class="row"><div class="thumb" style="width:112px;flex:none"></div><button class="btn sm">Replace</button></div>
+      <div class="sep"></div>
+      <div class="row"><div class="grow"><b>Skip this day</b><div class="hint">Removes events and cancels the Twitch/Kick jobs.</div></div><button class="btn sm">Skip</button></div>
+      <div class="sep"></div>
+      <button class="btn primary" style="width:100%;justify-content:center" data-toast="Saved and synced">Save for this day only</button>
+    </aside>
+  </div>
+</main>
+<script src="assets/shell.js"></script></body></html>
